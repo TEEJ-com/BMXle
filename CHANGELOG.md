@@ -5,6 +5,18 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.4 (December 2026): test tracks, manual doubles, podium billboard
+- Four new test tracks, all pro straights (one line), each with its own leaderboard:
+  Rhythm Valley (rhythm), Big Sky SX (big air), Club Loop (local club, 5 m hill), Pit Row (pits and deep doubles).
+  Pick one under TEST TRACKS on the menu. The live game is planned to run one daily track instead.
+- New obstacle, the MANUAL DOUBLE: rounded humps you can pop like a double, but manualling over them is faster
+  (0.3 to 0.6 s quicker than jumping it in testing).
+- A billboard behind turn 1 on every track shows the top 3 on a podium, in their kits, with their times.
+  It updates when the top 3 changes. Leaderboard entries now save the rider's kit.
+- Physics fix: manualling over a lone roller gave one kick for every roller on the track (straight to top speed).
+  Now it's one kick per roller. Brisbane is about 0.2 s slower for a good rider; no new crashes.
+- New test: npm run track-test rides every track with an autopilot using the game's real physics.
+
 ## 1.3 (December 2026): replays in full kit
 - Replays (top 3, a single run, racing a ghost) now show full riders, pedalling as they did in the run.
 - Each posted run saves what the rider wore (jersey, helmet, bike), so replays show their national
