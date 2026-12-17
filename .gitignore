@@ -3,3 +3,4 @@ download/
 .firebase/
 *-debug.log
 bmxel-project.zip
+*.zip
