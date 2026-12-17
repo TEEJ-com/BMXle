@@ -4,7 +4,7 @@
 // so the game itself barely changes. Build with `npm run build` (writes public/vendor/firebase-bridge.js).
 import { initializeApp } from "firebase/app";
 import {
-  initializeFirestore, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
+  initializeFirestore, memoryLocalCache, memoryLruGarbageCollector, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
   getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer,
 } from "firebase/firestore";
 import {
@@ -16,7 +16,8 @@ const configured = cfg && typeof cfg.apiKey === "string" && cfg.apiKey && !/^PAS
 
 if (configured) {
   const app = initializeApp(cfg);
-  const db = initializeFirestore(app, {});
+  // Keep recent results in memory, so reopening the leaderboard only downloads what changed (fewer billed reads).
+  const db = initializeFirestore(app, { localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }) });
   const auth = getAuth(app);
   if (cfg.useEmulator) {
     const host = location.hostname || "localhost";
@@ -55,7 +56,10 @@ if (configured) {
       limit: n => Q(path, [...parts, limit(n)]),
       get: () => getDocs(q()).then(querySnap, fail),
       count: () => getCountFromServer(q()).then(s => s.data().count, fail),
-      onSnapshot: (next, err) => onSnapshot(q(), s => next(querySnap(s)), e => err && err(e)),
+      onSnapshot: (next, err) => onSnapshot(q(), s => {
+        if (!s.metadata.fromCache) window.__bmxelDocsReceived = (window.__bmxelDocsReceived || 0) + s.docChanges().length; // for tests
+        next(querySnap(s));
+      }, e => err && err(e)),
     };
   };
   const dbApi = { doc: D, collection: p => Q(p) };

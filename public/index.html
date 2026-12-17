@@ -1971,6 +1971,15 @@ async function toggleSignIn() {
   renderAccount();
 }
 let boardUnsub = null;
+// The leaderboard only listens live on the menu and finish screens, and not while the app is in the background.
+// Every live update costs one database read per player listening, so riders mid-race don't pay for them.
+function syncBoardListen() {
+  if (!online.db) return;
+  const want = !document.hidden && (mode === "menu" || mode === "done");
+  if (want && !boardUnsub) subscribeBoard();
+  else if (!want && boardUnsub) { try { boardUnsub(); } catch (e) {} boardUnsub = null; }
+}
+document.addEventListener("visibilitychange", syncBoardListen);
 function subscribeBoard() {
   if (!online.db) return;
   if (boardUnsub) { try { boardUnsub(); } catch (e) {} boardUnsub = null; }
@@ -2637,6 +2646,7 @@ $("fsBtn").addEventListener("click", () => {
 // ---------- main loop ----------
 let last = performance.now();
 function frame(now) {
+  syncBoardListen();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   if (mode === "gate" || mode === "race" || mode === "done") {
