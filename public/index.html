@@ -121,6 +121,14 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
       <div class="pnl spd"><div class="lbl">KM/H</div><div class="v" id="spd">0</div></div>
     </div>
   </div>
+  <style>
+  #keys{display:none;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:9px 12px;font:700 12px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:1px;color:#c9d1d3}
+  #keys kbd{display:inline-block;min-width:16px;padding:3px 6px;margin-right:5px;border-radius:5px;border:1.5px solid rgba(200,208,212,.55);background:rgba(43,55,61,.92);color:var(--cream);font:inherit;text-align:center}
+  body.kb #keys{display:flex}
+  body.kb .r2, body.kb #brakeBtn{display:none}
+  body.kb .rcol{margin-left:auto}
+  </style>
+  <div class="pnl" id="keys"><span><kbd>←</kbd><kbd>→</kbd>STEER</span><span><kbd>SPACE</kbd>JUMP</span><span><kbd>↓</kbd>/<kbd>SHIFT</kbd> MANUAL</span><span><kbd>B</kbd>BRAKE</span><span><kbd>R</kbd>RESTART</span><span><kbd>C</kbd>CAMERA</span><span><kbd>ESC</kbd>PAUSE</span></div>
   <div class="r2">
     <button class="bb" id="leftBtn" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
     <button class="bb" id="rightBtn" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
@@ -168,6 +176,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
     <ul class="how">
       <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey, and every finish posts your best time to the leaderboard.</li>
       <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
+      <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
       <li><b>◀ ▶</b> — steer. Hold the inside line through the berms.</li>
       <li><b>JUMP</b> — tap right at the lip to pop doubles and deep doubles. Coming in too hot? Tap BRAKE before the lip so you don't overshoot.</li>
       <li><b>MANUAL</b> — hold it through rollers and jump backsides to pump extra speed, even past pedalling speed, with a kick over every roller. On the flat you stop pedalling, so a manual there loses speed. Watch the meter or you'll loop out. Hold it at a lip to pick up onto the next hump: on the triple, pick up the first hump, then JUMP the rest.</li>
@@ -1600,6 +1609,7 @@ const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "righ
 window.addEventListener("keydown", e => {
   if (e.target && e.target.tagName === "INPUT") { if (e.key === "Enter") e.target.blur(); return; }
   if (mode === "replay") { if (e.code === "Escape") exitReplay(); if (e.code === "Space") $("rpPause").click(); if (e.code === "KeyC") cycleCam(); return; }
+  if ((e.code === "Escape" || e.code === "KeyP") && !e.repeat) { if (mode === "gate" || mode === "race") $("menuBtn").click(); else if (mode === "paused") $("pResume").click(); return; }
   if (KEYS[e.code]) { held[KEYS[e.code]] = true; e.preventDefault(); }
   if ((e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") && !e.repeat) { e.preventDefault(); if (mode === "menu" && !$("menu").hidden) $("rideBtn").click(); else jumpQ++; }
   if (e.code === "KeyR" && !e.repeat && (mode === "gate" || mode === "race" || mode === "done")) startRun();
@@ -1625,6 +1635,9 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 window.addEventListener("resize", resize);
+// Computers with a mouse get a keyboard guide instead of the big touch buttons. Touching the screen brings the buttons back.
+if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) document.body.classList.add("kb");
+window.addEventListener("touchstart", () => { if (document.body.classList.contains("kb")) { document.body.classList.remove("kb"); resize(); } }, { passive: true });
 
 // ---------- game flow ----------
 let run = newRun(T), mode = "menu", prevMode = null, gate = null, acc = 0, finT = 0, finShown = false;
@@ -1639,7 +1652,7 @@ function startRun() {
   gate = { t: 0, drop: 3.0 + Math.random() * 1.8, dropped: false, dropT: 0, early: false, snapped: false, watch: false, beeps: 0 };
   gateGrp.rotation.x = 0; setLights(0); setHudLights(0);
   $("menu").hidden = true; $("finish").hidden = true; $("split").classList.remove("show");
-  showCenter("RIDERS READY", "Tap JUMP the moment the gate drops");
+  showCenter("RIDERS READY", document.body.classList.contains("kb") ? "Press SPACE the moment the gate drops" : "Tap JUMP the moment the gate drops");
   vis.crash = 0;
   updateRiderVisual(0, true); updateCamera(0, true);
 }
@@ -1985,9 +1998,9 @@ function subscribeBoard() {
   if (boardUnsub) { try { boardUnsub(); } catch (e) {} boardUnsub = null; }
   const id = TRACK_DEF.id;
   let ranked = false;
-  boardUnsub = online.db.collection(COL("best")).where("track", "==", id).orderBy("time", "asc").limit(100).onSnapshot(snap => {
+  boardUnsub = online.db.collection(COL("best")).where("track", "==", id).orderBy("time", "asc").limit(10).onSnapshot(snap => {
     if (TRACK_DEF.id !== id) return;
-    online.rows = withBots(snap.docs.map(toRow).filter(Boolean));
+    online.rows = withBots(snap.docs.map(toRow).filter(Boolean)).slice(0, 10); // only the top 10 is ever downloaded or shown
     localRank();
     if (!snap.metadata.fromCache) { clearTimeout(online.slow); online.state = "live"; if (!ranked) { ranked = true; refreshRank(); } }
     else if (online.state === "connecting") online.state = "cached";
@@ -2011,11 +2024,24 @@ async function countRiders(myTime) {
   return { total: total + BOTS.length, faster: faster + (myTime != null ? BOTS.filter(b => b.time < myTime).length : 0) };
 }
 let rankBusy = false, rankAgain = false;
-function localRank() { // riders who can't post: place their phone-saved best among the board
+function localRank() { // guests: place their phone-saved best on the board
   if (online.canWrite !== false) return false;
-  if (rec.best == null) { online.myRank = null; online.myTime = null; online.total = online.rows.length; return true; }
-  online.myTime = rec.best; online.myRank = 1 + online.rows.filter(r => r.time < rec.best).length; online.total = online.rows.length + 1;
+  guestRank();
   return true;
+}
+// Ranks a guest's phone-saved best with two server counts, so nobody else's times are downloaded.
+let guestRankBusy = false;
+async function guestRank() {
+  if (online.canWrite !== false || !online.db) return;
+  if (rec.best == null) { online.myRank = null; online.myTime = null; online.total = null; return; }
+  if (guestRankBusy) return;
+  guestRankBusy = true;
+  try {
+    const c = await countRiders(rec.best);
+    if (online.canWrite === false) { online.myTime = rec.best; online.myRank = c.faster + 1; online.total = c.total + 1; }
+  } catch (e) {}
+  guestRankBusy = false;
+  renderChip(); renderBoard(); renderAccount();
 }
 async function refreshRank() {
   if (!online.db) return;
@@ -2045,7 +2071,7 @@ async function postRun(r) {
   if (!r || r.posted) return;
   $("fClaimBtn").hidden = true;
   if (online.db && online.user && !online.uid) { // guest
-    $("fNameRow").hidden = true; $("fClaimBtn").hidden = false; localRank();
+    $("fNameRow").hidden = true; $("fClaimBtn").hidden = false; await guestRank();
     setPost(online.myRank ? `Saved on this phone. You'd be ${placeText()} on the leaderboard. Claim your time to post it.` : "Saved on this phone. Claim your time to put it on the leaderboard.");
     return;
   }
@@ -2116,7 +2142,7 @@ function renderBoard() {
   if ((st === "live" || st === "cached") && !rows.length) {
     const e = document.createElement("div"); e.className = "bempty"; e.textContent = "No times yet. Finish a run to set the first one."; list.appendChild(e);
   }
-  rows.slice(0, 100).forEach((r, i) => {
+  rows.slice(0, 10).forEach((r, i) => {
     const row = document.createElement("div"); row.className = "brow" + (r.id === online.uid ? " me" : "");
     const cells = [["p", String(i + 1)], ["n", r.name], ["t", fmt(r.time)], ["g", i ? "+" + (r.time - rows[0].time).toFixed(3) : ""]];
     for (const [c, txt] of cells) {
@@ -2140,8 +2166,8 @@ function renderBoard() {
   $("watchAllBtn").hidden = !online.isOwner || !rows.length;
   $("watchAllBtn").textContent = `WATCH EVERYONE (${everyone})`;
   $("dlBtn").hidden = !online.isOwner || !online.dl || !rows.length;
-  if (!$("bNote").dataset.hold) $("bNote").textContent = online.canWrite === false ? "Tap ▶ to watch a top-10 run, or watch the top 3 race. Posting times is open to invited riders for now."
-    : online.isOwner ? "Tap ▶ to watch any rider. Only you can watch everyone and download every run." : "Tap ▶ to watch any top-10 run on its own, or watch the top 3 race each other.";
+  if (!$("bNote").dataset.hold) $("bNote").textContent = online.canWrite === false ? "Showing the top 10. Tap ▶ to watch a run, or watch the top 3 race. Claim a time to join the leaderboard."
+    : online.isOwner ? "Tap ▶ to watch any rider. Only you can watch everyone and download every run." : "Showing the top 10. Tap ▶ to watch a run on its own, or watch the top 3 race each other.";
 }
 function openBoard() {
   $("menu").hidden = true; $("finish").hidden = true;

@@ -1,11 +1,10 @@
 // Your Firebase project's web settings. These are not secret: every Firebase website has them.
-// Get them from the Firebase console: Project settings > General > Your apps > Web app > Config.
-// Until they are filled in, the game still works but the online leaderboard stays off.
+// From the Firebase console: Project settings > General > Your apps > BMXel.
 window.BMXEL_FIREBASE = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyA1bhpuwPJLqz6vTVLfgL5qenAYukqh-JY",
+  authDomain: "bmxel-f6895.firebaseapp.com",
+  projectId: "bmxel-f6895",
+  storageBucket: "bmxel-f6895.firebasestorage.app",
+  messagingSenderId: "38566717179",
+  appId: "1:38566717179:web:b7032f2693afbb80eaf25e",
 };
