@@ -37,3 +37,17 @@ The owner can watch everyone's replays and download all runs.
 - `npm run deploy`: publish the website, database rules and indexes
 - `npm run emulators`: run a local test copy of Firebase (needs Java 25+)
 - `npm run load-test`: with the emulators running, 100 signed-in riders post 10 runs each at the same moment
+
+## Spam protection and banning
+
+The database rules allow each rider one post every 30 seconds per leaderboard entry, one new
+rider name every 30 seconds, and one profile save every 20 seconds. Every post is stamped with
+the server's clock, so the limit can't be dodged. `npm run attack-test` (with the emulators
+running) tries the known abuse tricks and prints what got through.
+
+To ban a rider: in the Firebase console open Firestore Database, start a collection called
+`banned`, and add a document whose ID is the rider's id (the document key in `best-pro`).
+The rider can still play, but can't post or take names. Delete the document to unban.
+
+On the free plan nothing can cost money: if the day's allowance runs out, the leaderboard
+pauses until it resets. For more protection, turn on App Check (reCAPTCHA) in the console.

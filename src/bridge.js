@@ -5,7 +5,7 @@
 import { initializeApp } from "firebase/app";
 import {
   initializeFirestore, memoryLocalCache, memoryLruGarbageCollector, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
-  getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer,
+  getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer, writeBatch, serverTimestamp,
 } from "firebase/firestore";
 import {
   getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult, signOut,
@@ -36,13 +36,23 @@ if (configured) {
   const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
   const querySnap = s => ({ docs: s.docs.map(docSnap), size: s.size, metadata: { fromCache: s.metadata.fromCache } });
 
+  const BOARD = /^((best|runs|top)-[a-z]+\/|data\/users\/[^/]+\/profile$)/; // posts the rules rate-limit
   const D = path => {
     const r = doc(db, path);
     return {
       id: r.id,
       get: () => getDoc(r).then(docSnap, fail),
-      set: v => setDoc(r, v),
-      update: v => updateDoc(r, v),
+      // Leaderboard posts carry the server's clock, so the rules can stop spam (one post per 30 s).
+      set: v => {
+        if (/^names\//.test(path) && member()) { // taking a name also stamps this rider's name ticket
+          const b = writeBatch(db);
+          b.set(doc(db, "nameTickets", member().uid), { at: serverTimestamp() });
+          b.set(r, v);
+          return b.commit();
+        }
+        return setDoc(r, BOARD.test(path) ? { ...v, postedAt: serverTimestamp() } : v);
+      },
+      update: v => updateDoc(r, BOARD.test(path) ? { ...v, postedAt: serverTimestamp() } : v),
       delete: () => deleteDoc(r),
       // Name claims are protected by the database rules instead of a lock.
       acquire: async () => ({ acquired: true }),

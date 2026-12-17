@@ -5,36 +5,65 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
-    function own(uid) { return member() && request.auth.uid == uid; }
+    // A rider the owner has banned (a doc at banned/<rider id>, added in the Firebase console) can't post.
+    function own(uid) { return member() && request.auth.uid == uid
+      && !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-    function board(col) { return col.matches('(best|runs|top)-[a-z]+'); }
+    function board(col) { return col.matches('(best|runs|top)-pro'); }
+    // Anti-spam: every post is stamped with the server's clock, and each leaderboard entry
+    // can change at most once every 30 seconds (a real race takes longer than that).
+    function stamped(d) { return d.postedAt == request.time; }
+    function rested() { return resource == null
+      || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(30, 's'); }
     // A posted run must look like a real BMXel run.
     function goodRun(d) {
       return d.track is string && d.track.size() < 64
         && d.name is string && d.name.size() > 0 && d.name.size() <= 16
         && d.country is string && d.country.size() <= 3
         && d.time is number && d.time >= 30 && d.time <= 900
-        && (!('replay' in d) || (d.replay is string && d.replay.size() < 400000));
+        && (!('replay' in d) || (d.replay is string && d.replay.size() < 400000))
+        && (!('splits' in d) || ((d.splits is list || d.splits is map) && d.splits.size() <= 50))
+        && (!('stats' in d) || (d.stats is map && d.stats.size() <= 40))
+        && stamped(d);
     }
 
     // Owners: add your rider id here in the Firebase console. Nobody can write it from the game.
+    match /banned/{uid} {
+      allow read, write: if false;
+    }
+
     match /admins/{uid} {
       allow read: if own(uid);
       allow write: if false;
+    }
+
+    // Anti-spam for names: taking a name also stamps nameTickets/<rider id>, which can only
+    // happen once every 30 seconds, so one account can't grab hundreds of names.
+    function nameTicket() {
+      return getAfter(/databases/$(database)/documents/nameTickets/$(request.auth.uid)).data.at == request.time;
+    }
+    match /nameTickets/{uid} {
+      allow read: if own(uid);
+      allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(30, 's'));
     }
 
     // Rider names: first come, first served. Only the holder can change or give up a name.
     match /names/{key} {
       allow read: if true;
       allow create: if own(request.resource.data.uid) && request.resource.data.name is string
-        && request.resource.data.name.size() <= 16 && key.size() <= 120;
-      allow update: if own(resource.data.uid) && own(request.resource.data.uid);
+        && request.resource.data.name.size() <= 16 && key.size() <= 120 && nameTicket();
+      allow update: if own(resource.data.uid) && own(request.resource.data.uid)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 16 && nameTicket();
       allow delete: if own(resource.data.uid) || isAdmin();
     }
 
     // Each rider's private profile.
     match /data/users/{uid}/profile {
-      allow read, write: if own(uid);
+      allow read: if own(uid);
+      allow write: if own(uid) && stamped(request.resource.data)
+        && (resource == null || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(20, 's'));
     }
 
     // best-<track>: everyone's best time (public). top-<track>: replays of the top 10 (public).
@@ -43,8 +72,9 @@ service cloud.firestore {
       allow read: if col.matches('(best|top)-[a-z]+')
         || (col.matches('runs-[a-z]+') && (own(uid) || isAdmin()));
       allow create, update: if board(col) && goodRun(request.resource.data)
-        && (own(uid) || (col.matches('top-[a-z]+') && isAdmin()));
-      allow delete: if board(col) && (own(uid) || isAdmin());
+        && (col.matches('best-.*') ? !('replay' in request.resource.data) : true)
+        && ((own(uid) && rested()) || (col.matches('top-.*') && isAdmin()));
+      allow delete: if board(col) && ((own(uid) && rested()) || isAdmin());
     }
   }
 }

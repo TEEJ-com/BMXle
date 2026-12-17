@@ -6,7 +6,7 @@
 import { initializeApp } from "firebase/app";
 import {
   initializeFirestore, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
-  getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer,
+  getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer, writeBatch, serverTimestamp,
 } from "firebase/firestore";
 import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithCredential } from "firebase/auth";
 
@@ -41,7 +41,9 @@ async function claimName(r) {
   const ref = doc(r.db, "names", nameKey(r.name));
   const cur = (await getDoc(ref)).data();
   if (cur && cur.uid !== r.uid) return false;
-  if (!cur) await setDoc(ref, { uid: r.uid, name: r.name }); // two riders racing for a free name: the rules let only one win
+  if (!cur) { // two riders racing for a free name: the rules let only one win. Like the game, it stamps a name ticket too.
+    const b = writeBatch(r.db); b.set(doc(r.db, "nameTickets", r.uid), { at: serverTimestamp() }); b.set(ref, { uid: r.uid, name: r.name }); await b.commit();
+  }
   return true;
 }
 async function post(r, t) {
@@ -54,7 +56,7 @@ async function post(r, t) {
       r.nameOk = ok; r.gotName = r.name;
     }
     const bestRef = doc(r.db, BEST, r.uid), prev = (await getDoc(bestRef)).data();
-    const run = { v: 2, track: TRACK, name: r.name, country: "AUS", time: t, splits: [9, 19, 31, t], date: new Date().toISOString(), stats: {}, frames: 800 };
+    const run = { v: 2, track: TRACK, name: r.name, country: "AUS", time: t, splits: [9, 19, 31, t], date: new Date().toISOString(), stats: {}, frames: 800, postedAt: serverTimestamp() };
     if (!(prev && prev.time <= t)) {
       await setDoc(doc(r.db, RUNS, r.uid), { ...run, hz: 20, replay });
       await setDoc(bestRef, run);
@@ -63,16 +65,20 @@ async function post(r, t) {
     const base = query(collection(r.db, BEST), where("track", "==", TRACK));
     const [, faster] = await Promise.all([getCountFromServer(base), getCountFromServer(query(base, where("time", "<", t)))]);
     const rank = faster.data().count + 1, topRef = doc(r.db, TOP, r.uid);
-    if (rank <= 10) await setDoc(topRef, { track: TRACK, name: r.name, country: "AUS", time: t, hz: 20, frames: 800, replay });
+    if (rank <= 10) await setDoc(topRef, { track: TRACK, name: r.name, country: "AUS", time: t, hz: 20, frames: 800, replay, postedAt: serverTimestamp() });
     else await deleteDoc(topRef).catch(() => {});
   } catch (e) { r.errors.push(e.code || e.message); }
-  r.lat.push(Date.now() - t0);
+  r.lat.push(Date.now() - t0); r.lastPost = Date.now();
 }
+// The rules allow one post per leaderboard entry every 30 s (a real race is longer), so riders race in rounds:
+// all 100 post at the same moment, then again 31 s later, and so on.
+const GAP = 31000, sleep = ms => new Promise(res => setTimeout(res, Math.max(0, ms)));
 
 console.log(`GO: ${USERS} riders × ${ATTEMPTS} attempts, all at the same moment…`);
 const start = Date.now();
 await Promise.all(riders.map(async r => {
   for (let k = 0; k < ATTEMPTS; k++) {
+    if (k) await sleep(Math.max(start + k * GAP, r.lastPost + GAP) - Date.now());
     const t = +(38 + Math.random() * 12).toFixed(3); // a finish time between 38 and 50 s
     r.times.push(t);
     await post(r, t);

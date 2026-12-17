@@ -5,6 +5,14 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.2 (December 2026): anti-spam
+- Each rider's leaderboard entry can change at most once every 30 seconds (a real race is longer),
+  so one account can't flood the database. Tested: 2,931 posts in 10 s before, 1 after.
+- Taking a rider name is limited the same way, so one account can't grab hundreds of names.
+- Only the real leaderboard can be written to, and replays can't be stuffed into the public board.
+- The owner can ban a rider: add a document at banned/<rider id> in the Firebase console.
+- New test: npm run attack-test.
+
 ## 1.1 (December 2026): the web version
 - Runs on its own website on Firebase (bmxel-f6895), with no Claude account needed.
 - Guests play with any name; CLAIM YOUR TIME signs in with Google and posts the run.
