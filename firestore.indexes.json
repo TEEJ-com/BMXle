@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    { "collectionGroup": "best-pro", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "track", "order": "ASCENDING" }, { "fieldPath": "time", "order": "ASCENDING" } ] },
+    { "collectionGroup": "runs-pro", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "track", "order": "ASCENDING" }, { "fieldPath": "time", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

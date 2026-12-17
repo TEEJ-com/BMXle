@@ -330,6 +330,8 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 </div>
 
 <script src="vendor/three.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="vendor/firebase-bridge.js"></script>
 <script>
 (() => {
 "use strict";
@@ -1929,6 +1931,11 @@ function subscribeBoard() {
 }
 // Count every rider on this track (pages of 1000, fastest first) and how many beat this rider's time.
 async function countRiders(myTime) {
+  const base = online.db.collection(COL("best")).where("track", "==", TRACK_DEF.id);
+  if (base.count) {
+    const [total, faster] = await Promise.all([base.count(), myTime != null ? base.where("time", "<", myTime).count() : 0]);
+    return { total: total + BOTS.length, faster: faster + (myTime != null ? BOTS.filter(b => b.time < myTime).length : 0) };
+  }
   let total = 0, faster = 0, last = -1;
   for (let guard = 0; guard < 100; guard++) {
     const snap = await online.db.collection(COL("best")).where("track", "==", TRACK_DEF.id).where("time", ">", last).orderBy("time", "asc").limit(1000).get();
@@ -2094,7 +2101,7 @@ function renderAccount() {
   if ($("acct").hidden) return;
   const on = !!(online.db && online.uid);
   $("aSub").textContent = on && online.canWrite === false ? "Your rider is saved on this phone. You can watch the leaderboard; posting times is open to invited riders."
-    : on ? "Your account is linked to your Claude sign-in, so it follows you to any device you're signed in on. Your rider name is yours alone on the leaderboard."
+    : on ? "Your rider account is saved on this phone. Your rider name is yours alone on the leaderboard."
     : online.state === "connecting" ? "Connecting…"
     : "Your rider is saved on this phone. Online leaderboard coming soon.";
   const mine = online.rows.find(r => r.id === online.uid), pr = online.profile || {};

@@ -1,0 +1,48 @@
+rules_version = '2';
+// Who can read and write what in the BMXel leaderboard.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function board(col) { return col.matches('(best|runs|top)-[a-z]+'); }
+    // A posted run must look like a real BMXel run.
+    function goodRun(d) {
+      return d.track is string && d.track.size() < 64
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 16
+        && d.country is string && d.country.size() <= 3
+        && d.time is number && d.time >= 30 && d.time <= 900
+        && (!('replay' in d) || (d.replay is string && d.replay.size() < 400000));
+    }
+
+    // Owners: add your rider id here in the Firebase console. Nobody can write it from the game.
+    match /admins/{uid} {
+      allow read: if own(uid);
+      allow write: if false;
+    }
+
+    // Rider names: first come, first served. Only the holder can change or give up a name.
+    match /names/{key} {
+      allow read: if true;
+      allow create: if own(request.resource.data.uid) && request.resource.data.name is string
+        && request.resource.data.name.size() <= 16 && key.size() <= 120;
+      allow update: if own(resource.data.uid) && own(request.resource.data.uid);
+      allow delete: if own(resource.data.uid) || isAdmin();
+    }
+
+    // Each rider's private profile.
+    match /data/users/{uid}/profile {
+      allow read, write: if own(uid);
+    }
+
+    // best-<track>: everyone's best time (public). top-<track>: replays of the top 10 (public).
+    // runs-<track>: each rider's full best run with replay (only that rider and the owner can read it).
+    match /{col}/{uid} {
+      allow read: if col.matches('(best|top)-[a-z]+')
+        || (col.matches('runs-[a-z]+') && (own(uid) || isAdmin()));
+      allow create, update: if board(col) && goodRun(request.resource.data)
+        && (own(uid) || (col.matches('top-[a-z]+') && isAdmin()));
+      allow delete: if board(col) && (own(uid) || isAdmin());
+    }
+  }
+}
