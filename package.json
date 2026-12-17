@@ -5,7 +5,8 @@
   "scripts": {
     "build": "esbuild src/bridge.js --bundle --minify --format=iife --target=es2019 --outfile=public/vendor/firebase-bridge.js",
     "emulators": "firebase emulators:start --project demo-bmxel",
-    "deploy": "npm run build && firebase deploy"
+    "deploy": "npm run build && firebase deploy",
+    "load-test": "node tests/load-test.mjs 100 10"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

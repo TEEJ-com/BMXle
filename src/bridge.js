@@ -7,7 +7,9 @@ import {
   initializeFirestore, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
   getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer,
 } from "firebase/firestore";
-import { getAuth, connectAuthEmulator, signInAnonymously } from "firebase/auth";
+import {
+  getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult, signOut,
+} from "firebase/auth";
 
 const cfg = window.BMXEL_FIREBASE;
 const configured = cfg && typeof cfg.apiKey === "string" && cfg.apiKey && !/^PASTE/.test(cfg.apiKey);
@@ -22,12 +24,12 @@ if (configured) {
     connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
   }
 
-  // Every player gets a private rider account automatically (no sign-up). It stays on their phone.
-  const signedIn = (async () => {
+  // Guests play without an account. Riders sign in with Google to put their times on the leaderboard.
+  const ready = (async () => {
+    try { await getRedirectResult(auth); } catch (e) {} // finishes a Google sign-in that used a full-page redirect
     await auth.authStateReady();
-    if (!auth.currentUser) await signInAnonymously(auth);
-    return auth.currentUser;
   })();
+  const member = () => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null);
 
   const fail = e => { throw e; };
   const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
@@ -59,13 +61,30 @@ if (configured) {
   const dbApi = { doc: D, collection: p => Q(p) };
 
   const userApi = {
-    id: async () => (await signedIn).uid,
-    can: async () => true,
+    id: async () => { await ready; const u = member(); return u ? u.uid : null; }, // null = guest
+    email: async () => { await ready; const u = member(); return u ? u.email || "" : ""; },
+    can: async () => { await ready; return !!member(); },
     // You are the owner if your rider id is listed in the "admins" collection (see README).
     isOwner: async () => {
-      const u = await signedIn;
+      await ready; const u = member(); if (!u) return false;
       try { return (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) { return false; }
     },
+    // Google sign-in. Tries a popup first; where popups can't open it moves the whole page to Google and back.
+    signIn: async () => {
+      const provider = new GoogleAuthProvider();
+      // Local testing only: the emulator accepts a made-up Google account, so tests don't need Google's servers.
+      if (cfg.useEmulator && window.__testGoogleAccount) {
+        const t = JSON.stringify({ sub: window.__testGoogleAccount, email: window.__testGoogleAccount + "@example.com", email_verified: true });
+        return (await signInWithCredential(auth, GoogleAuthProvider.credential(t))).user.uid;
+      }
+      provider.setCustomParameters({ prompt: "select_account" });
+      try { return (await signInWithPopup(auth, provider)).user.uid; }
+      catch (e) {
+        if (e && /popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code || "")) { await signInWithRedirect(auth, provider); return null; }
+        throw e;
+      }
+    },
+    signOut: () => signOut(auth),
   };
 
   const downloadsApi = {
@@ -79,11 +98,11 @@ if (configured) {
   };
 
   const apis = {
-    db: async () => { await signedIn; return dbApi; },
-    user: async () => { await signedIn; return userApi; },
+    db: async () => { await ready; return dbApi; },
+    user: async () => { await ready; return userApi; },
     downloads: async () => downloadsApi,
   };
   window.claude = { use: name => (apis[name] ? apis[name]() : Promise.reject(new Error("unknown " + name))) };
   // Lets you find your own rider id: open the game, then type bmxelRiderId() in the browser console.
-  window.bmxelRiderId = async () => (await signedIn).uid;
+  window.bmxelRiderId = () => userApi.id();
 }

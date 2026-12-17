@@ -16,8 +16,10 @@ Hosting and the leaderboard run on Firebase (Google).
 - `firebase.json`: hosting and database settings
 
 ## How the leaderboard works
-- Every player gets a rider account automatically on their phone (no sign-up).
-- Rider names are first come, first served.
+- Guests play straight away with any name. Their best time is saved on their phone only.
+- When they finish, CLAIM YOUR TIME signs them in with Google and posts the run to the leaderboard.
+- Signed-in riders' names are first come, first served (locked to their Google account).
+- In the Firebase console, turn on Authentication > Sign-in method > Google.
 - `best-pro`: each rider's best time (everyone can see it, updates live).
 - `top-pro`: replays of the top 10 (everyone can watch).
 - `runs-pro`: each rider's full best run with replay (only that rider and the owner can read it).
@@ -34,3 +36,4 @@ The owner can watch everyone's replays and download all runs.
 - `npx firebase use --add`: pick your Firebase project (once)
 - `npm run deploy`: publish the website, database rules and indexes
 - `npm run emulators`: run a local test copy of Firebase (needs Java 25+)
+- `npm run load-test`: with the emulators running, 100 signed-in riders post 10 runs each at the same moment

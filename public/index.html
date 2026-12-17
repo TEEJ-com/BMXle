@@ -190,6 +190,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
     <div class="post" id="fVs"></div>
     <div class="post" id="fPost"></div>
     <div class="namerow" id="fNameRow" hidden><input id="fNameIn" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your rider name"><button id="fPostBtn">POST</button></div>
+    <button class="btn" id="fClaimBtn" hidden>CLAIM YOUR TIME</button>
     <div class="stats" id="fStats"></div>
     <button class="btn" id="againBtn">RIDE AGAIN</button>
     <button class="btn alt" id="fBoardBtn">LEADERBOARD</button>
@@ -273,6 +274,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
     <div class="ggrid hg bg" id="bGridBikes"></div>
     <div class="post" id="aMsg"></div>
     <button class="btn" id="aSave">OK</button>
+    <button class="btn alt" id="aAuthBtn" hidden>SIGN IN WITH GOOGLE</button>
     <div class="stats" id="aStats"></div>
     <button class="btn alt" id="aBack">BACK</button>
   </div>
@@ -1898,7 +1900,19 @@ async function initOnline() {
   try { online.uid = user ? await user.id() : null; } catch (e) {}
   try { online.canWrite = user ? await user.can("data.write") : null; } catch (e) {}
   try { online.isOwner = user ? !!(await user.isOwner()) : false; } catch (e) {}
-  if (online.uid) { // your account: profile (private to you) and the rider name you hold
+  online.user = user;
+  try { online.email = user ? await user.email() : ""; } catch (e) {}
+  await loadAccount();
+  online.slow = slow;
+  subscribeBoard();
+  renderAccount();
+  if (online.uid) claimPending(false); // a time claimed just before a full-page Google sign-in
+}
+// your account: profile (private to you) and the rider name you hold. Guests have none.
+async function loadAccount() {
+  const db = online.db;
+  online.profile = null; online.nameOk = false; online.nameKey = "";
+  if (!db || !online.uid) { renderAccount(); renderChip(); return; }
     try { const ps = await db.doc("data/users/" + online.uid + "/profile").get(); if (ps.exists) online.profile = Object.assign({}, ps.data()); } catch (e) {}
     const pn = online.profile && cleanName(online.profile.name);
     if (pn && !riderName) setName(pn);
@@ -1909,9 +1923,51 @@ async function initOnline() {
     }
     if (pn && pn !== riderName) online.nameKey = online.nameKey || nameKey(pn);
     renderAccount();
+}
+// Guests play and keep their best on the phone. CLAIM YOUR TIME signs in with Google and posts the run.
+const PENDING_KEY = "bmxel:pendingClaim";
+async function afterSignIn() {
+  online.uid = await online.user.id(); online.canWrite = await online.user.can("data.write");
+  online.isOwner = !!(await online.user.isOwner()); online.email = await online.user.email();
+  online.myRank = null; online.myTime = null;
+  await loadAccount(); refreshRank(); renderBoard(); renderChip();
+}
+async function claimTime() {
+  if (!online.user || !lastRun) return;
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ track: TRACK_DEF.id, at: Date.now(), run: lastRun })); } catch (e) {}
+  const btn = $("fClaimBtn"); btn.disabled = true; setPost("Signing in…");
+  let uid = null;
+  try { uid = await online.user.signIn(); }
+  catch (e) {
+    btn.disabled = false;
+    setPost(/popup-closed|cancelled/.test((e && e.code) || "") ? "Sign-in cancelled. Your time is still saved on this phone." : "Couldn't sign in. Try again.", "bad");
+    return;
   }
-  online.slow = slow;
-  subscribeBoard();
+  btn.disabled = false;
+  if (!uid) return; // the page is going to Google; the claim finishes when it comes back
+  await afterSignIn();
+  await claimPending(true);
+}
+async function claimPending(onFinishScreen) {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); localStorage.removeItem(PENDING_KEY); } catch (e) {}
+  if (!p || !p.run || !online.uid || p.track !== TRACK_DEF.id || Date.now() - p.at > 86400000) return;
+  const r = Object.assign({}, p.run, { posted: false });
+  if (onFinishScreen) lastRun = r;
+  await postRun(r);
+  if (!onFinishScreen) toast(r.posted ? "TIME CLAIMED" : "CLAIM FAILED", r.posted ? "#7fe0a8" : "#ff7b6b");
+}
+async function toggleSignIn() {
+  if (!online.user) return;
+  const msg = $("aMsg");
+  if (online.uid) {
+    try { await online.user.signOut(); } catch (e) {}
+    online.uid = null; online.canWrite = false; online.isOwner = false; online.email = ""; online.myRank = null; online.myTime = null;
+    await loadAccount(); localRank(); renderBoard(); renderChip();
+  } else {
+    try { const uid = await online.user.signIn(); if (uid) await afterSignIn(); }
+    catch (e) { if (!/popup-closed|cancelled/.test((e && e.code) || "")) { msg.textContent = "Couldn't sign in. Try again."; msg.className = "post bad"; } }
+  }
   renderAccount();
 }
 let boardUnsub = null;
@@ -1978,6 +2034,12 @@ const placeText = () => online.myRank ? `${online.myRank}/${online.total}` : "";
 function setPost(msg, cls) { const el = $("fPost"); el.textContent = msg; el.className = "post" + (cls ? " " + cls : ""); }
 async function postRun(r) {
   if (!r || r.posted) return;
+  $("fClaimBtn").hidden = true;
+  if (online.db && online.user && !online.uid) { // guest
+    $("fNameRow").hidden = true; $("fClaimBtn").hidden = false; localRank();
+    setPost(online.myRank ? `Saved on this phone. You'd be ${placeText()} on the leaderboard. Claim your time to post it.` : "Saved on this phone. Claim your time to put it on the leaderboard.");
+    return;
+  }
   if (!riderName) { $("fNameRow").hidden = false; $("fPostBtn").textContent = "POST"; setPost("Add your rider name to put this time on the leaderboard."); return; }
   if (!online.db || !online.uid) {
     setPost(online.state === "off" ? "Online leaderboard coming soon. Your best is saved on this phone." : "Still connecting to the leaderboard. Tap POST to try again.");
@@ -2100,8 +2162,9 @@ async function syncTop() {
 function renderAccount() {
   if ($("acct").hidden) return;
   const on = !!(online.db && online.uid);
-  $("aSub").textContent = on && online.canWrite === false ? "Your rider is saved on this phone. You can watch the leaderboard; posting times is open to invited riders."
-    : on ? "Your rider account is saved on this phone. Your rider name is yours alone on the leaderboard."
+  const ab = $("aAuthBtn"); ab.hidden = !online.user; ab.textContent = on ? "SIGN OUT" : "SIGN IN WITH GOOGLE";
+  $("aSub").textContent = on ? `Signed in${online.email ? " as " + online.email : ""}. Your times go on the leaderboard, and your rider name is yours alone.`
+    : online.user ? "Playing as a guest: use any name, and your best is saved on this phone. Sign in with Google to put your times on the leaderboard."
     : online.state === "connecting" ? "Connecting…"
     : "Your rider is saved on this phone. Online leaderboard coming soon.";
   const mine = online.rows.find(r => r.id === online.uid), pr = online.profile || {};
@@ -2520,6 +2583,8 @@ $("rideBtn").addEventListener("click", () => { initAudio(); if (!riderName || !r
 $("boardBtn").addEventListener("click", openBoard);
 $("acctBtn").addEventListener("click", () => openAccount());
 $("aSave").addEventListener("click", saveAccount);
+$("aAuthBtn").addEventListener("click", toggleSignIn);
+$("fClaimBtn").addEventListener("click", claimTime);
 $("aBack").addEventListener("click", backToMenu);
 $("aName").addEventListener("input", redrawPreview);
 $("fBoardBtn").addEventListener("click", openBoard);
