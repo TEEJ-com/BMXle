@@ -24,6 +24,7 @@ service cloud.firestore {
         && (!('replay' in d) || (d.replay is string && d.replay.size() < 400000))
         && (!('splits' in d) || ((d.splits is list || d.splits is map) && d.splits.size() <= 50))
         && (!('stats' in d) || (d.stats is map && d.stats.size() <= 40))
+        && (!('gear' in d) || d.gear == null || (d.gear is map && d.gear.size() <= 4))
         && stamped(d);
     }
 

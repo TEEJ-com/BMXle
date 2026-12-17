@@ -5,6 +5,15 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.3 (December 2026): replays in full kit
+- Replays (top 3, a single run, racing a ghost) now show full riders, pedalling as they did in the run.
+- Each posted run saves what the rider wore (jersey, helmet, bike), so replays show their national
+  colours, the rainbow jersey, crown helmet and their bike. Runs posted before 1.3 show the national kit.
+- The owner's "watch everyone" replay keeps the simple riders, so it can show hundreds at once.
+- Clear messages when the anti-spam rule says wait: "Too soon after your last post…" and
+  "You changed your rider name a moment ago. Wait 30 seconds…" instead of "Couldn't reach the leaderboard".
+- The profile's runs counter no longer skips a run when two saves come close together.
+
 ## 1.2 (December 2026): anti-spam
 - Each rider's leaderboard entry can change at most once every 30 seconds (a real race is longer),
   so one account can't flood the database. Tested: 2,931 posts in 10 s before, 1 after.
