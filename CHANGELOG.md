@@ -5,6 +5,9 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.23
+- Fixed: phones that had played before could keep running an older copy of the game for up to an hour after an update ("leaderboard isn't available"). The site now tells browsers to check for a newer copy every time.
+
 ## 1.22
 - Fixed: watching replays and racing a replay didn't work on the website. The public replay copy for the top 10 was only saved if the phone already knew its place, which it often didn't yet. The place is now counted on the server when the time is saved.
 - Any top-10 rider whose replay copy is missing gets it put back automatically the next time they open the game.
