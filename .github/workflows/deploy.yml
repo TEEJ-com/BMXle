@@ -1,0 +1,37 @@
+# Publishes the game to Firebase Hosting (bmxle.com) every time main changes.
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895, which
+# `npx firebase init hosting:github` creates (see README, "Automatic publishing").
+name: Publish to bmxle.com
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  checks: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: No Firebase key yet
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Skipped publishing: the FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895 secret isn't set up yet."
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build
+        if: env.HAS_KEY == 'true'
+        run: npm ci && npm run build
+      - name: Publish
+        if: env.HAS_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895 }}
+          channelId: live
+          projectId: bmxel-f6895

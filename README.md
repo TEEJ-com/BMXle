@@ -51,3 +51,20 @@ The rider can still play, but can't post or take names. Delete the document to u
 
 On the free plan nothing can cost money: if the day's allowance runs out, the leaderboard
 pauses until it resets. For more protection, turn on App Check (reCAPTCHA) in the console.
+
+## Automatic publishing
+
+Every push to `main` on GitHub (TEEJ-com/bmxle) publishes the site to Firebase Hosting
+through `.github/workflows/deploy.yml`. It needs one repository secret,
+`FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895`. To create it, run this once in Google Cloud Shell
+(signed in as the Firebase project's owner) from the project folder:
+
+    npx firebase init hosting:github
+
+Answer: repository `TEEJ-com/bmxle`; set up the workflow to run a build script: yes,
+`npm ci && npm run build`; deploy on merge: yes, branch `main`. It creates the service
+account and saves the secret on GitHub. The workflow files it writes locally can be
+thrown away: the repository already has its own.
+
+The workflow publishes the website only. Changes to `firestore.rules` or
+`firestore.indexes.json` still need `npx firebase deploy --only firestore`.
