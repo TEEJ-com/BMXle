@@ -5,6 +5,11 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.13 (December 2026): BETA SX, ride straight away
+- The track is now called BETA SX (same Brisbane SX layout, same leaderboard).
+- The RIDE button is now RACE, and it starts a run straight away: no name or country needed. A name is only asked for when posting a time.
+- Where Google sign-in isn't available (the Claude page), the CLAIM and SIGN IN buttons are hidden.
+
 ## 1.12 (December 2026): back to Brisbane SX only
 - Everyone rides Brisbane SX again; the track picker is hidden.
 - The four test tracks are still in the code: set SHOW_TEST_TRACKS to true to bring the picker back.

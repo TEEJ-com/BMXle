@@ -255,10 +255,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="mtrk" id="trkBtn"><span class="n" id="trkName"></span><span class="m" id="trkMeta"></span><span class="b" id="trkBest"></span><span class="ch">CHANGE TRACK ›</span></button>
     <button class="acct" id="acctBtn"><span class="al">RIDER ACCOUNT</span><span class="an" id="acctName">Set up your rider name</span><span class="ar">›</span></button>
     <button class="btn" id="resumeBtn" hidden>RESUME</button>
-    <button class="btn ride" id="rideBtn">RIDE</button>
+    <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.12</p>
+    <p id="verTag" class="ver">BMXle v1.13</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -469,7 +469,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.12";</script>
+<script>window.BMXEL_VERSION = "1.13";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -516,7 +516,7 @@ const BRISBANE = {
 function brisbaneDef(line) { // line "pro" = the ridden track; "am" = the amateur lanes drawn beside it
   const B = BRISBANE, side = k => { const x = B["s" + k]; return x.pre.concat(x[line], x.post); };
   return {
-    id: line === "pro" ? "brisbane-sx-2026-v4" : "brisbane-sx-2026-v4-am", key: line, name: "Brisbane SX", style: "Supercross",
+    id: line === "pro" ? "brisbane-sx-2026-v4" : "brisbane-sx-2026-v4-am", key: line, name: "BETA SX", style: "Supercross",
     width: 8, turnRadius: 12, bank: 0.45, startHill: { height: B.hill, platform: 6, ramp: 11 }, turns: [-1, 1, -1],
     splits: { 1: B.s2.split, 2: B.s3.split }, // straight index -> [where the lines split, where they rejoin]
     straights: [{ len: B.lens[0], features: B.s1 }, { len: B.lens[1], features: side(2) }, { len: B.lens[2], features: side(3) },
@@ -561,11 +561,11 @@ const PITROW = trackDef("pitrow", "Pit Row", "Technical", { hill: 8, turns: [-1,
 
 // ===== TRACKS =====
 // ALL_TRACKS holds every track that's built (each has its own leaderboard: best-<key>, runs-<key>, top-<key>).
-// SHOW_TEST_TRACKS = false: everyone rides Brisbane SX and the track picker is hidden.
+// SHOW_TEST_TRACKS = false: everyone rides BETA SX (the Brisbane SX layout) and the track picker is hidden.
 // Set it to true to bring back the picker with all five test tracks.
 const SHOW_TEST_TRACKS = false;
 const ALL_TRACKS = [
-  { key: "pro", name: "Brisbane SX", style: "Worlds supercross", def: brisbaneDef("pro"), am: brisbaneDef("am") },
+  { key: "pro", name: "BETA SX", style: "Beta test track", def: brisbaneDef("pro"), am: brisbaneDef("am") },
   ...[VALLEY, BIGSKY, CLUB, PITROW].map(d => ({ key: d.key, name: d.name, style: d.style, def: d })),
 ];
 const TRACKS = SHOW_TEST_TRACKS ? ALL_TRACKS : ALL_TRACKS.slice(0, 1);
@@ -1886,7 +1886,7 @@ function showStreakPop(kind, n) {
     : kind === "grew" ? (n === 1 ? "Streak started! Come back tomorrow to keep it going." : `Streak extended! Come back tomorrow to make it ${n + 1}.`)
     : cur && cur.d === today ? `You've raced today. Come back tomorrow to make it ${n + 1}.`
     : `Finish a race today to make it ${n + 1}, or your streak ends at midnight.`;
-  $("spGo").textContent = kind === "open" && !(cur && cur.d === today) ? "LET'S RIDE" : "CONTINUE";
+  $("spGo").textContent = kind === "open" && !(cur && cur.d === today) ? "LET'S RACE" : "CONTINUE";
   box.hidden = false;
 }
 $("spGo").addEventListener("click", () => { $("streakPop").hidden = true; });
@@ -2532,8 +2532,9 @@ async function postRun(r) {
   if (!r || r.posted) return;
   $("fClaimBtn").hidden = true;
   if (online.db && online.user && !online.uid) { // guest
-    $("fNameRow").hidden = true; $("fClaimBtn").hidden = false; await guestRank();
-    setPost(online.myRank ? `Saved on this phone. You'd be ${placeText()} on the leaderboard. Claim your time to post it.` : "Saved on this phone. Claim your time to put it on the leaderboard.");
+    const canClaim = typeof online.user.signIn === "function";
+    $("fNameRow").hidden = true; $("fClaimBtn").hidden = !canClaim; await guestRank();
+    setPost(online.myRank ? `Saved on this phone. You'd be ${placeText()} on the leaderboard.${canClaim ? " Claim your time to post it." : ""}` : canClaim ? "Saved on this phone. Claim your time to put it on the leaderboard." : "Saved on this phone.");
     return;
   }
   if (!riderName) { $("fNameRow").hidden = false; $("fPostBtn").textContent = "POST"; setPost("Add your rider name to put this time on the leaderboard."); return; }
@@ -2661,7 +2662,7 @@ async function syncTop() {
 function renderAccount() {
   if ($("acct").hidden) return;
   const on = !!(online.db && online.uid);
-  const ab = $("aAuthBtn"); ab.hidden = !online.user; ab.textContent = on ? "SIGN OUT" : "SIGN IN WITH GOOGLE";
+  const ab = $("aAuthBtn"); ab.hidden = !online.user || typeof online.user.signIn !== "function"; ab.textContent = on ? "SIGN OUT" : "SIGN IN WITH GOOGLE";
   $("aSub").textContent = on ? `Signed in${online.email ? " as " + online.email : ""}. Your times go on the leaderboard, and your rider name is yours alone.`
     : online.user ? "Playing as a guest: use any name, and your best is saved on this phone. Sign in with Google to put your times on the leaderboard."
     : online.state === "connecting" ? "Connecting…"
@@ -3009,7 +3010,6 @@ const GLOVE_SVG = '<svg viewBox="0 0 24 24"><path d="M9 2.5h6.5A4.5 4.5 0 0 1 20
   '<rect x="8" y="16.2" width="9.5" height="5.3" rx="1.3" fill="#f3f0e8"/><path d="M10 18.9h5.5" stroke="#e2231a" stroke-width="1.3" stroke-linecap="round"/></svg>';
 let vs = null;
 function beginVs(r) {
-  if (!riderName || !riderCountry) { $("board").hidden = true; openAccount("Set up your rider first: pick a name and the country you race for."); return; }
   endVs();
   const g = makeGhost(r, 0);
   if (!g) { boardNote("That run can't be raced yet."); return; }
@@ -3127,7 +3127,7 @@ function updateReplay(dt) {
 }
 
 // ---------- buttons ----------
-$("rideBtn").addEventListener("click", () => { initAudio(); if (!riderName || !riderCountry) { openAccount("Set up your rider first: pick a name and the country you race for."); return; } endVs(); startRun(); });
+$("rideBtn").addEventListener("click", () => { initAudio(); endVs(); startRun(); }); // no setup needed: a name is only asked for when posting a time
 $("boardBtn").addEventListener("click", openBoard);
 $("acctBtn").addEventListener("click", () => openAccount());
 $("aSave").addEventListener("click", saveAccount);
@@ -3143,7 +3143,7 @@ const PAGES = {
   about: { t: "ABOUT", h: `
 <p>BMXle is a free BMX racing game you play in your browser, on your phone or your computer. Drop the gate, pump the rollers, jump or manual the doubles, and race a pro straight for the fastest time.</p>
 <h3>THE DAILY TRACK</h3>
-<p>The plan is one track for everyone, every day, changing at midnight Brisbane time. For now everyone races Brisbane SX while the daily tracks are being built.</p>
+<p>The plan is one track for everyone, every day, changing at midnight Brisbane time. For now everyone races BETA SX while the daily tracks are being built.</p>
 <h3>THE LEADERBOARD</h3>
 <p>Anyone can play as a guest. To put a time on the leaderboard, tap CLAIM YOUR TIME after a run and sign in with Google. Every claimed time is saved with its replay, so the top runs can be watched and checked.</p>
 <h3>FREE TO PLAY</h3>
