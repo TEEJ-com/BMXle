@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.22
+- Fixed: watching replays and racing a replay didn't work on the website. The public replay copy for the top 10 was only saved if the phone already knew its place, which it often didn't yet. The place is now counted on the server when the time is saved.
+- Any top-10 rider whose replay copy is missing gets it put back automatically the next time they open the game.
+
 ## 1.21
 - Leaderboard shows new times without refreshing: queries no longer filter by track (each track period has its own board), so they need no special database index; a dropped live board reconnects by itself after 5 s; and the board re-subscribes right after a time is saved.
 

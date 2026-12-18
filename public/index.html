@@ -260,7 +260,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.21</p>
+    <p id="verTag" class="ver">BMXle v1.22</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -471,7 +471,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.21";</script>
+<script>window.BMXEL_VERSION = "1.22";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -2551,7 +2551,7 @@ function subscribeBoard() {
     if (TRACK_DEF.id !== id) return;
     online.rows = withBots(snap.docs.map(toRow).filter(Boolean).filter(r => !r.track || r.track === id)).slice(0, 10); updateBillboard(); // only the top 10 is ever downloaded or shown
     localRank();
-    if (!snap.metadata.fromCache) { clearTimeout(online.slow); online.state = "live"; if (!ranked) { ranked = true; refreshRank(); } }
+    if (!snap.metadata.fromCache) { clearTimeout(online.slow); online.state = "live"; if (!ranked) { ranked = true; refreshRank(); } healMyReplay(); }
     else if (online.state === "connecting") online.state = "cached";
     renderBoard(); renderAccount();
   }, () => {
@@ -2672,8 +2672,7 @@ async function postRunNow(r) {
     if (online.state !== "live") subscribeBoard();
     try { await refreshRank(); } catch (e) {}
     // everyone can watch the top 10, so a top-10 run also gets a public copy
-    const topRef = online.db.doc(COL("top") + "/" + online.uid);
-    try { if (online.myRank && online.myRank <= 10) await topRef.set({ track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, gear: wornGear(), hz: REC_HZ, frames: r.n, replay: r.replay }); else await topRef.delete(); } catch (e) {}
+    saveTopCopy(r);
     setPost(`New best on the leaderboard${online.myRank ? " · " + placeText() : ""}`, "good");
   };
   try { await attempt(); }
@@ -2690,6 +2689,36 @@ async function postRunNow(r) {
     if (wait) setTimeout(() => { if (!r.posted) postRun(r); }, wait * 1000);
     else setPost("Your time is saved on this phone and will post automatically next time you open BMXle.");
   }
+}
+
+// Everyone can watch the top 10, so a top-10 run also gets a public copy of its replay.
+// The place is counted straight from the server, so it never depends on the board having loaded.
+async function saveTopCopy(r, tries = 0) {
+  if (!online.db || !online.uid || typeof r.replay !== "string") return;
+  try {
+    const c = await countRiders(r.time), place = c.faster + 1;
+    const ref = online.db.doc(COL("top") + "/" + online.uid);
+    if (place <= 10) await ref.set({ track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, gear: wornGear(), hz: REC_HZ, frames: r.n, replay: r.replay });
+  } catch (e) {
+    if (tries < 3) setTimeout(() => saveTopCopy(r, tries + 1), 31000); // the 30-second anti-spam rule, or a blip
+  }
+}
+// If my run is in the top 10 but its public replay is missing (an earlier save failed), put it back from my own saved run.
+let healedFor = null;
+async function healMyReplay() {
+  if (!online.db || !online.uid || online.canWrite === false || online.state !== "live") return;
+  const idx = online.rows.slice(0, 10).findIndex(r => r.id === online.uid);
+  if (idx < 0) return;
+  const me = online.rows[idx], key = COL("top") + ":" + me.time;
+  if (healedFor === key) return;
+  healedFor = key;
+  try {
+    const t = await online.db.doc(COL("top") + "/" + online.uid).get(), td = t.exists ? t.data() : null;
+    if (td && td.time === me.time && typeof td.replay === "string") return;
+    const run = await online.db.doc(COL("runs") + "/" + online.uid).get(), x = run.exists ? run.data() : null;
+    if (x && x.time === me.time && typeof x.replay === "string")
+      await online.db.doc(COL("top") + "/" + online.uid).set({ track: TRACK_DEF.id, name: riderName || me.name, country: riderCountry || me.country, time: x.time, gear: x.gear || null, hz: REC_HZ, frames: x.frames || 0, replay: x.replay });
+  } catch (e) { healedFor = null; }
 }
 
 function renderBoard() {
@@ -2743,7 +2772,7 @@ function openBoard() {
   $("menu").hidden = true; $("finish").hidden = true;
   if (mode !== "replay") mode = "menu";
   $("board").hidden = false; $("bNote").dataset.hold = ""; renderBoard();
-  if (online.db && online.state !== "off") { refreshRank(); if (online.isOwner) syncTop(); }
+  if (online.db && online.state !== "off") { refreshRank(); healMyReplay(); if (online.isOwner) syncTop(); }
 }
 // Owner's visit keeps the public top-10 copies exactly the current top 10.
 let syncing = false;
