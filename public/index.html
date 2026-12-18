@@ -258,7 +258,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.13</p>
+    <p id="verTag" class="ver">BMXle v1.14</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -469,7 +469,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.13";</script>
+<script>window.BMXEL_VERSION = "1.14";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -1701,11 +1701,20 @@ function saveRec() { try { localStorage.setItem(recKey(), JSON.stringify(rec)); 
 // and resets at midnight Brisbane time (UTC+10, no daylight saving) when the next track starts.
 const TRACK_DAILY = false, TRACK_PLACEHOLDER = "67 MONTHS 67 DAYS";
 function msToBrisbaneMidnight() { const day = 86400000, t = Date.now() + 10 * 3600000; return day - (t % day); }
+// TRACK_ENDS_AT: when the current track closes. BETA SX runs until midnight at the end of Sunday 20 December 2026,
+// Brisbane time (UTC+10), which is 14:00 UTC on 20 December. Set it to null to go back to the daily midnight clock.
+const TRACK_ENDS_AT = Date.UTC(2026, 11, 20, 14, 0, 0);
 function tickTrackClock() {
   const el = $("trkClock"); if (!el || $("menu").hidden) return;
-  const s = Math.floor(msToBrisbaneMidnight() / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60;
-  const hms = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-  const txt = TRACK_DAILY ? hms : `${TRACK_PLACEHOLDER} ${hms}`;
+  let txt;
+  if (TRACK_ENDS_AT) {
+    const left = Math.max(0, Math.floor((TRACK_ENDS_AT - Date.now()) / 1000)), d = Math.floor(left / 86400), h = Math.floor(left / 3600) % 24, m = Math.floor(left / 60) % 60, sec = left % 60;
+    txt = !left ? "NEW TRACK SOON" : d ? `${d}D ${h}H ${m}M` : h ? `${h}H ${m}M ${sec}S` : `${m}M ${sec}S`;
+  } else {
+    const s = Math.floor(msToBrisbaneMidnight() / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60;
+    const hms = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+    txt = TRACK_DAILY ? hms : `${TRACK_PLACEHOLDER} ${hms}`;
+  }
   if (el.textContent !== txt) el.textContent = txt;
 }
 setInterval(tickTrackClock, 1000);

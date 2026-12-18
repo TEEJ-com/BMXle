@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.14 (December 2026): BETA SX weekend clock
+- BETA SX runs all weekend: the menu clock counts down to midnight at the end of Sunday 20 December, Brisbane time
+  (e.g. "2D 11H 34M", then hours, minutes and seconds on the last day). Afterwards it reads NEW TRACK SOON.
+
 ## 1.13 (December 2026): BETA SX, ride straight away
 - The track is now called BETA SX (same Brisbane SX layout, same leaderboard).
 - The RIDE button is now RACE, and it starts a run straight away: no name or country needed. A name is only asked for when posting a time.

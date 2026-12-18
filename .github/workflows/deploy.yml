@@ -22,7 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: No Firebase key yet
         if: env.HAS_KEY != 'true'
-        run: echo "::warning::Skipped publishing: the FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895 secret isn't set up yet."
+        run: |
+          echo "::warning::Skipped publishing. The FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895 secret is not set up yet."
       - uses: actions/setup-node@v4
         if: env.HAS_KEY == 'true'
         with:
