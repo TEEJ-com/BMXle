@@ -9,7 +9,7 @@ service cloud.firestore {
     function own(uid) { return member() && request.auth.uid == uid
       && !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-    function board(col) { return col.matches('(best|runs|top)-(pro|valley|bigsky|club|pitrow)'); }
+    function board(col) { return col.matches('(best|runs|top)-(pro|valley|bigsky|club|pitrow)(-[0-9]{8})?'); }
     // Anti-spam: every post is stamped with the server's clock, and each leaderboard entry
     // can change at most once every 30 seconds (a real race takes longer than that).
     function stamped(d) { return d.postedAt == request.time; }

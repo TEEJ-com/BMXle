@@ -5,6 +5,11 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.15
+- Leaderboard starts empty: the 5 house riders are hidden (SHOW_HOUSE_RIDERS = false), so only real players' times show.
+- One-time wipe of each device's saved best times and splits (name, kit, streak and achievements kept).
+- Every track period has its own leaderboard and device best (keyed by the end date), so times wipe each time the track resets.
+
 ## 1.14 (December 2026): BETA SX weekend clock
 - BETA SX runs all weekend: the menu clock counts down to midnight at the end of Sunday 20 December, Brisbane time
   (e.g. "2D 11H 34M", then hours, minutes and seconds on the last day). Afterwards it reads NEW TRACK SOON.
