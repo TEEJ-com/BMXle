@@ -3,6 +3,7 @@
 // get / set / update / delete / onSnapshot). This file provides that same API on top of Firebase,
 // so the game itself barely changes. Build with `npm run build` (writes public/vendor/firebase-bridge.js).
 import { initializeApp } from "firebase/app";
+import { initializeAnalytics, logEvent, isSupported as analyticsSupported } from "firebase/analytics";
 import {
   initializeFirestore, memoryLocalCache, memoryLruGarbageCollector, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
   getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer, writeBatch, serverTimestamp,
@@ -19,6 +20,17 @@ if (configured) {
   // Keep recent results in memory, so reopening the leaderboard only downloads what changed (fewer billed reads).
   const db = initializeFirestore(app, { localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }) });
   const auth = getAuth(app);
+  // Anonymous usage stats (Google Analytics): visits, time played, which buttons get tapped. No ad features.
+  let ga = null;
+  const gaQueue = [];
+  window.bmxTrack = (name, params) => { if (ga) { try { logEvent(ga, name, params || {}); } catch (e) {} } else if (gaQueue.length < 50) gaQueue.push([name, params]); };
+  if (cfg.measurementId && !cfg.useEmulator) {
+    analyticsSupported().then(ok => {
+      if (!ok) return;
+      ga = initializeAnalytics(app, { config: { allow_google_signals: false, allow_ad_personalization_signals: false } });
+      gaQueue.splice(0).forEach(([n, p]) => { try { logEvent(ga, n, p || {}); } catch (e) {} });
+    }).catch(() => {});
+  }
   if (cfg.useEmulator) {
     const host = location.hostname || "localhost";
     connectFirestoreEmulator(db, host, 8080);

@@ -7,4 +7,5 @@ window.BMXEL_FIREBASE = {
   storageBucket: "bmxel-f6895.firebasestorage.app",
   messagingSenderId: "38566717179",
   appId: "1:38566717179:web:b7032f2693afbb80eaf25e",
+  measurementId: "G-T670L0FZL2", // Google Analytics: anonymous visits, time played and taps
 };

@@ -5,6 +5,9 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.17
+- Anonymous usage stats on the website (Google Analytics via Firebase): visits, time played, every button tap (with the screen it was on), race starts and finishes, crashes (cause and distance), and Google sign-ins from CLAIM YOUR TIME. Ad features off. Privacy page updated.
+
 ## 1.16
 - Winner gear locked for everyone (GEAR_OPEN = false): rainbow jersey, trike and crown helmet need daily wins.
 - New achievements tied to them: DAILY WINNER (1 win, rainbow jersey), HAT TRICK (3 wins, trike), CROWNED (5 wins, crown). Replaces the old locked "Win a day".
