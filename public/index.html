@@ -160,6 +160,9 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 .btn{pointer-events:auto;width:100%;height:62px;border-radius:20px;background:#1d3d39;border:2px solid #7cc7ad;font:28px/1 "Anton",Impact,sans-serif;letter-spacing:2px;margin-top:12px;padding:0}
 .btn.alt{height:50px;font-size:20px;background:rgba(43,55,61,.92);border-color:rgba(200,208,212,.55)}
 .btn[hidden]{display:none}
+#menu .card{position:relative}
+.streak{position:absolute;top:24px;right:-46px;width:180px;transform:rotate(45deg);background:var(--orange);color:#fff;text-align:center;font:13px/1 "Anton",Impact,sans-serif;letter-spacing:1.5px;padding:6px 0;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:1}
+.streak.none{background:#3a4a50;color:#cfd8da}
 .how{text-align:left;list-style:none;padding:0;margin:16px 0 0;display:grid;gap:9px;font-size:14px;line-height:1.35;color:#d6dcdd}
 .how b{font:15px "Anton",Impact,sans-serif;letter-spacing:1px;font-weight:400;color:var(--cream)}
 .ftime{font:700 clamp(36px,11vw,46px)/1 "Space Mono",monospace;margin:4px 0 6px}
@@ -174,28 +177,15 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 </style>
 <div class="ov" id="menu">
   <div class="card">
+    <div class="streak" id="streak"></div>
     <div class="title">BMXLE</div>
     <div class="trk"><div class="n" id="trkName"></div><div class="m" id="trkMeta"></div><div class="clk"><span>TRACK ENDS IN</span><b id="trkClock"></b></div><div class="b" id="trkBest"></div><div class="tpick"><div class="l">TEST TRACKS</div><div class="row" id="trkPick"></div></div></div>
     <button class="acct" id="acctBtn"><span class="al">RIDER ACCOUNT</span><span class="an" id="acctName">Set up your rider name</span><span class="ar">›</span></button>
     <button class="btn" id="resumeBtn" hidden>RESUME</button>
     <button class="btn" id="rideBtn">RIDE</button>
     <button class="btn alt" id="boardBtn">LEADERBOARD</button>
-    <ul class="how">
-      <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey, and every finish posts your best time to the leaderboard.</li>
-      <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
-      <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
-      <li><b>◀ ▶</b> — steer. Hold the inside line through the berms.</li>
-      <li><b>JUMP</b> — tap right at the lip to pop doubles and deep doubles. Coming in too hot? Tap BRAKE before the lip so you don't overshoot.</li>
-      <li><b>MANUAL</b> — hold it through rollers and jump backsides to pump extra speed, even past pedalling speed, with a kick over every roller. On the flat you stop pedalling, so a manual there loses speed. Watch the meter or you'll loop out. Hold it at a lip to pick up onto the next hump: on the triple, pick up the first hump, then JUMP the rest.</li>
-      <li><b>LEADERBOARD</b> — your place shows next to your name, like 37/1028. Tap ▶ to watch any top-10 run on its own, or watch the top 3 race each other.</li>
-      <li><b>DOUBLES, STEP-UPS &amp; TABLES</b> — do nothing and you pump through them (safe but slower).</li>
-      <li><b>DEEP DOUBLES &amp; THE TRIPLE</b> — too deep to pump: MANUAL them or JUMP them.</li>
-      <li><b>MANUAL DOUBLES</b> — two or three rounded humps. You can pop them like a double, but manualling over them is faster.</li>
-      <li><b>PITS</b> — red lip: too deep to manual or pump. JUMP them or you go down.</li>
-      <li><b>CRASHES</b> — come up short and slam a landing face, drop hard into a gap, or land way too hard and you wipe out.</li>
-      <li><b>PEDAL &amp; PUMP</b> — your rider pedals on the flats and through the berms, and pumps every backside, all on their own.</li>
-    </ul>
-    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXle v1.7</p>
+    <button class="btn alt" id="howBtn">HOW TO PLAY</button>
+    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXle v1.8</p>
   </div>
 </div>
 
@@ -307,6 +297,28 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
   </div>
 </div>
 
+<div class="ov" id="howTo" hidden>
+  <div class="card">
+    <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">HOW TO PLAY</div>
+    <ul class="how">
+      <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey. Tap CLAIM YOUR TIME after a run to put it on the leaderboard.</li>
+      <li><b>DAILY STREAK</b> — finish at least one run every day to grow your streak (top corner of the menu). Miss a day and it starts again. Days change at midnight Brisbane time.</li>
+      <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
+      <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
+      <li><b>◀ ▶</b> — steer. Hold the inside line through the berms.</li>
+      <li><b>JUMP</b> — tap right at the lip to pop doubles and deep doubles. Coming in too hot? Tap BRAKE before the lip so you don't overshoot.</li>
+      <li><b>MANUAL</b> — hold it through rollers and jump backsides to pump extra speed, even past pedalling speed, with a kick over every roller. On the flat you stop pedalling, so a manual there loses speed. Watch the meter or you'll loop out. Hold it at a lip to pick up onto the next hump: on the triple, pick up the first hump, then JUMP the rest.</li>
+      <li><b>LEADERBOARD</b> — your place shows next to your name, like 37/1028. Tap ▶ to watch any top-10 run on its own, or watch the top 3 race each other.</li>
+      <li><b>DOUBLES, STEP-UPS &amp; TABLES</b> — do nothing and you pump through them (safe but slower).</li>
+      <li><b>DEEP DOUBLES &amp; THE TRIPLE</b> — too deep to pump: MANUAL them or JUMP them.</li>
+      <li><b>MANUAL DOUBLES</b> — two or three rounded humps. You can pop them like a double, but manualling over them is faster.</li>
+      <li><b>PITS &amp; PIT TRIPLES</b> — red lip: too deep to manual or pump. JUMP them or you go down. A pit triple has to be cleared in one jump.</li>
+      <li><b>CRASHES</b> — come up short and slam a landing face, drop hard into a gap, or land way too hard and you wipe out.</li>
+      <li><b>PEDAL &amp; PUMP</b> — your rider pedals on the flats and through the berms, and pumps every backside, all on their own.</li>
+    </ul>
+    <button class="btn alt" id="howBack" style="margin-top:16px">BACK</button>
+  </div>
+</div>
 <div class="ov" id="board" hidden>
   <div class="card">
     <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">LEADERBOARD</div>
@@ -349,7 +361,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.7";</script>
+<script>window.BMXEL_VERSION = "1.8";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -1596,8 +1608,29 @@ function renderTrackPick() {
     box.appendChild(b);
   }
 }
+// Daily streak: days in a row this phone has finished at least one run. Days roll over at midnight Brisbane time,
+// the same moment the daily track will change.
+const STREAK_KEY = "bmxel:streak";
+function brisbaneDay() { return Math.floor((Date.now() + 10 * 3600000) / 86400000); }
+function readStreak() {
+  try { const v = JSON.parse(localStorage.getItem(STREAK_KEY) || "null"); if (v && v.d >= brisbaneDay() - 1) return v; } catch (e) {}
+  return null;
+}
+function bumpStreak() {
+  const today = brisbaneDay(), cur = readStreak();
+  if (cur && cur.d === today) return 0;
+  const n = cur ? cur.n + 1 : 1;
+  try { localStorage.setItem(STREAK_KEY, JSON.stringify({ d: today, n })); } catch (e) {}
+  return n;
+}
+function renderStreak() {
+  const el = $("streak"); if (!el) return;
+  const cur = readStreak(), n = cur ? cur.n : 0;
+  el.textContent = n ? `${n} DAY STREAK` : "START A STREAK";
+  el.classList.toggle("none", !n);
+}
 function fillMenu() {
-  tickTrackClock();
+  tickTrackClock(); renderStreak();
   if (typeof endVs === "function") endVs();
   const jumps = T.lips.length;
   $("trkName").textContent = TRACK_DEF.name.toUpperCase();
@@ -1772,6 +1805,7 @@ function showSplit(k, t) {
 
 function onFinish(t) {
   mode = "done"; finT = 0;
+  { const n = bumpStreak(); if (n) setTimeout(() => toast(`${n} DAY STREAK`, "#e8603c"), 900); }
   const prev = rec.best, isBest = prev == null || t < prev;
   $("fTime").textContent = fmt(t);
   const dEl = $("fDelta");
@@ -2825,6 +2859,8 @@ $("fClaimBtn").addEventListener("click", claimTime);
 $("aBack").addEventListener("click", backToMenu);
 $("aName").addEventListener("input", redrawPreview);
 $("fBoardBtn").addEventListener("click", openBoard);
+$("howBtn").addEventListener("click", () => { $("menu").hidden = true; $("howTo").hidden = false; });
+$("howBack").addEventListener("click", () => { $("howTo").hidden = true; $("menu").hidden = false; });
 $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; });
 $("watchBtn").addEventListener("click", () => startReplay("top3"));
 $("watchAllBtn").addEventListener("click", () => startReplay("all"));

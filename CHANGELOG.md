@@ -5,6 +5,11 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.8 (December 2026): daily streak, How To Play tab
+- Daily streak ribbon in the menu's top corner: days in a row you've finished a run (resets at midnight Brisbane time).
+  A "N DAY STREAK" pop-up shows on your first finish each day.
+- The how-to-play list moved off the menu into its own HOW TO PLAY page.
+
 ## 1.7 (December 2026): renamed to BMXle
 - The game is now called BMXle (like Wordle): page title, menu logo, home-screen name and version tag.
 - Saved data keeps its old internal keys, so riders keep their names, bests and track choice.
