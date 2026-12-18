@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 const core = html.slice(html.indexOf("// ===== CORE START ====="), html.indexOf("// ===== CORE END ====="));
-const C = new Function(core + "\nreturn { TRACKS, buildTrack, newRun, stepRun, DT };")();
+const C = new Function(core + "\nreturn { TRACKS: ALL_TRACKS, buildTrack, newRun, stepRun, DT };")();
 const { TRACKS, buildTrack, newRun, stepRun, DT } = C;
 
 // style: "jump" pops every lip; "manual" manuals rollers and pumps instead of jumping where it can; "lazy" presses nothing

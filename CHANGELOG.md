@@ -5,6 +5,11 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.12 (December 2026): back to Brisbane SX only
+- Everyone rides Brisbane SX again; the track picker is hidden.
+- The four test tracks are still in the code: set SHOW_TEST_TRACKS to true to bring the picker back.
+- Riders who had picked another test track are moved back to Brisbane SX.
+
 ## 1.11 (December 2026): achievements work on any track
 - No achievement depends on a particular test track any more, so they keep working when the daily track arrives.
 - TRIPLE THREAT: clear any pit triple, on any track, without going down on it (crashing elsewhere is fine).

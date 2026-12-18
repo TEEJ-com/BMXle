@@ -258,7 +258,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RIDE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.11</p>
+    <p id="verTag" class="ver">BMXle v1.12</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -469,7 +469,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.11";</script>
+<script>window.BMXEL_VERSION = "1.12";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -559,13 +559,16 @@ const PITROW = trackDef("pitrow", "Pit Row", "Technical", { hill: 8, turns: [-1,
   [["double", 8, { h: 1.4, gap: 4.5, land: 9 }], ["pit", 34, { gap: 5.6 }], ["deep", 59, {}], ["mdouble", 79, { n: 2, len: 5, h: 0.85 }]],
   [["pit", 7, {}], ["deep", 31, {}], ["double", 54, { h: 1.3, gap: 4, land: 9 }]]] });
 
-// ===== TEST TRACKS =====
-// For testing, riders can pick a track; each has its own leaderboard (best-<key>, runs-<key>, top-<key>).
-// The live game is planned to run one daily track for everyone instead.
-const TRACKS = [
+// ===== TRACKS =====
+// ALL_TRACKS holds every track that's built (each has its own leaderboard: best-<key>, runs-<key>, top-<key>).
+// SHOW_TEST_TRACKS = false: everyone rides Brisbane SX and the track picker is hidden.
+// Set it to true to bring back the picker with all five test tracks.
+const SHOW_TEST_TRACKS = false;
+const ALL_TRACKS = [
   { key: "pro", name: "Brisbane SX", style: "Worlds supercross", def: brisbaneDef("pro"), am: brisbaneDef("am") },
   ...[VALLEY, BIGSKY, CLUB, PITROW].map(d => ({ key: d.key, name: d.name, style: d.style, def: d })),
 ];
+const TRACKS = SHOW_TEST_TRACKS ? ALL_TRACKS : ALL_TRACKS.slice(0, 1);
 const TRACK_PICK_KEY = "bmxel:track";
 const CUR_TRACK = (() => { try { const k = localStorage.getItem(TRACK_PICK_KEY); return TRACKS.find(t => t.key === k) || TRACKS[0]; } catch (e) { return TRACKS[0]; } })();
 const TRACK_DEF = CUR_TRACK.def, AM_DEF = CUR_TRACK.am || CUR_TRACK.def;
@@ -3140,7 +3143,7 @@ const PAGES = {
   about: { t: "ABOUT", h: `
 <p>BMXle is a free BMX racing game you play in your browser, on your phone or your computer. Drop the gate, pump the rollers, jump or manual the doubles, and race a pro straight for the fastest time.</p>
 <h3>THE DAILY TRACK</h3>
-<p>The plan is one track for everyone, every day, changing at midnight Brisbane time. Right now you can try five test tracks while the game is being built.</p>
+<p>The plan is one track for everyone, every day, changing at midnight Brisbane time. For now everyone races Brisbane SX while the daily tracks are being built.</p>
 <h3>THE LEADERBOARD</h3>
 <p>Anyone can play as a guest. To put a time on the leaderboard, tap CLAIM YOUR TIME after a run and sign in with Google. Every claimed time is saved with its replay, so the top runs can be watched and checked.</p>
 <h3>FREE TO PLAY</h3>
@@ -3219,7 +3222,8 @@ $("mAch").addEventListener("click", () => { $("menu").hidden = true; renderAch()
 $("achBack").addEventListener("click", () => { $("achs").hidden = true; $("menu").hidden = false; });
 $("mAcct").addEventListener("click", () => openAccount());
 $("shedBtn").addEventListener("click", openShed);
-$("trkBtn").addEventListener("click", () => { $("menu").hidden = true; renderTrackPick(); $("tracks").hidden = false; });
+if (TRACKS.length < 2) { $("trkBtn").querySelector(".ch").hidden = true; $("trkBtn").style.cursor = "default"; }
+$("trkBtn").addEventListener("click", () => { if (TRACKS.length < 2) return; $("menu").hidden = true; renderTrackPick(); $("tracks").hidden = false; });
 $("tracksBack").addEventListener("click", () => { $("tracks").hidden = true; $("menu").hidden = false; });
 $("mFs").addEventListener("click", () => $("fsBtn").click());
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("mFs").style.visibility = "hidden";
