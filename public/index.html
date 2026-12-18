@@ -261,7 +261,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.24</p>
+    <p id="verTag" class="ver">BMXle v1.25</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -460,24 +460,25 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .srow .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .srow .x{font:700 11px/1 "Space Mono",monospace;color:#c9d1d3}
 .srow.f{box-shadow:inset 0 0 0 2px var(--orange)}
-.rpbar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);pointer-events:auto}
+.rpbar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:0 calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);pointer-events:auto}
 .rpbar button{height:58px;border-radius:18px;background:rgba(15,27,32,.9);border:2px solid rgba(165,180,185,.5);font:17px/1 "Anton",Impact,sans-serif;letter-spacing:1px;padding:0}
+#rp.clean .rpbar,#rp.clean #standings{display:none}
 .rpbar #rpExit{background:rgba(59,31,33,.94);border-color:#cf5a4e}
 </style>
 <div id="tags"></div>
 <div id="rp" hidden>
   <div id="standings"></div>
-  <div class="rpbar"><button id="rpRestart">RESTART</button><button id="rpPause">PAUSE</button><button id="rpSpeed">1X</button><button id="rpCam">CAM</button><button id="rpExit">EXIT</button></div>
+  <div class="rpbar"><button id="rpRestart">RESTART</button><button id="rpPause">PAUSE</button><button id="rpSpeed">1X</button><button id="rpCam">CHASE</button><button id="rpHide">HIDE</button><button id="rpExit">EXIT</button></div>
 </div>
 
 <div class="ov" id="err" hidden>
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.24";</script>
+<script>window.BMXEL_VERSION = "1.25";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.24"></script>
-<script src="vendor/firebase-bridge.js?v=1.24"></script>
+<script src="firebase-config.js?v=1.25"></script>
+<script src="vendor/firebase-bridge.js?v=1.25"></script>
 <script>
 (() => {
 "use strict";
@@ -2247,6 +2248,49 @@ function updateRiderVisual(dt, snap) {
   shadow.material.opacity = 0.3 * k;
 }
 
+// ---------- replay cameras ----------
+// CHASE and HIGH follow behind; FRONT faces the rider; SIDE rides alongside; TV is fixed trackside cameras the rider
+// passes; DRONE is high above the whole pack; TOUR moves round every rider in turn and mixes the angles.
+const RP_CAMS = ["CHASE", "HIGH", "FRONT", "SIDE", "TV", "DRONE", "TOUR"];
+const _cp = new THREE.Vector3(), _cl = new THREE.Vector3();
+function replayCamera(dt, target, cut) {
+  const name = RP_CAMS[rp.cam || 0];
+  let view = name;
+  if (name === "TOUR") {
+    rp.tourT = (rp.tourT || 0) - dt;
+    if (rp.tourT <= 0 || cut) {
+      rp.tourT = 4.5; rp.tourN = (rp.tourN || 0) + 1;
+      const live = rp.order.filter(g => !g.gone);
+      if (live.length) rp.follow = rp.ghosts.indexOf(live[rp.tourN % live.length]);
+      rp.ts = null; cut = true;
+    }
+    view = ["CHASE", "SIDE", "TV", "FRONT"][(rp.tourN || 0) % 4];
+  }
+  if (view === "CHASE" || view === "HIGH") { cam.mode = view === "HIGH" ? 1 : 0; updateCamera(dt, cut); return; }
+  const P = riderPos, bx = Math.sin(P.yaw), bz = Math.cos(P.yaw), rx = bz, rz = -bx;
+  cam.y = cut ? P.y : cam.y + (P.y - cam.y) * (1 - Math.exp(-dt * 5));
+  if (view === "FRONT") { _cp.set(P.x + bx * 6.5 + rx * 1.2, cam.y + 1.7, P.z + bz * 6.5 + rz * 1.2); _cl.set(P.x, cam.y + 0.9, P.z); }
+  else if (view === "SIDE") { _cp.set(P.x + rx * 5.5 + bx * 1.5, cam.y + 3.6, P.z + rz * 5.5 + bz * 1.5); _cl.set(P.x + bx * 1.5, cam.y + 0.6, P.z + bz * 1.5); }
+  else if (view === "TV") {
+    const ts = rp.ts, past = ts && ((P.x - ts.x) * bx + (P.z - ts.z) * bz > 10 || Math.hypot(P.x - ts.x, P.z - ts.z) > 34);
+    if (!ts || past) { rp.ts = { x: P.x + bx * 22 + rx * 8, y: P.y + 3.5, z: P.z + bz * 22 + rz * 8 }; cut = true; }
+    _cp.set(rp.ts.x, rp.ts.y, rp.ts.z); _cl.set(P.x, P.y + 0.9, P.z);
+  } else { // DRONE: above the middle of the pack, looking down the track
+    let cx = 0, cz = 0, n = 0;
+    for (const g of rp.ghosts) if (!g.gone) { cx += g.pose.x; cz += g.pose.z; n++; }
+    if (n) { cx /= n; cz /= n; } else { cx = P.x; cz = P.z; }
+    cx = (cx + P.x) / 2; cz = (cz + P.z) / 2;
+    _cp.set(cx - bx * 16, cam.y + 24, cz - bz * 16); _cl.set(cx + bx * 6, cam.y, cz + bz * 6);
+  }
+  if (cut || view === "TV") camera.position.copy(_cp); else camera.position.lerp(_cp, 1 - Math.exp(-dt * 6));
+  camera.lookAt(_cl);
+  sky.position.copy(camera.position);
+}
+function cycleReplayCam() {
+  rp.cam = ((rp.cam || 0) + 1) % RP_CAMS.length; rp.ts = null; rp.cut = true; rp.tourT = 0;
+  if (RP_CAMS[rp.cam] === "CHASE") rp.follow = -1; // leaving TOUR goes back to following the leader
+  $("rpCam").textContent = RP_CAMS[rp.cam];
+}
 function updateCamera(dt, snap) {
   const M = CAMS[cam.mode];
   cam.yaw = snap ? riderPos.yaw : lerpAngle(cam.yaw, riderPos.yaw, 1 - Math.exp(-dt * 4.5));
@@ -3142,7 +3186,7 @@ function launchReplay(runs) {
   showCenter("RIDERS READY", rpTitle());
   ghosts.forEach(g => ghostPose(g, rp.t));
   const lead = ghosts[0].pose; riderPos.x = lead.x; riderPos.y = lead.y; riderPos.z = lead.z; riderPos.yaw = lead.yaw;
-  cam.mode = 0; updateCamera(0, true);
+  cam.mode = 0; updateCamera(0, true); rp.cam = 0; rp.lastTarget = null; $("rpCam").textContent = "CHASE"; $("rp").classList.remove("clean");
   renderStandings();
 }
 function restartReplay() {
@@ -3261,7 +3305,8 @@ function updateReplay(dt) {
   // camera on the leader, or the rider picked in the standings
   const target = rp.follow >= 0 ? rp.ghosts[rp.follow] : rp.order[0];
   riderPos.x = target.pose.x; riderPos.y = target.pose.y; riderPos.z = target.pose.z; riderPos.yaw = target.pose.yaw;
-  updateCamera(dt, false);
+  const cut = !!rp.cut || target !== rp.lastTarget; rp.cut = false; rp.lastTarget = target;
+  replayCamera(dt, target, cut);
   // name tags for the nearest riders
   const W = window.innerWidth, H = window.innerHeight;
   const near = rp.ghosts.filter(g => !g.gone).map(g => ({ g, d: Math.hypot(g.pose.x - camera.position.x, g.pose.z - camera.position.z) })).filter(o => o.d < 60).sort((a, b) => a.d - b.d).slice(0, 12);
@@ -3410,7 +3455,10 @@ $("fPostBtn").addEventListener("click", () => {
 $("rpRestart").addEventListener("click", restartReplay);
 $("rpPause").addEventListener("click", () => { if (!rp) return; rp.paused = !rp.paused; $("rpPause").textContent = rp.paused ? "PLAY" : "PAUSE"; });
 $("rpSpeed").addEventListener("click", () => { if (!rp) return; rp.speed = rp.speed === 1 ? 0.5 : rp.speed === 0.5 ? 0.25 : 1; $("rpSpeed").textContent = rp.speed === 1 ? "1X" : rp.speed === 0.5 ? "0.5X" : "0.25X"; });
-$("rpCam").addEventListener("click", cycleCam);
+$("rpCam").addEventListener("click", () => { if (mode === "replay" && rp) cycleReplayCam(); else cycleCam(); });
+// HIDE clears the buttons and standings off the screen for recording; tap anywhere to bring them back.
+$("rpHide").addEventListener("click", e => { e.stopPropagation(); $("rp").classList.add("clean"); });
+document.addEventListener("pointerdown", () => { if (mode === "replay" && $("rp").classList.contains("clean")) setTimeout(() => $("rp").classList.remove("clean"), 0); }, true);
 $("rpExit").addEventListener("click", exitReplay);
 $("againBtn").addEventListener("click", () => { initAudio(); startRun(); });
 $("resetBtn").addEventListener("pointerdown", e => { e.preventDefault(); if (mode !== "menu" && mode !== "replay") startRun(); });

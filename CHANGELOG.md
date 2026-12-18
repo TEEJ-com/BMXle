@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.25
+- Replay cameras: the CAM button now cycles CHASE, HIGH, FRONT (facing the rider), SIDE (alongside), TV (fixed trackside cameras the rider passes), DRONE (high over the whole pack) and TOUR (moves round every rider in turn, mixing the angles).
+- HIDE clears the replay buttons and standings off the screen for screen recording; tap anywhere to bring them back.
+
 ## 1.24
 - Race History (owner only): a RACE HISTORY button on the leaderboard lists every race. Tapping a past one reopens it with its final leaderboard, replays and WATCH EVERYONE. Past races are read-only: no times are posted and no attempts counted. Tap the track name on the menu to go back to today's race.
 - Races are now listed in RACES (track + closing time). Each keeps its own leaderboard forever. Add the next race to the end of the list.
