@@ -176,6 +176,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .mtrk .ch{grid-row:1;grid-column:2;font:700 11px/1 "Space Mono",monospace;color:#ffb199;letter-spacing:.5px}
 .mtrk .m{grid-column:1/3;font-size:12.5px;color:#c9d1d3}
 .mtrk .b{grid-column:1/3;font:700 13px/1 "Space Mono",monospace;color:#ffd166}
+.hist{display:grid;gap:6px;margin:8px 0}.hrow{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:700 14px/1 "Space Mono",monospace;cursor:pointer}.hrow span{font-size:11px;color:#ffb347}.hrow.on{border-color:#ff6b2c}
 .mtrk .att{grid-row:1;grid-column:2;justify-self:end;font:700 11px/1 "Space Mono",monospace;letter-spacing:.5px;color:#fff;background:rgba(255,106,61,.9);padding:5px 8px;border-radius:999px;white-space:nowrap}
 .mtrk .att[hidden]{display:none}
 #menu .acct{margin-top:10px}
@@ -260,7 +261,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.23</p>
+    <p id="verTag" class="ver">BMXle v1.24</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -438,6 +439,8 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn" id="watchBtn" disabled>WATCH THE TOP 3</button>
     <button class="btn alt" id="watchAllBtn" hidden>WATCH EVERYONE</button>
     <button class="btn alt" id="dlBtn" hidden>DOWNLOAD ALL RUNS</button>
+    <button class="btn alt" id="histBtn" hidden>RACE HISTORY</button>
+    <div class="hist" id="histList" hidden></div>
     <button class="btn alt" id="bBackBtn">BACK</button>
     <div class="bnote" id="bNote"></div>
   </div>
@@ -471,10 +474,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.23";</script>
+<script>window.BMXEL_VERSION = "1.24";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.23"></script>
-<script src="vendor/firebase-bridge.js?v=1.23"></script>
+<script src="firebase-config.js?v=1.24"></script>
+<script src="vendor/firebase-bridge.js?v=1.24"></script>
 <script>
 (() => {
 "use strict";
@@ -572,7 +575,20 @@ const ALL_TRACKS = [
 ];
 const TRACKS = SHOW_TEST_TRACKS ? ALL_TRACKS : ALL_TRACKS.slice(0, 1);
 const TRACK_PICK_KEY = "bmxel:track";
-const CUR_TRACK = (() => { try { const k = localStorage.getItem(TRACK_PICK_KEY); return TRACKS.find(t => t.key === k) || TRACKS[0]; } catch (e) { return TRACKS[0]; } })();
+// ===== RACES =====
+// Every race, oldest first: which track, and when it closes (UTC). Each race keeps its own leaderboard and runs
+// forever (best-<track>-<yyyymmdd>), so past races can be reopened from Race History. Add the next race to the end.
+// BETA SX closes at midnight at the end of Sunday 20 December 2026, Brisbane time (UTC+10) = 14:00 UTC on 20 December.
+const RACES = [
+  { track: "pro", name: "BETA SX", ends: Date.UTC(2026, 11, 20, 14, 0, 0) },
+];
+const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
+const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
+// ?race=<yyyymmdd> opens a past race to look at (read-only: no times are posted to it).
+const VIEW_RACE = (() => { try { const q = new URLSearchParams(location.search).get("race"); return RACES.find(r => raceEdition(r) === q) || null; } catch (e) { return null; } })();
+const CUR_RACE = VIEW_RACE || LIVE_RACE;
+const ARCHIVE = !!VIEW_RACE && VIEW_RACE !== LIVE_RACE;
+const CUR_TRACK = (() => { const t = ALL_TRACKS.find(t => t.key === CUR_RACE.track); if (t) return t; try { const k = localStorage.getItem(TRACK_PICK_KEY); return TRACKS.find(t => t.key === k) || TRACKS[0]; } catch (e) { return TRACKS[0]; } })();
 const TRACK_DEF = CUR_TRACK.def, AM_DEF = CUR_TRACK.am || CUR_TRACK.def;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1035,7 +1051,7 @@ if (!window.THREE) { $("menu").hidden = true; $("err").hidden = false; return; }
 let T = buildTrack(TRACK_DEF);
 const TA = buildTrack(AM_DEF); // profile of the amateur lanes beside the pro sections
 const hw = T.w / 2;
-const TRACK_ENDS_AT = Date.UTC(2026, 11, 20, 14, 0, 0);
+const TRACK_ENDS_AT = CUR_RACE.ends;
 // Each track period gets its own leaderboard, so every reset starts at zero times.
 // The edition is the date the period ends (e.g. 20261220), taken from TRACK_ENDS_AT.
 const BOARD_EDITIONS = true;
@@ -1732,7 +1748,7 @@ function tickTrackClock() {
   let txt;
   if (TRACK_ENDS_AT) {
     const left = Math.max(0, Math.floor((TRACK_ENDS_AT - Date.now()) / 1000)), d = Math.floor(left / 86400), h = Math.floor(left / 3600) % 24, m = Math.floor(left / 60) % 60, sec = left % 60;
-    txt = !left ? "NEW TRACK SOON" : d ? `${d}D ${h}H ${m}M` : h ? `${h}H ${m}M ${sec}S` : `${m}M ${sec}S`;
+    txt = ARCHIVE ? "ENDED" : !left ? "NEW TRACK SOON" : d ? `${d}D ${h}H ${m}M` : h ? `${h}H ${m}M ${sec}S` : `${m}M ${sec}S`;
   } else {
     const s = Math.floor(msToBrisbaneMidnight() / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60;
     const hms = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
@@ -1949,7 +1965,7 @@ async function loadAttempts(force) {
   showAttempts();
 }
 function countAttempt() {
-  if (!online.db || !online.db.bump) return;
+  if (ARCHIVE || !online.db || !online.db.bump) return;
   const day = attDay(); online.db.bump("attempts/" + day).catch(() => {});
   if (att.day === day && att.n != null) att.n++;
 }
@@ -1959,7 +1975,7 @@ function fillMenu() {
   { const el = $("mDate"); if (el) el.textContent = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short" }).toUpperCase(); }
   if (typeof endVs === "function") endVs();
   const jumps = T.lips.length;
-  $("trkName").textContent = TRACK_DEF.name.toUpperCase();
+  $("trkName").textContent = (CUR_RACE.name || TRACK_DEF.name).toUpperCase() + (ARCHIVE ? " · PAST RACE" : "");
   $("trkMeta").textContent = `${CUR_TRACK.style} · ${T.H0} m hill · ${jumps} jumps · ${Math.round(T.finishS - T.gateS)} m`;
   renderTrackPick();
   $("trkBest").textContent = rec.best != null ? `BEST ${fmt(rec.best)}` : "NO TIME YET";
@@ -2630,6 +2646,7 @@ async function postRun(r) {
 }
 async function postRunNow(r) {
   $("fClaimBtn").hidden = true;
+  if (ARCHIVE) { setPost("This race has ended, so times aren't posted. Tap the track name on the menu to go back to today's race."); return; }
   if (online.db && online.user && !online.uid) { // guest
     const canClaim = typeof online.user.signIn === "function";
     $("fNameRow").hidden = true; $("fClaimBtn").hidden = !canClaim; await guestRank();
@@ -2763,6 +2780,7 @@ function renderBoard() {
   $("watchBtn").textContent = rows.length >= 3 || !rows.length ? "WATCH THE TOP 3" : `WATCH THE TOP ${rows.length}`;
   const everyone = online.total != null ? online.total : rows.length;
   $("watchAllBtn").hidden = !online.isOwner || !rows.length;
+  $("histBtn").hidden = !online.isOwner;
   $("watchAllBtn").textContent = `WATCH EVERYONE (${everyone})`;
   $("dlBtn").hidden = !online.isOwner || !online.dl || !rows.length;
   if (!$("bNote").dataset.hold) $("bNote").textContent = online.canWrite === false ? "Showing the top 10. Tap ▶ to watch a run, or watch the top 3 race. Claim a time to join the leaderboard."
@@ -3368,6 +3386,21 @@ $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode =
 $("watchBtn").addEventListener("click", () => startReplay("top3"));
 $("watchAllBtn").addEventListener("click", () => startReplay("all"));
 $("dlBtn").addEventListener("click", downloadRuns);
+// Owner only: every race so far, newest first. Tapping one reopens it with its final leaderboard and replays.
+// In a past race, tapping the track name on the menu goes back to today's race.
+if (ARCHIVE) $("trkBtn").addEventListener("click", e => { e.stopImmediatePropagation(); location.href = location.pathname; }, true);
+$("histBtn").addEventListener("click", () => {
+  const box = $("histList"); box.hidden = !box.hidden; if (box.hidden) return;
+  box.textContent = "";
+  RACES.slice().reverse().forEach(r => {
+    const ed = raceEdition(r), live = r === LIVE_RACE, here = r === CUR_RACE;
+    const b = document.createElement("button"); b.className = "hrow" + (here ? " on" : "");
+    const d = new Date(r.ends - 1).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short", year: "numeric" });
+    b.innerHTML = `<b></b><span>${live ? "LIVE NOW" : "ENDED " + d.toUpperCase()}</span>`; b.querySelector("b").textContent = r.name;
+    b.addEventListener("click", () => { if (here) return; location.href = location.pathname + (live ? "" : "?race=" + ed); });
+    box.appendChild(b);
+  });
+});
 $("fPostBtn").addEventListener("click", () => {
   const v = cleanName($("fNameIn").value);
   if (!v) { $("fNameIn").focus(); return; }

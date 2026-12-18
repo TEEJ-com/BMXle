@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.24
+- Race History (owner only): a RACE HISTORY button on the leaderboard lists every race. Tapping a past one reopens it with its final leaderboard, replays and WATCH EVERYONE. Past races are read-only: no times are posted and no attempts counted. Tap the track name on the menu to go back to today's race.
+- Races are now listed in RACES (track + closing time). Each keeps its own leaderboard forever. Add the next race to the end of the list.
+
 ## 1.23
 - Fixed: phones that had played before could keep running an older copy of the game for up to an hour after an update ("leaderboard isn't available"). The site now tells browsers to check for a newer copy every time.
 
