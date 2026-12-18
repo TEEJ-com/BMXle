@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
       <li><b>CRASHES</b> — come up short and slam a landing face, drop hard into a gap, or land way too hard and you wipe out.</li>
       <li><b>PEDAL &amp; PUMP</b> — your rider pedals on the flats and through the berms, and pumps every backside, all on their own.</li>
     </ul>
-    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXel v1.5</p>
+    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXel v1.6</p>
   </div>
 </div>
 
@@ -349,7 +349,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.5";</script>
+<script>window.BMXEL_VERSION = "1.6";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -434,7 +434,7 @@ const CLUB = trackDef("club", "Club Loop", "Local club", { hill: 5, ramp: 8, tur
   [["table", 6, { h: 1, top: 3, land: 7 }], ["rollers", 23, { n: 3, len: 6.5, h: 0.65 }], ["double", 45, { h: 1, lip: 0.4, gap: 3, land: 6 }]]] });
 // Pit Row: pits and deep doubles everywhere, and a pit triple into turn 1 that has to be jumped. Jump them or manual the deep ones; pumping won't save you.
 const PITROW = trackDef("pitrow", "Pit Row", "Technical", { hill: 8, turns: [-1, 1, -1], lens: [105, 95, 100, 85], finish: 74, s: [
-  [["pit", 25, { h: 1.8, gap: 6.5, land: 9 }], ["ptriple", 60, { gap: 7, hl: 1.55 }]],
+  [["pit", 25, { h: 1.8, gap: 6.5, land: 9 }], ["rollers", 50, { n: 3, len: 6, h: 0.5 }], ["ptriple", 77, { gap: 6.6, hl: 1.55 }]],
   [["deep", 8, {}], ["deep", 30, { h: 1.7, gap: 3.2 }], ["rollers", 53, { n: 3, len: 6.5, h: 0.6 }], ["double", 73, { h: 1.2, gap: 3.5, land: 8 }]],
   [["double", 8, { h: 1.4, gap: 4.5, land: 9 }], ["pit", 34, { gap: 5.6 }], ["deep", 59, {}], ["mdouble", 79, { n: 2, len: 5, h: 0.85 }]],
   [["pit", 7, {}], ["deep", 31, {}], ["double", 54, { h: 1.3, gap: 4, land: 9 }]]] });

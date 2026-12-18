@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.6 (December 2026): Pit Row triple moved up to turn 1
+- The triple now sits right at the end of straight 1, landing just before turn 1.
+- Three rollers fill the run-up between the first pit and the triple.
+
 ## 1.5 (December 2026): Pit Row triple
 - Pit Row's last jump into turn 1 is now a TRIPLE: three jumps in a row over a deep pit.
   It has to be jumped: rolling it, or landing on the middle jump, puts you down.
