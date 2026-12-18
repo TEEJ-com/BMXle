@@ -41,6 +41,26 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Every attempt (each gate drop, finished or not, guests too), for the owner's videos.
+    // Anyone can add one; only the owner can read them; nobody can change or delete them.
+    match /{col}/{tid} {
+      allow read: if col.matches('tries-(pro|valley|bigsky|club|pitrow)-[0-9]{8}') && isAdmin();
+      allow create: if col.matches('tries-(pro|valley|bigsky|club|pitrow)-[0-9]{8}') && goodTry(request.resource.data);
+    }
+    function goodTry(d) {
+      return d.keys().hasOnly(['uid', 'device', 'name', 'country', 'finished', 'time', 'crashes', 'n', 'replay', 'at'])
+        && d.at == request.time
+        && d.uid is string && (d.uid == '' || (signedIn() && d.uid == request.auth.uid))
+        && d.device is string && d.device.size() <= 40
+        && d.name is string && d.name.size() <= 16
+        && d.country is string && d.country.size() <= 3
+        && d.finished is bool
+        && d.time is number && d.time >= 0 && d.time <= 900
+        && d.crashes is int && d.crashes >= 0 && d.crashes < 1000
+        && d.n is int && d.n > 0 && d.n <= 18000
+        && d.replay is string && d.replay.size() < 150000;
+    }
+
     match /admins/{uid} {
       allow read: if own(uid);
       allow write: if false;

@@ -141,3 +141,7 @@ and `VERSION` in `public/sw.js`.
 
 ## 1.0: the original
 - The Claude artifact version (BMXel on claude.ai), saved as `BMXel v1.0 (original).html`.
+
+## 1.26
+- Every attempt is saved (each gate drop: finished, crashed or quit, guests included) to a private list only the owner can read.
+- Owner-only DOWNLOAD EVERY ATTEMPT button on the leaderboard: one file with every attempt's replay, time and when it was ridden.

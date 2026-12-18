@@ -6,7 +6,7 @@ import { initializeApp } from "firebase/app";
 import { initializeAnalytics, logEvent, isSupported as analyticsSupported } from "firebase/analytics";
 import {
   initializeFirestore, memoryLocalCache, memoryLruGarbageCollector, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
-  getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer, writeBatch, serverTimestamp, increment,
+  getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getCountFromServer, writeBatch, serverTimestamp, increment,
 } from "firebase/firestore";
 import {
   getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult, signOut,
@@ -45,7 +45,7 @@ if (configured) {
   const member = () => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null);
 
   const fail = e => { throw e; };
-  const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
+  const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data(), at: () => { const t = s.get && s.get("at"); return t && t.toDate ? t.toDate().toISOString() : ""; } });
   const querySnap = s => ({ docs: s.docs.map(docSnap), size: s.size, metadata: { fromCache: s.metadata.fromCache } });
 
   const BOARD = /^((best|runs|top)-[a-z]+(-[0-9]{8})?\/|data\/users\/[^/]+\/profile$)/; // posts the rules rate-limit
@@ -85,7 +85,8 @@ if (configured) {
     };
   };
   // bump: add 1 to a public counter (the daily attempts count). Works for guests too.
-  const dbApi = { doc: D, collection: p => Q(p), bump: path => setDoc(doc(db, path), { n: increment(1) }, { merge: true }) };
+  // addTry: save one attempt (every gate drop, guests too) into a list only the owner can read.
+  const dbApi = { doc: D, collection: p => Q(p), addTry: (path, v) => addDoc(collection(db, path), { ...v, at: serverTimestamp() }), bump: path => setDoc(doc(db, path), { n: increment(1) }, { merge: true }) };
 
   const userApi = {
     id: async () => { await ready; const u = member(); return u ? u.uid : null; }, // null = guest

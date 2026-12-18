@@ -261,7 +261,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.25</p>
+    <p id="verTag" class="ver">BMXle v1.26</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -439,6 +439,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn" id="watchBtn" disabled>WATCH THE TOP 3</button>
     <button class="btn alt" id="watchAllBtn" hidden>WATCH EVERYONE</button>
     <button class="btn alt" id="dlBtn" hidden>DOWNLOAD ALL RUNS</button>
+    <button class="btn alt" id="dlTryBtn" hidden>DOWNLOAD EVERY ATTEMPT</button>
     <button class="btn alt" id="histBtn" hidden>RACE HISTORY</button>
     <div class="hist" id="histList" hidden></div>
     <button class="btn alt" id="bBackBtn">BACK</button>
@@ -475,10 +476,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.25";</script>
+<script>window.BMXEL_VERSION = "1.26";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.25"></script>
-<script src="vendor/firebase-bridge.js?v=1.25"></script>
+<script src="firebase-config.js?v=1.26"></script>
+<script src="vendor/firebase-bridge.js?v=1.26"></script>
 <script>
 (() => {
 "use strict";
@@ -2116,7 +2117,25 @@ document.addEventListener("click", e => {
   if (what) track("tap", { button: what, screen: typeof mode === "string" ? mode : "" });
 }, true);
 let runsThisVisit = 0;
+// ---------- every attempt ----------
+// Each gate drop is saved (finished, crashed or quit), guests too, for the owner's "every run" videos.
+const DEVICE_KEY = "bmxel:device";
+let deviceId = "";
+try { deviceId = localStorage.getItem(DEVICE_KEY) || ""; if (!deviceId) { deviceId = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem(DEVICE_KEY, deviceId); } } catch (e) {}
+let triedRun = null;
+function logTry(finished, t) {
+  if (!online.db || !online.db.addTry || ARCHIVE || !gate || !gate.dropped || triedRun === run) return;
+  const n = Math.floor(recBuf.length / 6);
+  if (n < 10) return; // less than half a second: not worth keeping
+  triedRun = run;
+  const s = run.stats || {};
+  online.db.addTry(COL("tries"), {
+    uid: online.uid || "", device: deviceId.slice(0, 40), name: (riderName || "").slice(0, 16), country: (riderCountry || "").slice(0, 3),
+    finished: !!finished, time: +Math.min(900, finished ? t : n / REC_HZ).toFixed(3), crashes: Math.min(999, s.crashes | 0), n, replay: encodeReplay(recBuf),
+  }).catch(() => {});
+}
 function startRun() {
+  logTry(false);
   runsThisVisit++; track("race_start", { run_number: runsThisVisit, track: TRACK_DEF.name });
   run = newRun(T); run.gateOnCrash = true; // a crash sends you back to the gate
   if (vs) { vs.told = false; $("fVs").textContent = ""; } else $("fVs").textContent = "";
@@ -2181,6 +2200,7 @@ function onFinish(t) {
   };
   $("fNameRow").hidden = !!riderName; $("fNameIn").value = riderName;
   postRun(lastRun);
+  logTry(true, t);
   if (online.db && online.uid) {
     const pr = online.profile || {};
     saveProfile({ name: riderName || pr.name || "", runs: (pr.runs || 0) + 1, crashes: (pr.crashes || 0) + s.crashes, lastRide: new Date().toISOString() });
@@ -2602,6 +2622,7 @@ function syncBoardListen() {
   else if (!want && boardUnsub) { try { boardUnsub(); } catch (e) {} boardUnsub = null; }
 }
 document.addEventListener("visibilitychange", syncBoardListen);
+window.addEventListener("pagehide", () => { if (mode === "race" || mode === "paused") logTry(false); });
 function subscribeBoard() {
   if (!online.db) return;
   if (boardUnsub) { try { boardUnsub(); } catch (e) {} boardUnsub = null; }
@@ -2827,6 +2848,7 @@ function renderBoard() {
   $("histBtn").hidden = !online.isOwner;
   $("watchAllBtn").textContent = `WATCH EVERYONE (${everyone})`;
   $("dlBtn").hidden = !online.isOwner || !online.dl || !rows.length;
+  $("dlTryBtn").hidden = !online.isOwner || !online.dl;
   if (!$("bNote").dataset.hold) $("bNote").textContent = online.canWrite === false ? "Showing the top 10. Tap ▶ to watch a run, or watch the top 3 race. Claim a time to join the leaderboard."
     : online.isOwner ? "Tap ▶ to watch any rider. Only you can watch everyone and download every run." : "Showing the top 10. Tap ▶ to watch a run on its own, or watch the top 3 race each other.";
 }
@@ -2928,7 +2950,7 @@ function openAccount(note, m) {
   redrawPreview();
   const on = $("cGrid").querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
 }
-function backToMenu() { $("acct").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; }
+function backToMenu() { if (mode === "race" || mode === "paused") logTry(false); $("acct").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; }
 async function saveAccount() {
   const v = cleanName($("aName").value), cc = pickCountry, msg = $("aMsg");
   setGear(pickJersey, pickHelmet, pickBike);
@@ -2969,6 +2991,38 @@ async function loadAllRuns() {
     last = snap.docs[snap.size - 1].data().time;
   }
   return out.filter(r => !r.id.startsWith("demo-")).concat(HOUSE().map(b => Object.assign({}, b))).sort((a, b) => a.time - b.time);
+}
+// Owner only: every attempt (each gate drop), oldest first, in the same frame format as DOWNLOAD ALL RUNS.
+async function downloadTries() {
+  if (!online.dl || !online.isOwner) return;
+  const btn = $("dlTryBtn"); btn.disabled = true;
+  const r3 = v => Math.round(v * 1000) / 1000;
+  const tries = [];
+  try {
+    let lastAt = null;
+    for (let guard = 0; guard < 200; guard++) {
+      btn.textContent = `LOADING… ${tries.length}`;
+      let q = online.db.collection(COL("tries"));
+      if (lastAt) q = q.where("at", ">", lastAt);
+      const snap = await q.orderBy("at", "asc").limit(300).get();
+      for (const d of snap.docs) {
+        const x = d.data(); if (!x || typeof x.replay !== "string") continue;
+        const f = decodeReplay(x.replay), frames = [];
+        if (f) for (let k = 0; k < f.n; k++) frames.push([r3(f.s[k]), r3(f.u[k]), r3(f.y[k]), r3(f.psi[k]), r3(f.pitch[k]), f.flags[k]]);
+        tries.push({ at: d.at ? d.at() : "", name: cleanName(x.name) || "", country: KIT[x.country] ? x.country : "", signedIn: !!x.uid, rider: x.uid || ("guest-" + x.device),
+          finished: !!x.finished, time: x.time, crashes: x.crashes || 0, frames });
+      }
+      if (snap.size < 300) break;
+      lastAt = snap.docs[snap.size - 1].data().at;
+    }
+  } catch (e) {}
+  btn.disabled = false; btn.textContent = "DOWNLOAD EVERY ATTEMPT";
+  if (!tries.length) { boardNote("No attempts saved yet."); return; }
+  const out = { game: "BMXle", track: TRACK_DEF.id, trackName: TRACK_DEF.name, race: EDITION(), exported: new Date().toISOString(), hz: REC_HZ,
+    frameFormat: "Same as DOWNLOAD ALL RUNS: [s, u, y, psi, pitch, flags], 20 per second from the gate drop. flags: 1 air, 2 manual, 4 crashed, 8 pedalling.",
+    attempts: tries.length, finished: tries.filter(t => t.finished).length, riders: new Set(tries.map(t => t.rider)).size, trackDef: TRACK_DEF, tries };
+  try { await online.dl.save({ filename: `bmxle-${TRACK_DEF.id}-${EDITION()}-every-attempt.json`, data: JSON.stringify(out) }); boardNote(`Saved ${tries.length} attempts.`); }
+  catch (e) { boardNote("Couldn't save the file."); }
 }
 async function downloadRuns() {
   if (!online.dl || !online.isOwner) return;
@@ -3431,6 +3485,7 @@ $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode =
 $("watchBtn").addEventListener("click", () => startReplay("top3"));
 $("watchAllBtn").addEventListener("click", () => startReplay("all"));
 $("dlBtn").addEventListener("click", downloadRuns);
+$("dlTryBtn").addEventListener("click", downloadTries);
 // Owner only: every race so far, newest first. Tapping one reopens it with its final leaderboard and replays.
 // In a past race, tapping the track name on the menu goes back to today's race.
 if (ARCHIVE) $("trkBtn").addEventListener("click", e => { e.stopImmediatePropagation(); location.href = location.pathname; }, true);
