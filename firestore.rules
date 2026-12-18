@@ -33,6 +33,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Daily attempts counter, shown on the menu. Anyone (guests too) can add exactly 1; nobody can set it.
+    match /attempts/{day} {
+      allow read: if true;
+      allow create: if day.matches('[0-9]{8}') && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if false;
+    }
+
     match /admins/{uid} {
       allow read: if own(uid);
       allow write: if false;

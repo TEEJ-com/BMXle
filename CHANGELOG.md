@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.18
+- Daily attempts counter next to the track name ("1,234 ATTEMPTS TODAY"): every gate drop by anyone, guests included, counted per Brisbane day in attempts/YYYYMMDD. Read at most every 30 s on the menu.
+- Fix: claiming a time failed on the website since 1.15 (per-period leaderboards were missing the anti-spam timestamp).
+
 ## 1.17
 - Anonymous usage stats on the website (Google Analytics via Firebase): visits, time played, every button tap (with the screen it was on), race starts and finishes, crashes (cause and distance), and Google sign-ins from CLAIM YOUR TIME. Ad features off. Privacy page updated.
 

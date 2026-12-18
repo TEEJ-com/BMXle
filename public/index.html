@@ -176,6 +176,8 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .mtrk .ch{grid-row:1;grid-column:2;font:700 11px/1 "Space Mono",monospace;color:#ffb199;letter-spacing:.5px}
 .mtrk .m{grid-column:1/3;font-size:12.5px;color:#c9d1d3}
 .mtrk .b{grid-column:1/3;font:700 13px/1 "Space Mono",monospace;color:#ffd166}
+.mtrk .att{grid-row:1;grid-column:2;justify-self:end;font:700 11px/1 "Space Mono",monospace;letter-spacing:.5px;color:#fff;background:rgba(255,106,61,.9);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.mtrk .att[hidden]{display:none}
 #menu .acct{margin-top:10px}
 .btn.ride{background:var(--orange);border-color:var(--orange);color:#fff;height:58px}
 .pair{display:flex;gap:8px}.pair .btn{flex:1 1 0;margin-top:8px;font-size:17px;letter-spacing:1px}
@@ -252,13 +254,13 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
       <div><span>DATE</span><b id="mDate"></b></div>
       <div><span>TRACK ENDS IN</span><b id="trkClock"></b></div>
     </div>
-    <button class="mtrk" id="trkBtn"><span class="n" id="trkName"></span><span class="m" id="trkMeta"></span><span class="b" id="trkBest"></span><span class="ch">CHANGE TRACK ›</span></button>
+    <button class="mtrk" id="trkBtn"><span class="n" id="trkName"></span><span class="m" id="trkMeta"></span><span class="b" id="trkBest"></span><span class="att" id="trkAtt" hidden></span><span class="ch">CHANGE TRACK ›</span></button>
     <button class="acct" id="acctBtn"><span class="al">RIDER ACCOUNT</span><span class="an" id="acctName">Set up your rider name</span><span class="ar">›</span></button>
     <button class="btn" id="resumeBtn" hidden>RESUME</button>
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.17</p>
+    <p id="verTag" class="ver">BMXle v1.18</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -469,7 +471,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.17";</script>
+<script>window.BMXEL_VERSION = "1.18";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -1930,7 +1932,29 @@ function streakOnOpen() {
   const raw = streakRaw();
   if (raw && raw.n >= 2 && !raw.told) { showStreakPop("lost", raw.n); try { localStorage.setItem(STREAK_KEY, JSON.stringify(Object.assign(raw, { told: 1 }))); } catch (e) {} }
 }
+// ---------- daily attempts (everyone's gate drops today, Brisbane time) ----------
+const attDay = () => new Date(Date.now() + 10 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+const att = { day: "", n: null, at: 0 };
+function showAttempts() {
+  const el = $("trkAtt"); if (!el) return;
+  if (att.n == null || att.day !== attDay()) { el.hidden = true; return; }
+  el.hidden = false; el.textContent = `${att.n.toLocaleString("en-AU")} ATTEMPT${att.n === 1 ? "" : "S"} TODAY`;
+}
+async function loadAttempts(force) {
+  if (!online.db || !online.db.bump) return; // website only
+  const day = attDay();
+  if (!force && att.day === day && Date.now() - att.at < 30000) { showAttempts(); return; } // at most one read per 30 s
+  att.at = Date.now();
+  try { const s = await online.db.doc("attempts/" + day).get(); att.day = day; att.n = s.exists ? (s.data().n || 0) : 0; } catch (e) {}
+  showAttempts();
+}
+function countAttempt() {
+  if (!online.db || !online.db.bump) return;
+  const day = attDay(); online.db.bump("attempts/" + day).catch(() => {});
+  if (att.day === day && att.n != null) att.n++;
+}
 function fillMenu() {
+  loadAttempts();
   tickTrackClock(); renderStreak();
   { const el = $("mDate"); if (el) el.textContent = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short" }).toUpperCase(); }
   if (typeof endVs === "function") endVs();
@@ -2094,7 +2118,7 @@ function updateGate(dt) {
   if (!g.watch && g.t > 1.4) { g.watch = true; showCenter("WATCH THE GATE", "", true); }
   const want = g.t < g.drop - 0.36 ? 0 : Math.min(4, 1 + Math.floor((g.t - (g.drop - 0.36)) / 0.12));
   while (g.beeps < want) { g.beeps++; setLights(g.beeps); setHudLights(g.beeps); beep(632, g.beeps < 4 ? 0.06 : 0.5, 0.1); }
-  if (!g.dropped && g.t >= g.drop) { g.dropped = true; g.dropT = g.t; run.phase = "race"; run.V = 0.5; }
+  if (!g.dropped && g.t >= g.drop) { g.dropped = true; g.dropT = g.t; run.phase = "race"; run.V = 0.5; countAttempt(); }
   while (jumpQ > 0) {
     jumpQ--;
     if (!g.dropped) { if (g.watch && !g.early) { g.early = true; g.snapped = true; toast("TOO EARLY", "#ffb36b"); } }
@@ -2416,6 +2440,7 @@ async function initOnline() {
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
   if (!db) { clearTimeout(slow); online.state = "off"; renderBoard(); return; }
   online.db = db;
+  loadAttempts(true);
   try { online.uid = user ? await user.id() : null; } catch (e) {}
   try { online.canWrite = user ? await user.can("data.write") : null; } catch (e) {}
   try { online.isOwner = user ? !!(await user.isOwner()) : false; } catch (e) {}
