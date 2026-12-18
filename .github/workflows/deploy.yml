@@ -1,11 +1,15 @@
-# Publishes the game to Firebase Hosting (bmxle.com) every time main changes.
+# Publishes the game to Firebase Hosting (bmxle.com) on every push to main or to a claude/* branch
+# (Claude's sessions push to claude/* branches, so a pushed change goes live without a merge).
 # Needs the repository secret FIREBASE_SERVICE_ACCOUNT_BMXEL_F6895, which
 # `npx firebase init hosting:github` creates (see README, "Automatic publishing").
 name: Publish to bmxle.com
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   workflow_dispatch:
+concurrency:
+  group: publish
+  cancel-in-progress: false
 permissions:
   contents: read
   checks: write
