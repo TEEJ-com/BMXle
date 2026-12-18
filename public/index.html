@@ -260,7 +260,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.20</p>
+    <p id="verTag" class="ver">BMXle v1.21</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -471,7 +471,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.20";</script>
+<script>window.BMXEL_VERSION = "1.21";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -2547,25 +2547,28 @@ function subscribeBoard() {
   if (boardUnsub) { try { boardUnsub(); } catch (e) {} boardUnsub = null; }
   const id = TRACK_DEF.id;
   let ranked = false;
-  boardUnsub = online.db.collection(COL("best")).where("track", "==", id).orderBy("time", "asc").limit(10).onSnapshot(snap => {
+  boardUnsub = online.db.collection(COL("best")).orderBy("time", "asc").limit(10).onSnapshot(snap => {
     if (TRACK_DEF.id !== id) return;
-    online.rows = withBots(snap.docs.map(toRow).filter(Boolean)).slice(0, 10); updateBillboard(); // only the top 10 is ever downloaded or shown
+    online.rows = withBots(snap.docs.map(toRow).filter(Boolean).filter(r => !r.track || r.track === id)).slice(0, 10); updateBillboard(); // only the top 10 is ever downloaded or shown
     localRank();
     if (!snap.metadata.fromCache) { clearTimeout(online.slow); online.state = "live"; if (!ranked) { ranked = true; refreshRank(); } }
     else if (online.state === "connecting") online.state = "cached";
     renderBoard(); renderAccount();
-  }, () => { clearTimeout(online.slow); online.state = "error"; renderBoard(); });
+  }, () => {
+    clearTimeout(online.slow); online.state = "error"; renderBoard();
+    boardUnsub = null; setTimeout(() => { if (!boardUnsub) syncBoardListen(); }, 5000); // try again by itself
+  });
 }
 // Count every rider on this track (pages of 1000, fastest first) and how many beat this rider's time.
 async function countRiders(myTime) {
-  const base = online.db.collection(COL("best")).where("track", "==", TRACK_DEF.id);
+  const base = online.db.collection(COL("best"));
   if (base.count) {
     const [total, faster] = await Promise.all([base.count(), myTime != null ? base.where("time", "<", myTime).count() : 0]);
     return { total: total + HOUSE().length, faster: faster + (myTime != null ? HOUSE().filter(b => b.time < myTime).length : 0) };
   }
   let total = 0, faster = 0, last = -1;
   for (let guard = 0; guard < 100; guard++) {
-    const snap = await online.db.collection(COL("best")).where("track", "==", TRACK_DEF.id).where("time", ">", last).orderBy("time", "asc").limit(1000).get();
+    const snap = await online.db.collection(COL("best")).where("time", ">", last).orderBy("time", "asc").limit(1000).get();
     for (const d of snap.docs) { const t = d.data().time; if (typeof t !== "number") continue; total++; if (myTime != null && t < myTime && d.id !== online.uid) faster++; }
     if (snap.size < 1000) break;
     last = snap.docs[snap.size - 1].data().time;
@@ -2666,6 +2669,7 @@ async function postRunNow(r) {
     try { await online.db.doc(COL("runs") + "/" + online.uid).set({ v: 2, track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, splits: r.splits, date, stats: r.stats, gear: wornGear(), hz: REC_HZ, frames: r.n, replay: r.replay }); } catch (e) { if (!(e && e.code === "permission-denied")) throw e; }
     await ref.set({ v: 2, track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, splits: r.splits, date, stats: r.stats, gear: wornGear(), frames: r.n });
     r.posted = true; savedOk(r);
+    if (online.state !== "live") subscribeBoard();
     try { await refreshRank(); } catch (e) {}
     // everyone can watch the top 10, so a top-10 run also gets a public copy
     const topRef = online.db.doc(COL("top") + "/" + online.uid);
@@ -2862,7 +2866,7 @@ async function loadAllRuns() {
   const out = [];
   let last = -1;
   for (let guard = 0; guard < 400; guard++) {
-    const snap = await online.db.collection(COL("runs")).where("track", "==", TRACK_DEF.id).where("time", ">", last).orderBy("time", "asc").limit(250).get();
+    const snap = await online.db.collection(COL("runs")).where("time", ">", last).orderBy("time", "asc").limit(250).get();
     for (const d of snap.docs) {
       const x = d.data();
       if (!x || typeof x.time !== "number" || typeof x.replay !== "string") continue;

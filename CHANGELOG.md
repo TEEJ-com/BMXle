@@ -5,6 +5,9 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.21
+- Leaderboard shows new times without refreshing: queries no longer filter by track (each track period has its own board), so they need no special database index; a dropped live board reconnects by itself after 5 s; and the board re-subscribes right after a time is saved.
+
 ## 1.20
 - Fix: the website couldn't read the per-track leaderboards (read rule missed the date suffix), so posts looked like they failed with "Too soon".
 - Saving a time is fully automatic: no POST/RETRY button. Failed saves retry by themselves (5 s, 15 s, 45 s, 2 min, 5 min) and the run is kept on the phone and posted next time the game opens. The name box only appears when the rider has no name or the name is taken.
