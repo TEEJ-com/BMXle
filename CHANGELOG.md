@@ -5,6 +5,11 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.5 (December 2026): Pit Row triple
+- Pit Row's last jump into turn 1 is now a TRIPLE: three jumps in a row over a deep pit.
+  It has to be jumped: rolling it, or landing on the middle jump, puts you down.
+- To give riders enough speed for it, the deep double before it on straight 1 is gone.
+
 ## 1.4 (December 2026): test tracks, manual doubles, podium billboard
 - Four new test tracks, all pro straights (one line), each with its own leaderboard:
   Rhythm Valley (rhythm), Big Sky SX (big air), Club Loop (local club, 5 m hill), Pit Row (pits and deep doubles).
