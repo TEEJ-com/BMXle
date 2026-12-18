@@ -78,8 +78,8 @@ service cloud.firestore {
     // best-<track>: everyone's best time (public). top-<track>: replays of the top 10 (public).
     // runs-<track>: each rider's full best run with replay (only that rider and the owner can read it).
     match /{col}/{uid} {
-      allow read: if col.matches('(best|top)-[a-z]+')
-        || (col.matches('runs-[a-z]+') && (own(uid) || isAdmin()));
+      allow read: if col.matches('(best|top)-[a-z]+(-[0-9]{8})?')
+        || (col.matches('runs-[a-z]+(-[0-9]{8})?') && (own(uid) || isAdmin()));
       allow create, update: if board(col) && goodRun(request.resource.data)
         && (col.matches('best-.*') ? !('replay' in request.resource.data) : true)
         && ((own(uid) && rested()) || (col.matches('top-.*') && isAdmin()));

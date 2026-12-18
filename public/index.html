@@ -260,7 +260,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.18</p>
+    <p id="verTag" class="ver">BMXle v1.20</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -471,7 +471,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.18";</script>
+<script>window.BMXEL_VERSION = "1.20";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -2380,7 +2380,23 @@ function setCountry(cc) {
 setCountry(riderCountry);
 // a store-safe key for a rider name, so names are unique regardless of case and spacing
 const nameKey = n => Array.from(n.toLowerCase()).map(ch => /[a-z0-9]/.test(ch) ? ch : /\s/.test(ch) ? "" : "~" + ch.codePointAt(0).toString(36)).join("").slice(0, 120);
-async function claimName(name) {
+// One name claim at a time: signing in can trigger two posts at once, and the second claim would
+// trip the 30-second name anti-spam rule. If the rule does refuse, wait it out and try again quietly.
+let nameClaimP = null;
+function claimName(name) {
+  if (nameClaimP) return nameClaimP;
+  nameClaimP = (async () => {
+    let r = await claimNameOnce(name);
+    if (!r.ok && r.why === "wait") {
+      setPost("Saving your rider name…");
+      await new Promise(res => setTimeout(res, 31000));
+      r = await claimNameOnce(name);
+    }
+    return r;
+  })().finally(() => { nameClaimP = null; });
+  return nameClaimP;
+}
+async function claimNameOnce(name) {
   const key = nameKey(name);
   if (!key) return { ok: false, why: "empty" };
   if (online.nameOk && online.nameKey === key) return { ok: true };
@@ -2498,7 +2514,7 @@ async function claimPending(onFinishScreen) {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); localStorage.removeItem(PENDING_KEY); } catch (e) {}
   if (!p || !p.run || !online.uid || p.track !== TRACK_DEF.id || Date.now() - p.at > 86400000) return;
-  const r = Object.assign({}, p.run, { posted: false });
+  const r = Object.assign({}, p.run, { posted: false, busy: false });
   if (onFinishScreen) lastRun = r;
   await postRun(r);
   if (!onFinishScreen) toast(r.posted ? "TIME CLAIMED" : "CLAIM FAILED", r.posted ? "#7fe0a8" : "#ff7b6b");
@@ -2601,8 +2617,15 @@ async function refreshRank() {
 }
 const placeText = () => online.myRank ? `${online.myRank}/${online.total}` : "";
 function setPost(msg, cls) { const el = $("fPost"); el.textContent = msg; el.className = "post" + (cls ? " " + cls : ""); }
+// A run waiting to be posted is kept on the phone until the leaderboard has it.
+function keepPending(r) { try { localStorage.setItem(PENDING_KEY, JSON.stringify({ track: TRACK_DEF.id, at: Date.now(), run: Object.assign({}, r, { busy: false }) })); } catch (e) {} }
+function savedOk(r) { try { const p = JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); if (p && p.run && p.run.time === r.time) localStorage.removeItem(PENDING_KEY); } catch (e) {} }
 async function postRun(r) {
-  if (!r || r.posted) return;
+  if (!r || r.posted || r.busy) return; // already posted, or a post of this run is under way
+  r.busy = true;
+  try { await postRunNow(r); } finally { r.busy = false; }
+}
+async function postRunNow(r) {
   $("fClaimBtn").hidden = true;
   if (online.db && online.user && !online.uid) { // guest
     const canClaim = typeof online.user.signIn === "function";
@@ -2610,10 +2633,10 @@ async function postRun(r) {
     setPost(online.myRank ? `Saved on this phone. You'd be ${placeText()} on the leaderboard.${canClaim ? " Claim your time to post it." : ""}` : canClaim ? "Saved on this phone. Claim your time to put it on the leaderboard." : "Saved on this phone.");
     return;
   }
-  if (!riderName) { $("fNameRow").hidden = false; $("fPostBtn").textContent = "POST"; setPost("Add your rider name to put this time on the leaderboard."); return; }
+  if (!riderName) { $("fNameRow").hidden = false; $("fPostBtn").textContent = "SAVE"; setPost("Add your rider name and your time goes on the leaderboard."); return; }
   if (!online.db || !online.uid) {
     setPost(online.state === "off" ? "Online leaderboard coming soon. Your best is saved on this phone." : "Still connecting to the leaderboard. Tap POST to try again.");
-    if (online.state !== "off") { $("fNameRow").hidden = false; $("fPostBtn").textContent = "POST"; }
+    if (online.state !== "off") { keepPending(r); setTimeout(() => postRun(r), 4000); }
     return;
   }
   const localOnly = () => { r.posted = true; $("fNameRow").hidden = true; localRank(); setPost(online.myRank ? `Saved on this phone. You'd be ${placeText()} on the leaderboard.` : "Saved on this phone.", ""); };
@@ -2623,7 +2646,8 @@ async function postRun(r) {
     let c;
     try { c = await claimName(riderName); } catch (e) { c = { ok: false, why: e && e.code === "invalid_argument" ? "denied" : "error" }; }
     if (!c.ok && c.why === "denied") { online.canWrite = false; localOnly(); return; }
-    if (!c.ok) { $("fNameRow").hidden = false; $("fPostBtn").textContent = "POST"; setPost(claimMsg(c.why, riderName), "bad"); return; }
+    if (!c.ok && (c.why === "taken" || c.why === "empty")) { $("fNameRow").hidden = false; $("fPostBtn").textContent = "SAVE"; setPost(claimMsg(c.why, riderName), "bad"); return; }
+    if (!c.ok) throw Object.assign(new Error("name"), { code: "name-" + c.why });
   }
   const ref = online.db.doc(COL("best") + "/" + online.uid);
   const attempt = async () => {
@@ -2631,8 +2655,8 @@ async function postRun(r) {
     try { const snap = await ref.get(); if (snap.exists) prev = snap.data(); } catch (e) {}
     if (prev && prev.track === TRACK_DEF.id && typeof prev.time === "number" && prev.time <= r.time) {
       if (prev.name !== riderName || prev.country !== riderCountry) await ref.update({ name: riderName, country: riderCountry });
-      r.posted = true;
-      await refreshRank();
+      r.posted = true; savedOk(r);
+      try { await refreshRank(); } catch (e) {}
       setPost(`Your best stays ${fmt(prev.time)}${online.myRank ? " · " + placeText() : ""}`);
       return;
     }
@@ -2641,8 +2665,8 @@ async function postRun(r) {
     // (if an earlier try already saved this run a moment ago, the anti-spam rule refuses the copy; that's fine)
     try { await online.db.doc(COL("runs") + "/" + online.uid).set({ v: 2, track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, splits: r.splits, date, stats: r.stats, gear: wornGear(), hz: REC_HZ, frames: r.n, replay: r.replay }); } catch (e) { if (!(e && e.code === "permission-denied")) throw e; }
     await ref.set({ v: 2, track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, splits: r.splits, date, stats: r.stats, gear: wornGear(), frames: r.n });
-    r.posted = true;
-    await refreshRank();
+    r.posted = true; savedOk(r);
+    try { await refreshRank(); } catch (e) {}
     // everyone can watch the top 10, so a top-10 run also gets a public copy
     const topRef = online.db.doc(COL("top") + "/" + online.uid);
     try { if (online.myRank && online.myRank <= 10) await topRef.set({ track: TRACK_DEF.id, name: riderName, country: riderCountry, time: r.time, gear: wornGear(), hz: REC_HZ, frames: r.n, replay: r.replay }); else await topRef.delete(); } catch (e) {}
@@ -2651,12 +2675,16 @@ async function postRun(r) {
   try { await attempt(); }
   catch (e) {
     const code = e && e.code;
-    if (code === "unavailable") { try { await new Promise(res => setTimeout(res, 800 + Math.random() * 800)); await attempt(); return; } catch (e2) {} }
     if (code === "invalid_argument") { online.canWrite = false; localOnly(); return; }
-    $("fNameRow").hidden = false; $("fPostBtn").textContent = "RETRY";
-    setPost(code === "quota_exceeded" || code === "resource-exhausted" ? "The leaderboard is taking a break until tomorrow. Your best is saved on this phone."
-      : code === "permission-denied" ? "Too soon after your last post: the leaderboard takes one time every 30 seconds. Tap RETRY in a moment."
-      : "Couldn't reach the leaderboard. Tap RETRY.", "bad");
+    // Nothing for the rider to do: keep the run, and keep trying by itself (5 s, 15 s, 45 s, 2 min, 5 min).
+    // If the app closes first, it posts the next time the game opens.
+    keepPending(r);
+    r.tries = (r.tries || 0) + 1;
+    const wait = [5, 15, 45, 120, 300][r.tries - 1];
+    if (code === "quota_exceeded" || code === "resource-exhausted") setPost("The leaderboard is busy right now. Your time is saved and will post automatically.");
+    else setPost("Saving your time…");
+    if (wait) setTimeout(() => { if (!r.posted) postRun(r); }, wait * 1000);
+    else setPost("Your time is saved on this phone and will post automatically next time you open BMXle.");
   }
 }
 

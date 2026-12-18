@@ -5,6 +5,13 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.20
+- Fix: the website couldn't read the per-track leaderboards (read rule missed the date suffix), so posts looked like they failed with "Too soon".
+- Saving a time is fully automatic: no POST/RETRY button. Failed saves retry by themselves (5 s, 15 s, 45 s, 2 min, 5 min) and the run is kept on the phone and posted next time the game opens. The name box only appears when the rider has no name or the name is taken.
+
+## 1.19
+- Claiming a time right after signing in no longer says "You changed your rider name a moment ago". The same run can't be posted twice at once, only one name claim runs at a time, and if the 30-second name rule still refuses, the game waits and retries by itself.
+
 ## 1.18
 - Daily attempts counter next to the track name ("1,234 ATTEMPTS TODAY"): every gate drop by anyone, guests included, counted per Brisbane day in attempts/YYYYMMDD. Read at most every 30 s on the menu.
 - Fix: claiming a time failed on the website since 1.15 (per-period leaderboards were missing the anti-spam timestamp).
