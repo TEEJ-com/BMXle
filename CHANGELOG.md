@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.7 (December 2026): renamed to BMXle
+- The game is now called BMXle (like Wordle): page title, menu logo, home-screen name and version tag.
+- Saved data keeps its old internal keys, so riders keep their names, bests and track choice.
+
 ## 1.6 (December 2026): Pit Row triple moved up to turn 1
 - The triple now sits right at the end of straight 1, landing just before turn 1.
 - Three rollers fill the run-up between the first pit and the triple.

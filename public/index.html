@@ -6,16 +6,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BMXel">
+<meta name="apple-mobile-web-app-title" content="BMXle">
 <meta name="theme-color" content="#102026">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta property="og:title" content="BMXel">
+<meta property="og:title" content="BMXle">
 <meta property="og:description" content="A 3D BMX racing game for your phone.">
 <meta property="og:image" content="icons/icon-512.png">
-<title>BMXel</title>
-<meta name="description" content="BMXel: a 3D BMX racing game for your phone. Drop the gate, pump the rollers, jump the doubles and race the clock.">
+<title>BMXle</title>
+<meta name="description" content="BMXle: a 3D BMX racing game for your phone. Drop the gate, pump the rollers, jump the doubles and race the clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
@@ -174,7 +174,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 </style>
 <div class="ov" id="menu">
   <div class="card">
-    <div class="title">BMXEL</div>
+    <div class="title">BMXLE</div>
     <div class="trk"><div class="n" id="trkName"></div><div class="m" id="trkMeta"></div><div class="clk"><span>TRACK ENDS IN</span><b id="trkClock"></b></div><div class="b" id="trkBest"></div><div class="tpick"><div class="l">TEST TRACKS</div><div class="row" id="trkPick"></div></div></div>
     <button class="acct" id="acctBtn"><span class="al">RIDER ACCOUNT</span><span class="an" id="acctName">Set up your rider name</span><span class="ar">›</span></button>
     <button class="btn" id="resumeBtn" hidden>RESUME</button>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
       <li><b>CRASHES</b> — come up short and slam a landing face, drop hard into a gap, or land way too hard and you wipe out.</li>
       <li><b>PEDAL &amp; PUMP</b> — your rider pedals on the flats and through the berms, and pumps every backside, all on their own.</li>
     </ul>
-    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXel v1.6</p>
+    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXle v1.7</p>
   </div>
 </div>
 
@@ -349,7 +349,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.6";</script>
+<script>window.BMXEL_VERSION = "1.7";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -2476,7 +2476,7 @@ async function downloadRuns() {
     return { rank: i + 1, name: r.name, country: r.country, time: r.time, date: r.date, splits: r.splits, stats: r.stats, frames };
   });
   const out = {
-    game: "BMXel", track: TRACK_DEF.id, trackName: TRACK_DEF.name, exported: new Date().toISOString(), hz: REC_HZ,
+    game: "BMXle", track: TRACK_DEF.id, trackName: TRACK_DEF.name, exported: new Date().toISOString(), hz: REC_HZ,
     frameFormat: "Each frame is [s, u, y, psi, pitch, flags], 20 per second from the gate drop. s = metres along the track centre line, u = metres left of centre, y = height in metres, psi = heading relative to the track (radians), pitch = bike pitch (radians), flags: 1 airborne, 2 manual, 4 crashed, 8 pedalling.",
     trackDef: TRACK_DEF, runs,
   };
