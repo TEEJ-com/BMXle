@@ -192,6 +192,11 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .page .upd{font-size:12px;color:#aab5b8}
 #acct.shed .rider, #acct.rider .gear{display:none}
 #streakPop{z-index:15;background:rgba(10,16,20,.72)}
+#winPop{z-index:16;background:rgba(10,16,20,.78)}
+.wpop .sl{font-size:26px;margin-top:4px}
+.wjer{width:120px;height:64px;margin:12px auto 4px;background:#fff;border-radius:10px 10px 6px 6px;display:flex;flex-direction:column;justify-content:center;padding:14px 0;box-sizing:border-box}
+.wjer i{display:block;height:6px}
+.wpop .btn{margin-top:8px}
 .spop{position:relative;overflow:hidden;padding:26px 20px 18px;background:radial-gradient(120% 70% at 50% 0%,rgba(232,96,60,.38),rgba(16,28,33,.97) 62%);border-color:#e8603c}
 .flame{font-size:96px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,140,40,.85)) drop-shadow(0 0 40px rgba(232,96,60,.6));animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
 .spop.lost .flame{filter:grayscale(1) brightness(.7);animation:none}
@@ -261,7 +266,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.26</p>
+    <p id="verTag" class="ver">BMXle v1.27</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -278,6 +283,16 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="bsub" id="achSub"></div>
     <div class="agrid" id="achGrid"></div>
     <button class="btn alt" id="achBack">BACK</button>
+  </div>
+</div>
+<div class="ov" id="winPop" hidden>
+  <div class="card spop wpop">
+    <div class="flame">🏆</div>
+    <div class="sl" id="wpTitle">YOU WON</div>
+    <div class="wjer"><i style="background:#0B6BB8"></i><i style="background:#E2231A"></i><i style="background:#111"></i><i style="background:#F8D218"></i><i style="background:#12A04A"></i></div>
+    <p class="smsg" id="wpMsg"></p>
+    <button class="btn ride" id="wpWear">WEAR THE JERSEY</button>
+    <button class="btn alt" id="wpGo">CONTINUE</button>
   </div>
 </div>
 <div class="ov" id="streakPop" hidden>
@@ -476,10 +491,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.26";</script>
+<script>window.BMXEL_VERSION = "1.27";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.26"></script>
-<script src="vendor/firebase-bridge.js?v=1.26"></script>
+<script src="firebase-config.js?v=1.27"></script>
+<script src="vendor/firebase-bridge.js?v=1.27"></script>
 <script>
 (() => {
 "use strict";
@@ -1427,7 +1442,8 @@ const kitOf = code => KIT[code] || DEFAULT_KIT;
 // When the game goes live, set it to false: the rainbow jersey then needs 1 daily-track win and the crown helmet needs 5.
 const GEAR_OPEN = false;
 const WINS_KEY = "bmxswerve:dailyWins"; // filled in when daily tracks and their winners are set up
-const dailyWins = () => { try { return Math.max(0, parseInt(localStorage.getItem(WINS_KEY) || "0", 10) || 0); } catch (e) { return 0; } };
+let winsCount = 0; // races this rider finished 1st on, read from the locked leaderboards (see checkWins)
+const dailyWins = () => winsCount;
 const GEAR_NEEDS = { rainbow: 1, crown: 5 };
 // Winner gear is unlocked by the matching achievement (which follows the rider account) or by the win count itself.
 const GEAR_ACH = { rainbow: "win1", trike: "win3", crown: "win5" };
@@ -1745,12 +1761,45 @@ const TRACK_DAILY = false, TRACK_PLACEHOLDER = "67 MONTHS 67 DAYS";
 function msToBrisbaneMidnight() { const day = 86400000, t = Date.now() + 10 * 3600000; return day - (t % day); }
 // TRACK_ENDS_AT: when the current track closes. BETA SX runs until midnight at the end of Sunday 20 December 2026,
 // Brisbane time (UTC+10), which is 14:00 UTC on 20 December. Set it to null to go back to the daily midnight clock.
+// ---------- race winners ----------
+// When a race ends its leaderboard is locked (the database rules refuse late posts), and whoever is 1st
+// on it won. Each rider's game counts its own wins from those locked boards, so a win can't be faked.
+let raceWinner = "", winsChecked = 0;
+const WIN_SEEN_KEY = "bmxel:winSeen";
+async function checkWins(force) {
+  if (!online.db || (!force && Date.now() - winsChecked < 60000)) return;
+  winsChecked = Date.now();
+  const ended = RACES.filter(r => r.ends <= Date.now());
+  let wins = [];
+  for (const r of ended) {
+    try {
+      const s = await online.db.collection(`best-${r.track}-${raceEdition(r)}`).orderBy("time", "asc").limit(1).get();
+      const d = s.docs[0]; if (!d) continue;
+      if (r === CUR_RACE) raceWinner = cleanName(d.data().name) || "";
+      if (online.uid && d.id === online.uid) wins.push(r);
+    } catch (e) {}
+  }
+  if (!online.uid) return;
+  winsCount = wins.length;
+  achCounts(); achSave(true);
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(WIN_SEEN_KEY) || "[]"); } catch (e) {}
+  const fresh = wins.find(r => !seen.includes(online.uid + ":" + raceEdition(r)));
+  if (fresh) {
+    seen.push(online.uid + ":" + raceEdition(fresh));
+    try { localStorage.setItem(WIN_SEEN_KEY, JSON.stringify(seen.slice(-200))); } catch (e) {}
+    $("wpTitle").textContent = `YOU WON ${fresh.name}!`;
+    $("wpMsg").textContent = `Fastest time when ${fresh.name} closed. The rainbow jersey is yours: wear it in The Shed.` + (winsCount > 1 ? ` That's ${winsCount} wins.` : "");
+    $("winPop").hidden = false; beep(1046, 0.15, 0.08, "triangle"); setTimeout(() => beep(1568, 0.3, 0.08, "triangle"), 160);
+    track("race_won", { race: raceEdition(fresh) });
+  }
+}
 function tickTrackClock() {
   const el = $("trkClock"); if (!el || $("menu").hidden) return;
   let txt;
   if (TRACK_ENDS_AT) {
     const left = Math.max(0, Math.floor((TRACK_ENDS_AT - Date.now()) / 1000)), d = Math.floor(left / 86400), h = Math.floor(left / 3600) % 24, m = Math.floor(left / 60) % 60, sec = left % 60;
-    txt = ARCHIVE ? "ENDED" : !left ? "NEW TRACK SOON" : d ? `${d}D ${h}H ${m}M` : h ? `${h}H ${m}M ${sec}S` : `${m}M ${sec}S`;
+    txt = (ARCHIVE || !left) && raceWinner ? `WON BY ${raceWinner}` : ARCHIVE ? "ENDED" : !left ? "NEW TRACK SOON" : d ? `${d}D ${h}H ${m}M` : h ? `${h}H ${m}M ${sec}S` : `${m}M ${sec}S`;
   } else {
     const s = Math.floor(msToBrisbaneMidnight() / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60;
     const hms = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
@@ -1972,6 +2021,7 @@ function countAttempt() {
   if (att.day === day && att.n != null) att.n++;
 }
 function fillMenu() {
+  checkWins();
   loadAttempts();
   tickTrackClock(); renderStreak();
   { const el = $("mDate"); if (el) el.textContent = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short" }).toUpperCase(); }
@@ -2537,6 +2587,7 @@ async function initOnline() {
   if (!db) { clearTimeout(slow); online.state = "off"; renderBoard(); return; }
   online.db = db;
   loadAttempts(true);
+  setTimeout(() => checkWins(true), 2500);
   try { online.uid = user ? await user.id() : null; } catch (e) {}
   try { online.canWrite = user ? await user.can("data.write") : null; } catch (e) {}
   try { online.isOwner = user ? !!(await user.isOwner()) : false; } catch (e) {}
@@ -2569,6 +2620,7 @@ async function loadAccount() {
 const PENDING_KEY = "bmxel:pendingClaim";
 async function afterSignIn() {
   online.uid = await online.user.id(); online.canWrite = await online.user.can("data.write");
+  setTimeout(() => checkWins(true), 1500);
   online.isOwner = !!(await online.user.isOwner()); online.email = await online.user.email();
   online.myRank = null; online.myTime = null;
   await loadAccount(); refreshRank(); renderBoard(); renderChip();
@@ -2712,6 +2764,7 @@ async function postRun(r) {
 async function postRunNow(r) {
   $("fClaimBtn").hidden = true;
   if (ARCHIVE) { setPost("This race has ended, so times aren't posted. Tap the track name on the menu to go back to today's race."); return; }
+  if (Date.now() >= CUR_RACE.ends) { setPost("This race has ended, so times aren't posted any more. A new track is coming soon."); return; }
   if (online.db && online.user && !online.uid) { // guest
     const canClaim = typeof online.user.signIn === "function";
     $("fNameRow").hidden = true; $("fClaimBtn").hidden = !canClaim; await guestRank();
@@ -3474,6 +3527,8 @@ $("mAch").addEventListener("click", () => { $("menu").hidden = true; renderAch()
 $("achBack").addEventListener("click", () => { $("achs").hidden = true; $("menu").hidden = false; });
 $("mAcct").addEventListener("click", () => openAccount());
 $("shedBtn").addEventListener("click", openShed);
+$("wpGo").addEventListener("click", () => { $("winPop").hidden = true; });
+$("wpWear").addEventListener("click", () => { $("winPop").hidden = true; riderJersey = "rainbow"; try { localStorage.setItem(JERSEY_KEY, "rainbow"); } catch (e) {} openShed(); });
 if (TRACKS.length < 2) { $("trkBtn").querySelector(".ch").hidden = true; $("trkBtn").style.cursor = "default"; }
 $("trkBtn").addEventListener("click", () => { if (TRACKS.length < 2) return; $("menu").hidden = true; renderTrackPick(); $("tracks").hidden = false; });
 $("tracksBack").addEventListener("click", () => { $("tracks").hidden = true; $("menu").hidden = false; });

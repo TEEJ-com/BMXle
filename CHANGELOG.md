@@ -145,3 +145,8 @@ and `VERSION` in `public/sw.js`.
 ## 1.26
 - Every attempt is saved (each gate drop: finished, crashed or quit, guests included) to a private list only the owner can read.
 - Owner-only DOWNLOAD EVERY ATTEMPT button on the leaderboard: one file with every attempt's replay, time and when it was ridden.
+
+## 1.27
+- Race winners: when a race ends its leaderboard locks (the database refuses late times), and whoever is 1st on it wins.
+- The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
+- After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.

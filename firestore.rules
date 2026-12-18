@@ -10,6 +10,12 @@ service cloud.firestore {
       && !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function board(col) { return col.matches('(best|runs|top)-(pro|valley|bigsky|club|pitrow)(-[0-9]{8})?'); }
+    // A race's boards lock when it ends: midnight Brisbane time = 14:00 UTC on the date in the board's name.
+    function utcDay() { return request.time.year() * 10000 + request.time.month() * 100 + request.time.day(); }
+    function raceOpen(col) {
+      return col.split('-').size() < 3 || utcDay() < int(col.split('-')[2])
+        || (utcDay() == int(col.split('-')[2]) && request.time.hours() < 14);
+    }
     // Anti-spam: every post is stamped with the server's clock, and each leaderboard entry
     // can change at most once every 30 seconds (a real race takes longer than that).
     function stamped(d) { return d.postedAt == request.time; }
@@ -102,7 +108,7 @@ service cloud.firestore {
         || (col.matches('runs-[a-z]+(-[0-9]{8})?') && (own(uid) || isAdmin()));
       allow create, update: if board(col) && goodRun(request.resource.data)
         && (col.matches('best-.*') ? !('replay' in request.resource.data) : true)
-        && ((own(uid) && rested()) || (col.matches('top-.*') && isAdmin()));
+        && ((own(uid) && rested() && raceOpen(col)) || (col.matches('top-.*') && isAdmin()));
       allow delete: if board(col) && ((own(uid) && rested()) || isAdmin());
     }
   }
