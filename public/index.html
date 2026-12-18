@@ -160,6 +160,34 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 .btn{pointer-events:auto;width:100%;height:62px;border-radius:20px;background:#1d3d39;border:2px solid #7cc7ad;font:28px/1 "Anton",Impact,sans-serif;letter-spacing:2px;margin-top:12px;padding:0}
 .btn.alt{height:50px;font-size:20px;background:rgba(43,55,61,.92);border-color:rgba(200,208,212,.55)}
 .btn[hidden]{display:none}
+#menu{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;flex-direction:column;justify-content:flex-end;gap:10px}
+body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibility:hidden}
+.mtop{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px)}
+.mtop .rb{width:48px;height:48px;background:rgba(30,42,48,.72)}
+.mtop .rb.off .w{display:none}
+.mcard{position:relative;max-height:calc(100% - 70px);padding:18px 16px 12px}
+.mcard .title{text-align:left;font-size:clamp(34px,10vw,44px);margin:2px 0 12px}
+.mrow{display:flex;gap:16px;text-align:left;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);padding:10px 0}
+.mrow div{flex:1 1 0}.mrow div+div{flex:2 1 0}
+.mrow span{display:block;font:700 10px/1 "Space Mono",monospace;letter-spacing:1.5px;color:#aab5b8}
+.mrow b{display:block;margin-top:6px;font:19px/1.1 "Anton",Impact,sans-serif;font-weight:400;letter-spacing:.8px;font-variant-numeric:tabular-nums}
+.mtrk{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--cream);text-align:left;cursor:pointer}
+.mtrk .n{font:21px/1 "Anton",Impact,sans-serif;letter-spacing:1px}
+.mtrk .ch{grid-row:1;grid-column:2;font:700 11px/1 "Space Mono",monospace;color:#ffb199;letter-spacing:.5px}
+.mtrk .m{grid-column:1/3;font-size:12.5px;color:#c9d1d3}
+.mtrk .b{grid-column:1/3;font:700 13px/1 "Space Mono",monospace;color:#ffd166}
+#menu .acct{margin-top:10px}
+.btn.ride{background:var(--orange);border-color:var(--orange);color:#fff;height:58px}
+.pair{display:flex;gap:8px}.pair .btn{flex:1 1 0;margin-top:8px;font-size:17px;letter-spacing:1px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.links button{background:none;border:0;color:#c9d1d3;font:700 11px/1 "Space Mono",monospace;letter-spacing:.8px;padding:10px 6px;cursor:pointer}
+.ver{text-align:center;opacity:.45;font-size:11px;margin:2px 0 0}
+#tracks .tpick button{min-height:56px}
+.page{text-align:left;font-size:14.5px;line-height:1.5;color:#d6dcdd}
+.page h3{font:17px/1.2 "Anton",Impact,sans-serif;font-weight:400;letter-spacing:1px;color:var(--cream);margin:16px 0 4px}
+.page p,.page ul{margin:0 0 8px}.page ul{padding-left:18px}
+.page .upd{font-size:12px;color:#aab5b8}
+#acct.shed .rider, #acct.rider .gear{display:none}
 #menu .card{position:relative}
 .streak{position:absolute;top:24px;right:-46px;width:180px;transform:rotate(45deg);background:var(--orange);color:#fff;text-align:center;font:13px/1 "Anton",Impact,sans-serif;letter-spacing:1.5px;padding:6px 0;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:1}
 .streak.none{background:#3a4a50;color:#cfd8da}
@@ -176,19 +204,44 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 .stats b{display:block;margin-top:5px;font:20px/1 "Anton",Impact,sans-serif;font-weight:400}
 </style>
 <div class="ov" id="menu">
-  <div class="card">
+  <div class="mtop">
+    <button class="rb" id="mFs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <div class="grow"></div>
+    <button class="rb" id="mCtl" aria-label="Controls and how to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/></svg></button>
+    <button class="rb" id="mSnd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+    <button class="rb accent" id="mAcct" aria-label="Rider account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </div>
+  <div class="card mcard">
     <div class="streak" id="streak"></div>
     <div class="title">BMXLE</div>
-    <div class="trk"><div class="n" id="trkName"></div><div class="m" id="trkMeta"></div><div class="clk"><span>TRACK ENDS IN</span><b id="trkClock"></b></div><div class="b" id="trkBest"></div><div class="tpick"><div class="l">TEST TRACKS</div><div class="row" id="trkPick"></div></div></div>
+    <div class="mrow">
+      <div><span>DATE</span><b id="mDate"></b></div>
+      <div><span>TRACK ENDS IN</span><b id="trkClock"></b></div>
+    </div>
+    <button class="mtrk" id="trkBtn"><span class="n" id="trkName"></span><span class="m" id="trkMeta"></span><span class="b" id="trkBest"></span><span class="ch">CHANGE TRACK ›</span></button>
     <button class="acct" id="acctBtn"><span class="al">RIDER ACCOUNT</span><span class="an" id="acctName">Set up your rider name</span><span class="ar">›</span></button>
     <button class="btn" id="resumeBtn" hidden>RESUME</button>
-    <button class="btn" id="rideBtn">RIDE</button>
-    <button class="btn alt" id="boardBtn">LEADERBOARD</button>
-    <button class="btn alt" id="howBtn">HOW TO PLAY</button>
-    <p id="verTag" style="text-align:center;opacity:.5;font-size:12px;margin:10px 0 0">BMXle v1.8</p>
+    <button class="btn ride" id="rideBtn">RIDE</button>
+    <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
+    <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
+    <p id="verTag" class="ver">BMXle v1.9</p>
   </div>
 </div>
-
+<div class="ov" id="tracks" hidden>
+  <div class="card">
+    <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">TRACKS</div>
+    <div class="bsub">Test tracks. Each has its own leaderboard. The live game will run one daily track for everyone.</div>
+    <div class="tpick"><div class="l">TEST TRACKS</div><div class="row" id="trkPick"></div></div>
+    <button class="btn alt" id="tracksBack">BACK</button>
+  </div>
+</div>
+<div class="ov" id="info" hidden>
+  <div class="card">
+    <div class="title" id="infoTitle" style="font-size:clamp(28px,8.5vw,38px);margin-bottom:8px"></div>
+    <div class="page" id="infoBody"></div>
+    <button class="btn alt" id="infoBack">BACK</button>
+  </div>
+</div>
 <div class="ov" id="finish" hidden>
   <div class="card">
     <div class="title" style="margin-bottom:8px">FINISH</div>
@@ -268,22 +321,23 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 </style>
 <div class="ov" id="acct" hidden>
   <div class="card">
-    <div class="title" style="font-size:clamp(28px,8.5vw,38px);margin-bottom:8px">RIDER ACCOUNT</div>
+    <div class="title" id="aTitle" style="font-size:clamp(28px,8.5vw,38px);margin-bottom:8px">RIDER ACCOUNT</div>
     <canvas id="kitPrev" width="360" height="250"></canvas>
-    <div class="bsub" id="aSub"></div>
-    <label class="namefield"><span>RIDER NAME</span><input id="aName" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TJ"></label>
-    <div class="namefield"><span>COUNTRY · you race in its national jersey</span></div>
-    <div class="cgrid" id="cGrid"></div>
-    <div class="namefield"><span>JERSEY</span></div>
-    <div class="ggrid" id="jGrid"></div>
-    <div class="namefield"><span>HELMET</span></div>
-    <div class="ggrid hg" id="hGrid"></div>
-    <div class="namefield"><span>BIKE · looks only, every bike rides the same</span></div>
-    <div class="ggrid hg bg" id="bGridBikes"></div>
+    <div class="bsub rider" id="aSub"></div>
+    <div class="bsub gear">Your kit for every run. Your country's jersey comes with your rider account.</div>
+    <label class="namefield rider"><span>RIDER NAME</span><input id="aName" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TJ"></label>
+    <div class="namefield rider"><span>COUNTRY · you race in its national jersey</span></div>
+    <div class="cgrid rider" id="cGrid"></div>
+    <div class="gear namefield"><span>JERSEY</span></div>
+    <div class="gear ggrid" id="jGrid"></div>
+    <div class="gear namefield"><span>HELMET</span></div>
+    <div class="gear ggrid hg" id="hGrid"></div>
+    <div class="gear namefield"><span>BIKE · looks only, every bike rides the same</span></div>
+    <div class="gear ggrid hg bg" id="bGridBikes"></div>
     <div class="post" id="aMsg"></div>
     <button class="btn" id="aSave">OK</button>
-    <button class="btn alt" id="aAuthBtn" hidden>SIGN IN WITH GOOGLE</button>
-    <div class="stats" id="aStats"></div>
+    <button class="btn alt rider" id="aAuthBtn" hidden>SIGN IN WITH GOOGLE</button>
+    <div class="stats rider" id="aStats"></div>
     <button class="btn alt" id="aBack">BACK</button>
   </div>
 </div>
@@ -361,7 +415,7 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.8";</script>
+<script>window.BMXEL_VERSION = "1.9";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -1621,7 +1675,19 @@ function bumpStreak() {
   if (cur && cur.d === today) return 0;
   const n = cur ? cur.n + 1 : 1;
   try { localStorage.setItem(STREAK_KEY, JSON.stringify({ d: today, n })); } catch (e) {}
+  if (online.uid && online.db) saveProfile({ streak: { d: today, n } }); // signed-in riders keep their streak on every device
   return n;
+}
+// After sign-in: the account's streak and this phone's streak meet; the longer one (still alive) wins on both.
+function syncStreak() {
+  const ok = v => v && typeof v.d === "number" && typeof v.n === "number" && v.n > 0 && v.n < 100000 && v.d >= brisbaneDay() - 1 && v.d <= brisbaneDay();
+  const here = readStreak(), acc = online.profile && online.profile.streak;
+  const a = ok(here) ? here : null, b = ok(acc) ? acc : null;
+  const best = !a ? b : !b ? a : (b.n > a.n || (b.n === a.n && b.d > a.d)) ? b : a;
+  if (!best) return;
+  try { localStorage.setItem(STREAK_KEY, JSON.stringify({ d: best.d, n: best.n })); } catch (e) {}
+  if (!b || b.n !== best.n || b.d !== best.d) saveProfile({ streak: { d: best.d, n: best.n } });
+  renderStreak();
 }
 function renderStreak() {
   const el = $("streak"); if (!el) return;
@@ -1631,6 +1697,7 @@ function renderStreak() {
 }
 function fillMenu() {
   tickTrackClock(); renderStreak();
+  { const el = $("mDate"); if (el) el.textContent = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short" }).toUpperCase(); }
   if (typeof endVs === "function") endVs();
   const jumps = T.lips.length;
   $("trkName").textContent = TRACK_DEF.name.toUpperCase();
@@ -2125,6 +2192,7 @@ async function loadAccount() {
       try { const k = nameKey(riderName), ns = await db.doc("names/" + k).get(); if (ns.exists && ns.data().uid === online.uid) { online.nameOk = true; online.nameKey = k; } } catch (e) {}
     }
     if (pn && pn !== riderName) online.nameKey = online.nameKey || nameKey(pn);
+    syncStreak();
     renderAccount();
 }
 // Guests play and keep their best on the phone. CLAIM YOUR TIME signs in with Google and posts the run.
@@ -2448,7 +2516,12 @@ function renderCountries() {
   }
   for (const b of grid.children) b.classList.toggle("on", b.dataset.c === pickCountry);
 }
-function openAccount(note) {
+let acctMode = "rider";
+function openShed() { openAccount("", "shed"); }
+function openAccount(note, m) {
+  acctMode = m === "shed" ? "shed" : "rider";
+  const box = $("acct"); box.classList.toggle("shed", acctMode === "shed"); box.classList.toggle("rider", acctMode === "rider");
+  $("aTitle").textContent = acctMode === "shed" ? "THE SHED" : "RIDER ACCOUNT"; $("aSave").textContent = acctMode === "shed" ? "DONE" : "OK";
   $("menu").hidden = true; $("aName").value = riderName; pickCountry = riderCountry; pickJersey = riderJersey; pickHelmet = riderHelmet; pickBike = riderBike;
   $("aMsg").textContent = note || ""; $("aMsg").className = "post";
   $("acct").hidden = false; renderCountries(); renderGear(); renderAccount();
@@ -2459,6 +2532,7 @@ function backToMenu() { $("acct").hidden = true; mode = "menu"; $("resumeBtn").h
 async function saveAccount() {
   const v = cleanName($("aName").value), cc = pickCountry, msg = $("aMsg");
   setGear(pickJersey, pickHelmet, pickBike);
+  if (acctMode === "shed") { backToMenu(); return; }
   if (!v) { msg.textContent = "Type your rider name."; msg.className = "post bad"; $("aName").focus(); return; }
   if (!KIT[cc]) { msg.textContent = "Pick the country you race for."; msg.className = "post bad"; return; }
   if (online.db && online.uid) {
@@ -2859,7 +2933,95 @@ $("fClaimBtn").addEventListener("click", claimTime);
 $("aBack").addEventListener("click", backToMenu);
 $("aName").addEventListener("input", redrawPreview);
 $("fBoardBtn").addEventListener("click", openBoard);
-$("howBtn").addEventListener("click", () => { $("menu").hidden = true; $("howTo").hidden = false; });
+// ---------- info pages (menu links) ----------
+const CONTACT = "hello@bmxle.com", PAGES_UPDATED = "18 December 2026";
+const mail = `<a href="mailto:${CONTACT}" style="color:#ffb199">${CONTACT}</a>`;
+const PAGES = {
+  about: { t: "ABOUT", h: `
+<p>BMXle is a free BMX racing game you play in your browser, on your phone or your computer. Drop the gate, pump the rollers, jump or manual the doubles, and race a pro straight for the fastest time.</p>
+<h3>THE DAILY TRACK</h3>
+<p>The plan is one track for everyone, every day, changing at midnight Brisbane time. Right now you can try five test tracks while the game is being built.</p>
+<h3>THE LEADERBOARD</h3>
+<p>Anyone can play as a guest. To put a time on the leaderboard, tap CLAIM YOUR TIME after a run and sign in with Google. Every claimed time is saved with its replay, so the top runs can be watched and checked.</p>
+<h3>FREE TO PLAY</h3>
+<p>No ads, nothing to buy. Special kit like the rainbow jersey is earned by winning, never sold.</p>
+<h3>CONTACT</h3>
+<p>Questions, bugs or ideas: ${mail}</p>
+<p class="upd">BMXle v${window.BMXEL_VERSION}</p>` },
+  fair: { t: "FAIR PLAY", h: `
+<p>BMXle is only fun if the leaderboard is real. By claiming a time you agree to these rules.</p>
+<ul>
+<li><b>Ride it yourself.</b> No bots, scripts, macros, modified game files or anything that plays for you or changes how the game works.</li>
+<li><b>One rider per person.</b> Don't make extra accounts to get around a ban or to fill the leaderboard.</li>
+<li><b>Keep names clean.</b> No offensive, hateful or sexual rider names, and don't pretend to be someone else.</li>
+<li><b>Don't attack the game.</b> No flooding the leaderboard, spamming posts or trying to get into other riders' accounts.</li>
+</ul>
+<h3>HOW TIMES ARE CHECKED</h3>
+<p>Every claimed time is saved with a replay of the run. Times that look impossible are blocked automatically, and top runs can be watched by anyone.</p>
+<h3>WHAT HAPPENS TO CHEATS</h3>
+<p>Cheated times are removed. Riders who cheat, or break these rules, can have their rider name taken away and be banned from posting times.</p>
+<h3>REPORT A PROBLEM</h3>
+<p>Seen a fake time or a bad name? Email ${mail} with the track and rider name.</p>` },
+  privacy: { t: "PRIVACY", h: `
+<p class="upd">Last updated ${PAGES_UPDATED}</p>
+<p>This policy explains what BMXle collects, why, and what you can do about it. We collect as little as we can.</p>
+<h3>IF YOU PLAY AS A GUEST</h3>
+<p>Nothing about you is sent to us. Your rider name, country, kit, best times, daily streak and settings are saved only in your browser on that device. Clearing your browser data deletes them.</p>
+<h3>IF YOU CLAIM A TIME (SIGN IN WITH GOOGLE)</h3>
+<ul>
+<li><b>From Google:</b> an account ID, and the name and email address on your Google account. We use these only to sign you in and keep your rider name yours. Your email shows only to you, in your own rider account, and is never put on the leaderboard.</li>
+<li><b>Shown publicly on the leaderboard:</b> your rider name, country, kit, times, split times and the date. Replays of top-10 runs can be watched by anyone.</li>
+<li><b>Kept private to you:</b> your profile (runs ridden, crashes, daily streak) and the replay of your best run, unless it makes the top 10.</li>
+</ul>
+<h3>WHO HANDLES YOUR DATA</h3>
+<ul>
+<li><b>Google Firebase</b> hosts the game, runs the Google sign-in and stores the leaderboard and profiles.</li>
+<li><b>Google Fonts</b> supplies the game's fonts, so your browser asks Google's servers for them.</li>
+</ul>
+<p>Google may store and process this data outside Australia. We don't use ads, advertising trackers or analytics, and we never sell or share your information with anyone else.</p>
+<h3>COOKIES AND STORAGE</h3>
+<p>BMXle uses your browser's storage for the things listed above, and Google sign-in uses its own storage to keep you signed in. There are no tracking cookies.</p>
+<h3>YOUR CHOICES</h3>
+<p>You can sign out at any time from your rider account. To see, fix or delete your rider name, times, replays and profile, email ${mail} from the email address you sign in with, and we'll do it within 30 days.</p>
+<h3>KIDS</h3>
+<p>Anyone can play as a guest. To sign in and post times you need a Google account; if you're under 13, ask a parent or guardian first.</p>
+<h3>CHANGES AND CONTACT</h3>
+<p>If this policy changes, the date at the top changes too. Questions or complaints about privacy: ${mail}</p>` },
+  terms: { t: "TERMS", h: `
+<p class="upd">Last updated ${PAGES_UPDATED}</p>
+<p>By playing BMXle at bmxle.com you agree to these terms. If you don't agree, please don't use the game.</p>
+<h3>THE GAME</h3>
+<p>BMXle is free to play. It's still being built, so tracks, features, times and leaderboards may change, reset or be removed at any time.</p>
+<h3>YOUR RIDER ACCOUNT</h3>
+<p>You're responsible for what happens on your account. Rider names are first come, first served. We may change or remove a name that breaks the Fair Play rules.</p>
+<h3>FAIR PLAY</h3>
+<p>You must follow the Fair Play rules. We can remove times, take away rider names, ban riders from posting, or close accounts that break them.</p>
+<h3>WHAT YOU POST</h3>
+<p>Your rider name, times and replays are shown publicly. You let us display, store and use them to run the game and its leaderboards.</p>
+<h3>OUR GAME</h3>
+<p>The game, its code, tracks, artwork and name belong to BMXle. Don't copy, sell or host it elsewhere without permission.</p>
+<h3>NO GUARANTEES</h3>
+<p>We provide BMXle as it is and can't promise it will always work or be available. As far as the law allows, we aren't liable for any loss from using it. Nothing in these terms takes away your rights under the Australian Consumer Law.</p>
+<h3>CHANGES</h3>
+<p>We may update these terms. If we do, the date at the top changes, and continuing to play means you accept them.</p>
+<h3>LAW AND CONTACT</h3>
+<p>These terms are governed by the laws of Queensland, Australia. Contact: ${mail}</p>` },
+};
+function showPage(k) {
+  $("menu").hidden = true;
+  if (k === "how") { $("howTo").hidden = false; return; }
+  const pg = PAGES[k]; $("infoTitle").textContent = pg.t; $("infoBody").innerHTML = pg.h; $("info").hidden = false; $("info").querySelector(".card").scrollTop = 0;
+}
+document.querySelectorAll(".links button").forEach(b => b.addEventListener("click", () => showPage(b.dataset.pg)));
+$("infoBack").addEventListener("click", () => { $("info").hidden = true; $("menu").hidden = false; });
+$("mCtl").addEventListener("click", () => showPage("how"));
+$("mAcct").addEventListener("click", () => openAccount());
+$("shedBtn").addEventListener("click", openShed);
+$("trkBtn").addEventListener("click", () => { $("menu").hidden = true; renderTrackPick(); $("tracks").hidden = false; });
+$("tracksBack").addEventListener("click", () => { $("tracks").hidden = true; $("menu").hidden = false; });
+$("mFs").addEventListener("click", () => $("fsBtn").click());
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("mFs").style.visibility = "hidden";
+$("mSnd").addEventListener("click", () => { $("sndBtn").click(); $("mSnd").classList.toggle("off", !soundOn); });
 $("howBack").addEventListener("click", () => { $("howTo").hidden = true; $("menu").hidden = false; });
 $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; });
 $("watchBtn").addEventListener("click", () => startReplay("top3"));

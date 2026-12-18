@@ -5,6 +5,14 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.9 (December 2026): new menu, The Shed, info pages, account streak
+- New menu: a compact card at the bottom with the track showing above it, and round buttons along the top
+  (full screen, controls/how to play, sound, rider account). Today's date next to the track clock.
+- THE SHED: pick your jersey, helmet and bike. The rider account now only holds your name and country.
+- CHANGE TRACK opens the test-track picker on its own screen.
+- Working About, Fair Play, Privacy and Terms pages (contact: hello@bmxle.com).
+- The daily streak follows signed-in riders to every device; the longer streak wins when a phone and an account meet.
+
 ## 1.8 (December 2026): daily streak, How To Play tab
 - Daily streak ribbon in the menu's top corner: days in a row you've finished a run (resets at midnight Brisbane time).
   A "N DAY STREAK" pop-up shows on your first finish each day.
