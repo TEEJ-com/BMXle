@@ -5,6 +5,12 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.11 (December 2026): achievements work on any track
+- No achievement depends on a particular test track any more, so they keep working when the daily track arrives.
+- TRIPLE THREAT: clear any pit triple, on any track, without going down on it (crashing elsewhere is fine).
+- TRACK TOURIST: finish 5 different tracks (each daily track will count as a new one).
+- Tracks are remembered by their track id; older saves are converted, so nothing is counted twice.
+
 ## 1.10 (December 2026): achievements and the streak popup
 - 18 achievements (plus 2 that unlock with the daily track): first finish, crashes, clean runs, PBs, perfect snaps,
   manual combos, top speed, Pit Row triple, every track, leaderboard places and streaks.
