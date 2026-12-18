@@ -258,7 +258,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.15</p>
+    <p id="verTag" class="ver">BMXle v1.16</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -469,7 +469,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.15";</script>
+<script>window.BMXEL_VERSION = "1.16";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -1405,11 +1405,17 @@ const kitOf = code => KIT[code] || DEFAULT_KIT;
 // ---------- gear: jerseys and helmets ----------
 // LAUNCH SWITCH: while GEAR_OPEN is true every rider can wear the rainbow jersey and the crown helmet (testing).
 // When the game goes live, set it to false: the rainbow jersey then needs 1 daily-track win and the crown helmet needs 5.
-const GEAR_OPEN = true;
+const GEAR_OPEN = false;
 const WINS_KEY = "bmxswerve:dailyWins"; // filled in when daily tracks and their winners are set up
 const dailyWins = () => { try { return Math.max(0, parseInt(localStorage.getItem(WINS_KEY) || "0", 10) || 0); } catch (e) { return 0; } };
 const GEAR_NEEDS = { rainbow: 1, crown: 5 };
-const gearOpen = id => GEAR_OPEN || !GEAR_NEEDS[id] || dailyWins() >= GEAR_NEEDS[id];
+// Winner gear is unlocked by the matching achievement (which follows the rider account) or by the win count itself.
+const GEAR_ACH = { rainbow: "win1", trike: "win3", crown: "win5" };
+const gearOpen = id => {
+  if (GEAR_OPEN || !GEAR_NEEDS[id]) return true;
+  if (dailyWins() >= GEAR_NEEDS[id]) return true;
+  try { return !!(ach && ach.g && ach.g[GEAR_ACH[id]]); } catch (e) { return false; }
+};
 // the world champion's rainbow jersey: white with five stripes across the chest; keeps your country letters
 const RAINBOW = ["#0B6BB8", "#E2231A", "#111111", "#F8D218", "#12A04A"];
 const rainbowKit = K => ({ c: K.c, n: K.n, p: "rainbow", m: "#FFFFFF", s: "#FFFFFF", k: RAINBOW, h: K.h, t: "#111111", ty: 0.68 });
@@ -1800,7 +1806,9 @@ const ACH = [
   ["streak3", "3 DAY STREAK", "Finish a race 3 days in a row"],
   ["streak7", "7 DAY STREAK", "Finish a race 7 days in a row"],
   ["daytop10", "TOP 10 IN A DAY", "Finish a daily track in the top 10", null, 0, true],
-  ["daywin", "WIN A DAY", "Win a daily track", null, 0, true],
+  ["win1", "DAILY WINNER", "Win a daily track · unlocks the rainbow jersey", "win", 1],
+  ["win3", "HAT TRICK", "Win 3 daily tracks · unlocks the trike", "win", 3],
+  ["win5", "CROWNED", "Win 5 daily tracks · unlocks the crown helmet", "win", 5],
 ];
 const ACH_KEY = "bmxel:ach";
 function achLoad() {
@@ -1832,6 +1840,7 @@ function achCounts() {
     if (a[3] === "fin" && ach.c.fin >= a[4]) award(a[0]);
     if (a[3] === "crash" && ach.c.crash >= a[4]) award(a[0]);
     if (a[3] === "trk" && ach.t.length >= a[4]) award(a[0]);
+    if (a[3] === "win" && dailyWins() >= a[4]) award(a[0]);
   }
 }
 function achCrash() { (run.achW || (run.achW = [])).push(run.s); ach.c.crash++; award("first_crash"); achCounts(); achSave(false); }
@@ -1884,6 +1893,7 @@ function renderAch() {
     else if (a[3] === "fin") foot = `${Math.min(ach.c.fin, a[4])}/${a[4]}`;
     else if (a[3] === "crash") foot = `${Math.min(ach.c.crash, a[4])}/${a[4]}`;
     else if (a[3] === "trk") foot = `${Math.min(ach.t.length, a[4])}/${a[4]}`;
+    else if (a[3] === "win") foot = `${Math.min(dailyWins(), a[4])}/${a[4]} WINS`;
     else foot = "LOCKED";
     return `<div class="${on ? "on" : ""}"><b>${a[1]}</b><span>${a[2]}</span><small>${foot}</small></div>`;
   }).join("");
@@ -2704,7 +2714,7 @@ function redrawPreview() { drawKitPreview($("kitPrev"), kitFor(pickCountry, pick
 function renderGear() {
   const jg = $("jGrid"), hg = $("hGrid"), K = kitOf(pickCountry);
   jg.textContent = ""; hg.textContent = "";
-  const opts = [["nation", K.c ? K.n.toUpperCase() : "NATIONAL", "your country's kit", K], ["rainbow", "RAINBOW", GEAR_OPEN ? "daily winner · free for now" : gearOpen("rainbow") ? "daily winner" : "win a daily track", rainbowKit(K)]];
+  const opts = [["nation", K.c ? K.n.toUpperCase() : "NATIONAL", "your country's kit", K], ["rainbow", "RAINBOW", gearOpen("rainbow") ? "daily winner" : "🔒 win a daily track", rainbowKit(K)]];
   for (const [id, title, sub, KK] of opts) {
     const b = document.createElement("button"); b.className = "cbtn" + (pickJersey === id ? " on" : ""); b.disabled = !gearOpen(id);
     const cv = document.createElement("canvas"); cv.width = 60; cv.height = 72; drawPattern(cv.getContext("2d"), 0, 0, 60, 72, KK);
@@ -2717,7 +2727,7 @@ function renderGear() {
     const b = document.createElement("button"); b.className = "cbtn" + (pickHelmet === H.id ? " on" : ""); b.disabled = !gearOpen(H.id);
     const cv = document.createElement("canvas"); cv.width = 88; cv.height = 68; drawHelmet(cv.getContext("2d"), 44, 44, 24, H, K);
     const t = document.createElement("b"); t.textContent = H.n.toUpperCase(); b.append(cv, t);
-    if (GEAR_NEEDS[H.id]) { const e = document.createElement("em"); e.textContent = GEAR_OPEN ? "5 wins · free now" : gearOpen(H.id) ? "5 daily wins" : "win 5 dailies"; b.appendChild(e); }
+    if (GEAR_NEEDS[H.id]) { const e = document.createElement("em"); e.textContent = gearOpen(H.id) ? "5 daily wins" : "🔒 win 5 dailies"; b.appendChild(e); }
     b.addEventListener("click", () => { pickHelmet = H.id; renderGear(); redrawPreview(); });
     hg.appendChild(b);
   }
@@ -2726,7 +2736,7 @@ function renderGear() {
     const b = document.createElement("button"); b.className = "cbtn" + (pickBike === B.id ? " on" : ""); b.disabled = !gearOpen(B.id);
     const cv = document.createElement("canvas"); cv.width = 112; cv.height = 76; drawBike(cv.getContext("2d"), 56, 36, 46, B);
     const t = document.createElement("b"); t.textContent = B.n.toUpperCase(); b.append(cv, t);
-    if (GEAR_NEEDS[B.id]) { const e = document.createElement("em"); e.textContent = GEAR_OPEN ? "3 wins · free now" : gearOpen(B.id) ? "3 daily wins" : "win 3 dailies"; b.appendChild(e); }
+    if (GEAR_NEEDS[B.id]) { const e = document.createElement("em"); e.textContent = gearOpen(B.id) ? "3 daily wins" : "🔒 win 3 dailies"; b.appendChild(e); }
     b.addEventListener("click", () => { pickBike = B.id; renderGear(); });
     bg.appendChild(b);
   }

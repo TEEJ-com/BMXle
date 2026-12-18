@@ -5,6 +5,10 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.16
+- Winner gear locked for everyone (GEAR_OPEN = false): rainbow jersey, trike and crown helmet need daily wins.
+- New achievements tied to them: DAILY WINNER (1 win, rainbow jersey), HAT TRICK (3 wins, trike), CROWNED (5 wins, crown). Replaces the old locked "Win a day".
+
 ## 1.15
 - Leaderboard starts empty: the 5 house riders are hidden (SHOW_HOUSE_RIDERS = false), so only real players' times show.
 - One-time wipe of each device's saved best times and splits (name, kit, streak and achievements kept).
