@@ -188,6 +188,39 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .page p,.page ul{margin:0 0 8px}.page ul{padding-left:18px}
 .page .upd{font-size:12px;color:#aab5b8}
 #acct.shed .rider, #acct.rider .gear{display:none}
+#streakPop{z-index:15;background:rgba(10,16,20,.72)}
+.spop{position:relative;overflow:hidden;padding:26px 20px 18px;background:radial-gradient(120% 70% at 50% 0%,rgba(232,96,60,.38),rgba(16,28,33,.97) 62%);border-color:#e8603c}
+.flame{font-size:96px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,140,40,.85)) drop-shadow(0 0 40px rgba(232,96,60,.6));animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.spop.lost .flame{filter:grayscale(1) brightness(.7);animation:none}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}25%{transform:scale(1.06,1.1) rotate(2deg)}50%{transform:scale(.97,1.03) rotate(-1deg)}75%{transform:scale(1.04,1.07) rotate(1.5deg)}}
+.sn{margin-top:6px;font:clamp(64px,20vw,88px)/1 "Bowlby One",Impact,sans-serif;color:#ffb347;text-shadow:0 0 22px rgba(255,140,40,.55),4px 4px 0 #b8401f}
+.sn.pop{animation:npop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes npop{0%{transform:scale(.6);opacity:.3}100%{transform:scale(1);opacity:1}}
+.spop.lost .sn{color:#9aa6a9;text-shadow:3px 3px 0 #3a4a50}
+.sl{font:24px/1 "Anton",Impact,sans-serif;letter-spacing:3px;color:var(--cream);margin-top:2px}
+.week{display:flex;justify-content:center;gap:6px;margin:18px 0 6px}
+.week div{flex:0 1 40px;display:grid;justify-items:center;gap:5px;font:700 11px/1 "Space Mono",monospace;color:#aab5b8}
+.week i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:17px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12)}
+.week .on i{background:rgba(232,96,60,.28);border-color:#e8603c}
+.week .now i{box-shadow:0 0 0 3px rgba(255,209,102,.55)}
+.week .on{color:#ffb347}
+.smsg{font-size:15px;line-height:1.45;color:#e3e8e9;margin:10px 4px 4px}
+@media (prefers-reduced-motion:reduce){.flame,.sn.pop{animation:none}}
+#achDrop{position:fixed;left:50%;top:0;z-index:20;display:flex;align-items:center;gap:12px;width:min(92vw,360px);box-sizing:border-box;padding:12px 16px;margin-top:calc(env(safe-area-inset-top) + 10px);border-radius:16px;background:#1d3d39;border:2px solid #ffd166;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translate(-50%,-160%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
+#achDrop.show{transform:translate(-50%,0)}
+#achDrop i{flex:none;width:40px;height:40px;border-radius:50%;background:#ffd166;color:#1d3d39;display:grid;place-items:center}
+#achDrop i svg{width:24px;height:24px}
+#achDrop span{display:block;font:700 10px/1 "Space Mono",monospace;letter-spacing:1.5px;color:#ffd166}
+#achDrop b{display:block;margin-top:4px;font:22px/1 "Anton",Impact,sans-serif;font-weight:400;letter-spacing:1px;color:var(--cream)}
+#achDrop em{display:block;margin-top:3px;font-style:normal;font-size:12.5px;color:#c9d1d3}
+@media (prefers-reduced-motion:reduce){#achDrop{transition:none}}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin-bottom:4px}
+.agrid div{padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);opacity:.55}
+.agrid div.on{opacity:1;background:rgba(255,209,102,.1);border-color:#ffd166}
+.agrid b{display:block;font:16px/1.1 "Anton",Impact,sans-serif;font-weight:400;letter-spacing:.6px;color:var(--cream)}
+.agrid div.on b{color:#ffd166}
+.agrid span{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:#c9d1d3}
+.agrid small{display:block;margin-top:5px;font:700 10.5px/1 "Space Mono",monospace;color:#aab5b8}
 #menu .card{position:relative}
 .streak{position:absolute;top:24px;right:-46px;width:180px;transform:rotate(45deg);background:var(--orange);color:#fff;text-align:center;font:13px/1 "Anton",Impact,sans-serif;letter-spacing:1.5px;padding:6px 0;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:1}
 .streak.none{background:#3a4a50;color:#cfd8da}
@@ -207,6 +240,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="mtop">
     <button class="rb" id="mFs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <div class="grow"></div>
+    <button class="rb" id="mAch" aria-label="Achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></button>
     <button class="rb" id="mCtl" aria-label="Controls and how to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/></svg></button>
     <button class="rb" id="mSnd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
     <button class="rb accent" id="mAcct" aria-label="Rider account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
@@ -224,7 +258,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RIDE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.9</p>
+    <p id="verTag" class="ver">BMXle v1.10</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -235,6 +269,25 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn alt" id="tracksBack">BACK</button>
   </div>
 </div>
+<div class="ov" id="achs" hidden>
+  <div class="card">
+    <div class="title" style="font-size:clamp(26px,8vw,36px);margin-bottom:6px">ACHIEVEMENTS</div>
+    <div class="bsub" id="achSub"></div>
+    <div class="agrid" id="achGrid"></div>
+    <button class="btn alt" id="achBack">BACK</button>
+  </div>
+</div>
+<div class="ov" id="streakPop" hidden>
+  <div class="card spop">
+    <div class="flame" id="spFlame">🔥</div>
+    <div class="sn" id="spN">0</div>
+    <div class="sl" id="spL">DAY STREAK</div>
+    <div class="week" id="spWeek"></div>
+    <p class="smsg" id="spMsg"></p>
+    <button class="btn ride" id="spGo">CONTINUE</button>
+  </div>
+</div>
+<div id="achDrop" aria-live="polite"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></i><div><span>ACHIEVEMENT UNLOCKED</span><b id="achDropName"></b><em id="achDropHint"></em></div></div>
 <div class="ov" id="info" hidden>
   <div class="card">
     <div class="title" id="infoTitle" style="font-size:clamp(28px,8.5vw,38px);margin-bottom:8px"></div>
@@ -356,7 +409,8 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">HOW TO PLAY</div>
     <ul class="how">
       <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey. Tap CLAIM YOUR TIME after a run to put it on the leaderboard.</li>
-      <li><b>DAILY STREAK</b> — finish at least one run every day to grow your streak (top corner of the menu). Miss a day and it starts again. Days change at midnight Brisbane time.</li>
+      <li><b>DAILY STREAK 🔥</b> — finish at least one run every day to grow your streak (top corner of the menu). Miss a day and it starts again. Days change at midnight Brisbane time.</li>
+      <li><b>ACHIEVEMENTS</b> — tap the trophy at the top of the menu to see them all. New ones drop down from the top when you earn them (never mid-race). Sign in and they stay on your rider account.</li>
       <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
       <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
       <li><b>◀ ▶</b> — steer. Hold the inside line through the berms.</li>
@@ -415,7 +469,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.9";</script>
+<script>window.BMXEL_VERSION = "1.10";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase-bridge.js"></script>
@@ -1675,7 +1729,8 @@ function bumpStreak() {
   if (cur && cur.d === today) return 0;
   const n = cur ? cur.n + 1 : 1;
   try { localStorage.setItem(STREAK_KEY, JSON.stringify({ d: today, n })); } catch (e) {}
-  if (online.uid && online.db) saveProfile({ streak: { d: today, n } }); // signed-in riders keep their streak on every device
+  if (online.uid && online.db) saveProfile({ streak: { d: today, n } });
+  if (n >= 3) award("streak3"); if (n >= 7) award("streak7"); // signed-in riders keep their streak on every device
   return n;
 }
 // After sign-in: the account's streak and this phone's streak meet; the longer one (still alive) wins on both.
@@ -1692,8 +1747,147 @@ function syncStreak() {
 function renderStreak() {
   const el = $("streak"); if (!el) return;
   const cur = readStreak(), n = cur ? cur.n : 0;
-  el.textContent = n ? `${n} DAY STREAK` : "START A STREAK";
+  el.textContent = n ? `🔥 ${n} DAY STREAK` : "START A STREAK";
   el.classList.toggle("none", !n);
+}
+// ---------- achievements ----------
+// Saved on the device for everyone, and in the rider profile for signed-in riders (so they follow the account).
+// Banners earned mid-race wait until the rider is off the course.
+const ACH = [
+  ["first_finish", "FIRST FINISH", "Finish your first race"],
+  ["finish10", "REGULAR", "Finish 10 races", "fin", 10],
+  ["finish50", "LIFER", "Finish 50 races", "fin", 50],
+  ["first_crash", "FIRST CRASH", "Have your first crash"],
+  ["crash10", "CRASH TEST DUMMY", "Crash 10 times", "crash", 10],
+  ["crash50", "BONE COLLECTOR", "Crash 50 times", "crash", 50],
+  ["clean", "CLEAN SHEET", "Finish a race without crashing"],
+  ["pb", "NEW PB", "Beat your best time on a track"],
+  ["snap", "PERFECT SNAP", "Nail a perfect snap when the gate drops"],
+  ["combo", "MANUAL X3", "Manual three rollers in a row"],
+  ["speed", "SPEED DEMON", "Hit 55 km/h"],
+  ["triple", "TRIPLE THREAT", "Finish Pit Row without crashing"],
+  ["tourist", "TRACK TOURIST", "Finish every test track", "trk", 5],
+  ["board", "ON THE BOARD", "Claim a time on the leaderboard"],
+  ["top10", "TOP 10", "Get into the top 10 on any track"],
+  ["fastest", "FASTEST", "Hold 1st place on any track"],
+  ["streak3", "3 DAY STREAK", "Finish a race 3 days in a row"],
+  ["streak7", "7 DAY STREAK", "Finish a race 7 days in a row"],
+  ["daytop10", "TOP 10 IN A DAY", "Finish a daily track in the top 10", null, 0, true],
+  ["daywin", "WIN A DAY", "Win a daily track", null, 0, true],
+];
+const ACH_KEY = "bmxel:ach";
+function achLoad() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(ACH_KEY) || "null"); } catch (e) {}
+  return achClean(v);
+}
+function achClean(v) {
+  const o = { g: {}, c: { fin: 0, crash: 0 }, t: [] };
+  if (!v || typeof v !== "object") return o;
+  if (v.g && typeof v.g === "object") for (const a of ACH) if (typeof v.g[a[0]] === "number") o.g[a[0]] = v.g[a[0]];
+  if (v.c && typeof v.c === "object") for (const k of ["fin", "crash"]) if (typeof v.c[k] === "number" && v.c[k] >= 0 && v.c[k] < 1e7) o.c[k] = Math.floor(v.c[k]);
+  if (Array.isArray(v.t)) o.t = v.t.filter(k => TRACKS.some(tr => tr.key === k)).slice(0, 20);
+  return o;
+}
+let ach = achLoad();
+const achQueue = [];
+function achSave(toAccount) {
+  try { localStorage.setItem(ACH_KEY, JSON.stringify(ach)); } catch (e) {}
+  if (toAccount && online.uid && online.db) saveProfile({ ach });
+}
+function award(id) {
+  if (ach.g[id]) return false;
+  const a = ACH.find(x => x[0] === id); if (!a || a[5]) return false;
+  ach.g[id] = Date.now(); achQueue.push(a); return true;
+}
+// counted achievements (finishes, crashes, tracks)
+function achCounts() {
+  for (const a of ACH) {
+    if (a[3] === "fin" && ach.c.fin >= a[4]) award(a[0]);
+    if (a[3] === "crash" && ach.c.crash >= a[4]) award(a[0]);
+    if (a[3] === "trk" && ach.t.length >= TRACKS.length) award(a[0]);
+  }
+}
+function achCrash() { ach.c.crash++; award("first_crash"); achCounts(); achSave(false); }
+// Called on every finish; s = run stats, topKmh, isPb, snapPerfect
+function achFinish(o) {
+  ach.c.fin++; award("first_finish");
+  if (!ach.t.includes(CUR_TRACK.key)) ach.t.push(CUR_TRACK.key);
+  if (!o.crashes) { award("clean"); if (CUR_TRACK.key === "pitrow") award("triple"); }
+  if (o.pb) award("pb");
+  if (o.topKmh >= 55) award("speed");
+  achCounts(); achSave(true);
+}
+function achRank(rank) {
+  if (!online.uid || !rank) return;
+  let n = award("board");
+  if (rank <= 10) n = award("top10") || n;
+  if (rank === 1) n = award("fastest") || n;
+  if (n) achSave(true);
+}
+// After sign-in: what the phone earned and what the account earned join together.
+function syncAch() {
+  const acc = achClean(online.profile && online.profile.ach), here = ach;
+  const m = { g: Object.assign({}, acc.g), c: { fin: Math.max(acc.c.fin, here.c.fin), crash: Math.max(acc.c.crash, here.c.crash) }, t: [...new Set(acc.t.concat(here.t))] };
+  for (const k in here.g) if (!m.g[k] || here.g[k] < m.g[k]) m.g[k] = here.g[k];
+  const changed = JSON.stringify(m) !== JSON.stringify(acc);
+  ach = m; achSave(changed);
+}
+// the drop-down banner: one at a time, never while racing
+let achShowing = false;
+function achTick() {
+  if (achShowing || !achQueue.length || mode === "race" || mode === "gate") return;
+  const a = achQueue.shift(), el = $("achDrop");
+  $("achDropName").textContent = a[1]; $("achDropHint").textContent = a[2];
+  achShowing = true; el.classList.add("show"); beep(1046, 0.1, 0.06, "triangle"); setTimeout(() => beep(1568, 0.18, 0.06, "triangle"), 110);
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => { achShowing = false; }, 500); }, 2800);
+}
+setInterval(achTick, 300);
+function renderAch() {
+  const got = ACH.filter(a => ach.g[a[0]]).length, live = ACH.filter(a => !a[5]).length;
+  $("achSub").textContent = `${got} of ${live} unlocked` + (online.uid ? " · saved to your rider account" : " · saved on this device. Sign in to keep them on your account.");
+  $("achGrid").innerHTML = ACH.map(a => {
+    const on = !!ach.g[a[0]];
+    let foot = "";
+    if (on) foot = new Date(ach.g[a[0]]).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+    else if (a[5]) foot = "COMING WITH THE DAILY TRACK";
+    else if (a[3] === "fin") foot = `${Math.min(ach.c.fin, a[4])}/${a[4]}`;
+    else if (a[3] === "crash") foot = `${Math.min(ach.c.crash, a[4])}/${a[4]}`;
+    else if (a[3] === "trk") foot = `${ach.t.length}/${TRACKS.length}`;
+    else foot = "LOCKED";
+    return `<div class="${on ? "on" : ""}"><b>${a[1]}</b><span>${a[2]}</span><small>${foot}</small></div>`;
+  }).join("");
+}
+// The streak popup (like Duolingo's): on opening the game, and when the first finish of the day grows the streak.
+function streakRaw() { try { return JSON.parse(localStorage.getItem(STREAK_KEY) || "null"); } catch (e) { return null; } }
+function showStreakPop(kind, n) {
+  const box = $("streakPop"), card = box.querySelector(".spop"), today = brisbaneDay();
+  card.classList.toggle("lost", kind === "lost");
+  const cur = readStreak(), last = kind === "lost" ? -99 : (cur ? cur.d : today), from = last - (kind === "lost" ? 0 : n) + 1;
+  const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+  let w = "";
+  for (let d = today - 6; d <= today; d++) {
+    const on = kind !== "lost" && d >= from && d <= last, dow = new Date(d * 86400000).getUTCDay();
+    w += `<div class="${on ? "on" : ""}${d === today ? " now" : ""}"><i>${on ? "🔥" : ""}</i>${DOW[dow]}</div>`;
+  }
+  $("spWeek").innerHTML = w;
+  const num = $("spN");
+  if (kind === "grew" && n > 1) { num.textContent = String(n - 1); num.classList.remove("pop"); setTimeout(() => { num.textContent = String(n); num.classList.add("pop"); beep(1318, 0.12, 0.07, "triangle"); }, 700); }
+  else { num.textContent = String(kind === "lost" ? 0 : n); num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop"); }
+  $("spL").textContent = kind === "lost" ? "STREAK ENDED" : n === 1 ? "DAY STREAK" : "DAY STREAK";
+  $("spMsg").textContent =
+    kind === "lost" ? `You had a ${n} day streak. Finish a race today to start a new one.`
+    : kind === "grew" ? (n === 1 ? "Streak started! Come back tomorrow to keep it going." : `Streak extended! Come back tomorrow to make it ${n + 1}.`)
+    : cur && cur.d === today ? `You've raced today. Come back tomorrow to make it ${n + 1}.`
+    : `Finish a race today to make it ${n + 1}, or your streak ends at midnight.`;
+  $("spGo").textContent = kind === "open" && !(cur && cur.d === today) ? "LET'S RIDE" : "CONTINUE";
+  box.hidden = false;
+}
+$("spGo").addEventListener("click", () => { $("streakPop").hidden = true; });
+function streakOnOpen() {
+  const cur = readStreak();
+  if (cur && cur.n >= 1) { showStreakPop("open", cur.n); return; }
+  const raw = streakRaw();
+  if (raw && raw.n >= 2 && !raw.told) { showStreakPop("lost", raw.n); try { localStorage.setItem(STREAK_KEY, JSON.stringify(Object.assign(raw, { told: 1 }))); } catch (e) {} }
 }
 function fillMenu() {
   tickTrackClock(); renderStreak();
@@ -1855,7 +2049,7 @@ function updateGate(dt) {
     else if (!g.snapped) {
       g.snapped = true;
       const r = g.t - g.dropT;
-      if (r < 0.6) { run.V += r < 0.18 ? 2.2 : r < 0.35 ? 1.3 : 0.5; toast(r < 0.18 ? "PERFECT SNAP" : "SNAP", r < 0.18 ? "#ffd166" : "#fdf3e1"); }
+      if (r < 0.6) { if (r < 0.18 && award("snap")) achSave(true); run.V += r < 0.18 ? 2.2 : r < 0.35 ? 1.3 : 0.5; toast(r < 0.18 ? "PERFECT SNAP" : "SNAP", r < 0.18 ? "#ffd166" : "#fdf3e1"); }
     }
   }
   if (g.dropped) gateGrp.rotation.x = Math.min(1.5, Math.pow((g.t - g.dropT) / 0.28, 2) * 1.5);
@@ -1872,7 +2066,7 @@ function showSplit(k, t) {
 
 function onFinish(t) {
   mode = "done"; finT = 0;
-  { const n = bumpStreak(); if (n) setTimeout(() => toast(`${n} DAY STREAK`, "#e8603c"), 900); }
+  { const n = bumpStreak(); if (n) setTimeout(() => { if (mode === "done") showStreakPop("grew", n); }, 1200); }
   const prev = rec.best, isBest = prev == null || t < prev;
   $("fTime").textContent = fmt(t);
   const dEl = $("fDelta");
@@ -1884,6 +2078,7 @@ function onFinish(t) {
     ["MANUAL", `${s.manualT.toFixed(1)} s`], ["TOP SPEED", `${Math.round(run.topV * 3.6)} km/h`]];
   if (s.crashes) cells.push(["WIPEOUTS", s.crashes]);
   $("fStats").innerHTML = cells.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
+  achFinish({ crashes: s.crashes, pb: isBest && prev != null, topKmh: Math.round(run.topV * 3.6) });
   if (isBest) { rec = { best: t, splits: run.splitTimes.slice(0, T.splits.length) }; saveRec(); }
   lastRun = {
     time: +t.toFixed(3), splits: run.splitTimes.slice(0, T.splits.length + 1).map(x => +x.toFixed(3)), n: Math.floor(recBuf.length / 6),
@@ -1914,9 +2109,9 @@ function handleEvents() {
         if (e[1] === "hard") dust.burst(riderPos.x, riderPos.y, riderPos.z, 6, 1.5);
         break;
       case "thud": thud(Math.min(1, e[1] / 8)); break;
-      case "manual": toast(e[1] > 1 ? `MANUAL ×${e[1]}` : "MANUAL", "#8fe3c8"); break;
+      case "manual": if (e[1] >= 3 && award("combo")) achSave(true); toast(e[1] > 1 ? `MANUAL ×${e[1]}` : "MANUAL", "#8fe3c8"); break;
       case "loop": toast("LOOPED OUT", "#ff7b6b"); break;
-      case "wipeout": toast(e[1] === "pit" ? "TOO DEEP!" : e[1] === "slam" ? "SLAMMED!" : "WIPEOUT", "#ff5a4a"); buzz(60); thud(1); dust.burst(riderPos.x, riderPos.y, riderPos.z, 26, 3.4); break;
+      case "wipeout": achCrash(); toast(e[1] === "pit" ? "TOO DEEP!" : e[1] === "slam" ? "SLAMMED!" : "WIPEOUT", "#ff5a4a"); buzz(60); thud(1); dust.burst(riderPos.x, riderPos.y, riderPos.z, 26, 3.4); break;
       case "split": showSplit(e[1], e[2]); break;
       case "finish": onFinish(e[1]); break;
       case "hop": beep(520, 0.04, 0.035, "triangle"); break;
@@ -2192,7 +2387,7 @@ async function loadAccount() {
       try { const k = nameKey(riderName), ns = await db.doc("names/" + k).get(); if (ns.exists && ns.data().uid === online.uid) { online.nameOk = true; online.nameKey = k; } } catch (e) {}
     }
     if (pn && pn !== riderName) online.nameKey = online.nameKey || nameKey(pn);
-    syncStreak();
+    syncStreak(); syncAch();
     renderAccount();
 }
 // Guests play and keep their best on the phone. CLAIM YOUR TIME signs in with Google and posts the run.
@@ -2317,6 +2512,7 @@ async function refreshRank() {
     if (TRACK_DEF.id === id) {
       online.total = Math.max(c.total, myTime != null ? 1 : 0); online.myTime = myTime;
       online.myRank = myTime != null ? c.faster + 1 : null;
+      achRank(online.myRank);
     }
   } catch (e) {}
   rankBusy = false;
@@ -2966,12 +3162,12 @@ const PAGES = {
 <p class="upd">Last updated ${PAGES_UPDATED}</p>
 <p>This policy explains what BMXle collects, why, and what you can do about it. We collect as little as we can.</p>
 <h3>IF YOU PLAY AS A GUEST</h3>
-<p>Nothing about you is sent to us. Your rider name, country, kit, best times, daily streak and settings are saved only in your browser on that device. Clearing your browser data deletes them.</p>
+<p>Nothing about you is sent to us. Your rider name, country, kit, best times, daily streak, achievements and settings are saved only in your browser on that device. Clearing your browser data deletes them.</p>
 <h3>IF YOU CLAIM A TIME (SIGN IN WITH GOOGLE)</h3>
 <ul>
 <li><b>From Google:</b> an account ID, and the name and email address on your Google account. We use these only to sign you in and keep your rider name yours. Your email shows only to you, in your own rider account, and is never put on the leaderboard.</li>
 <li><b>Shown publicly on the leaderboard:</b> your rider name, country, kit, times, split times and the date. Replays of top-10 runs can be watched by anyone.</li>
-<li><b>Kept private to you:</b> your profile (runs ridden, crashes, daily streak) and the replay of your best run, unless it makes the top 10.</li>
+<li><b>Kept private to you:</b> your profile (runs ridden, crashes, daily streak, achievements) and the replay of your best run, unless it makes the top 10.</li>
 </ul>
 <h3>WHO HANDLES YOUR DATA</h3>
 <ul>
@@ -3015,6 +3211,8 @@ function showPage(k) {
 document.querySelectorAll(".links button").forEach(b => b.addEventListener("click", () => showPage(b.dataset.pg)));
 $("infoBack").addEventListener("click", () => { $("info").hidden = true; $("menu").hidden = false; });
 $("mCtl").addEventListener("click", () => showPage("how"));
+$("mAch").addEventListener("click", () => { $("menu").hidden = true; renderAch(); $("achs").hidden = false; $("achs").querySelector(".card").scrollTop = 0; });
+$("achBack").addEventListener("click", () => { $("achs").hidden = true; $("menu").hidden = false; });
 $("mAcct").addEventListener("click", () => openAccount());
 $("shedBtn").addEventListener("click", openShed);
 $("trkBtn").addEventListener("click", () => { $("menu").hidden = true; renderTrackPick(); $("tracks").hidden = false; });
@@ -3105,6 +3303,7 @@ resize();
 buildMap();
 fillMenu();
 initOnline();
+setTimeout(streakOnOpen, 700);
 updateRiderVisual(0, true);
 updateCamera(0, true);
 requestAnimationFrame(frame);

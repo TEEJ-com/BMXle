@@ -5,6 +5,15 @@ big change, like new graphics. On each update, change the version in three
 places: `window.BMXEL_VERSION` and the `verTag` line in `public/index.html`,
 and `VERSION` in `public/sw.js`.
 
+## 1.10 (December 2026): achievements and the streak popup
+- 18 achievements (plus 2 that unlock with the daily track): first finish, crashes, clean runs, PBs, perfect snaps,
+  manual combos, top speed, Pit Row triple, every track, leaderboard places and streaks.
+- Earned achievements drop down from the top of the screen, but never mid-race: they wait until you finish.
+- Trophy button on the menu opens the achievements page with progress (e.g. 4/10 crashes).
+- Achievements save on the device and follow signed-in riders to their account.
+- Streak popup with a flame and this week's days: on opening the game, when your first finish of the day grows
+  the streak, and once when a streak of 2+ days ends. The menu ribbon now shows the flame too.
+
 ## 1.9 (December 2026): new menu, The Shed, info pages, account streak
 - New menu: a compact card at the bottom with the track showing above it, and round buttons along the top
   (full screen, controls/how to play, sound, rider account). Today's date next to the track clock.
