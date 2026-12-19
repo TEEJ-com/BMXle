@@ -151,6 +151,10 @@ and `VERSION` in `public/sw.js`.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
+## 1.31
+- RIDER SINCE on the account page now shows the day the Google account first signed in (from Firebase sign-in), in Brisbane time. Before, a profile save that ran before the profile finished loading could reset it to a later day.
+- New profiles take their start date from the account too.
+
 ## 1.30
 - Replay SIDE camera recalibrated: it now sits right beside the rider and keeps the whole bike in frame.
 - Owner-only DOWNLOAD RESULTS & STREAKS: every race's winner and top 5, plus each rider's win streak and top-5 streak (races in a row; placing outside or not racing ends it).

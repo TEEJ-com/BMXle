@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.30</p>
+    <p id="verTag" class="ver">BMXle v1.31</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -498,10 +498,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.30";</script>
+<script>window.BMXEL_VERSION = "1.31";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.30"></script>
-<script src="vendor/firebase-bridge.js?v=1.30"></script>
+<script src="firebase-config.js?v=1.31"></script>
+<script src="vendor/firebase-bridge.js?v=1.31"></script>
 <script>
 (() => {
 "use strict";
@@ -2571,7 +2571,7 @@ async function claimNameOnce(name) {
 }
 async function saveProfile(patch) {
   if (!online.db || !online.uid) return;
-  const base = online.profile || { created: new Date().toISOString(), runs: 0, crashes: 0 };
+  const base = online.profile || { created: online.joined || new Date().toISOString(), runs: 0, crashes: 0 };
   online.profile = Object.assign({}, base, patch); // kept even if the save waits, so no run goes uncounted
   writeProfile(3);
 }
@@ -2650,6 +2650,7 @@ function signInStarted(btn, show) {
 function signInEnded() { clearTimeout(signInTimer); }
 async function afterSignIn() {
   online.uid = await online.user.id(); online.canWrite = await online.user.can("data.write");
+  try { online.joined = online.user.joined ? await online.user.joined() : ""; } catch (e) { online.joined = ""; }
   setTimeout(() => checkWins(true), 1500);
   online.isOwner = !!(await online.user.isOwner()); online.email = await online.user.email();
   online.myRank = null; online.myTime = null;
@@ -2689,7 +2690,7 @@ async function toggleSignIn() {
   const msg = $("aMsg");
   if (online.uid) {
     try { await online.user.signOut(); } catch (e) {}
-    online.uid = null; online.canWrite = false; online.isOwner = false; online.email = ""; online.myRank = null; online.myTime = null;
+    online.uid = null; online.canWrite = false; online.isOwner = false; online.email = ""; online.joined = ""; online.myRank = null; online.myTime = null;
     await loadAccount(); localRank(); renderBoard(); renderChip();
   } else {
     if (IN_APP) { renderAccount(); msg.textContent = IN_APP_MSG; msg.className = "post bad"; return; }
@@ -2978,7 +2979,8 @@ function renderAccount() {
   const mine = online.rows.find(r => r.id === online.uid), pr = online.profile || {};
   const cells = [["BEST TIME", online.myTime != null ? fmt(online.myTime) : mine ? fmt(mine.time) : rec.best != null ? fmt(rec.best) : "—"], ["PLACE", online.myRank ? placeText() : "—"],
     ["RUNS FINISHED", on ? String(pr.runs || 0) : "—"], ["WIPEOUTS", on ? String(pr.crashes || 0) : "—"]];
-  if (pr.created) cells.push(["RIDER SINCE", new Date(pr.created).toLocaleDateString()]);
+  const since = online.joined || pr.created; // the account's real sign-up day; the old saved date could be reset by a save that ran before the profile loaded
+  if (since) cells.push(["RIDER SINCE", new Date(since).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short", year: "numeric" })]);
   const box = $("aStats"); box.textContent = "";
   for (const [a, b] of cells) { const d = document.createElement("div"), sp = document.createElement("span"), bb = document.createElement("b"); sp.textContent = a; bb.textContent = b; d.append(sp, bb); box.appendChild(d); }
 }

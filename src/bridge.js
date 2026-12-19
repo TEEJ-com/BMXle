@@ -97,6 +97,8 @@ if (configured) {
   const userApi = {
     id: async () => { await ready; const u = member(); return u ? u.uid : null; }, // null = guest
     email: async () => { await ready; const u = member(); return u ? u.email || "" : ""; },
+    // when this Google account first signed in to the game (from Firebase sign-in, so it can't drift)
+    joined: async () => { await ready; const u = member(); const t = u && u.metadata && u.metadata.creationTime; return t ? new Date(t).toISOString() : ""; },
     can: async () => { await ready; return !!member(); },
     // You are the owner if your rider id is listed in the "admins" collection (see README).
     isOwner: async () => {
