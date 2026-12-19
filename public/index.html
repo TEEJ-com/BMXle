@@ -262,7 +262,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="streak" id="streak"></div>
     <div class="title">BMXLE</div>
     <div class="mrow">
-      <div><span id="mDateL">DATE</span><b id="mDate"></b></div>
+      <div><span>DATE</span><b id="mDate"></b></div>
       <div><span>TRACK ENDS IN</span><b id="trkClock"></b></div>
     </div>
     <button class="mtrk" id="trkBtn"><span class="n" id="trkName"></span><span class="m" id="trkMeta"></span><span class="b" id="trkBest"></span><span class="att" id="trkAtt" hidden></span><span class="ch">CHANGE TRACK ›</span></button>
@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.31</p>
+    <p id="verTag" class="ver">BMXle v1.30</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -498,10 +498,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.31";</script>
+<script>window.BMXEL_VERSION = "1.30";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.31"></script>
-<script src="vendor/firebase-bridge.js?v=1.31"></script>
+<script src="firebase-config.js?v=1.30"></script>
+<script src="vendor/firebase-bridge.js?v=1.30"></script>
 <script>
 (() => {
 "use strict";
@@ -604,7 +604,7 @@ const TRACK_PICK_KEY = "bmxel:track";
 // forever (best-<track>-<yyyymmdd>), so past races can be reopened from Race History. Add the next race to the end.
 // BETA SX closes at midnight at the end of Sunday 20 December 2026, Brisbane time (UTC+10) = 14:00 UTC on 20 December.
 const RACES = [
-  { track: "pro", name: "BETA SX", starts: Date.UTC(2026, 11, 17, 14, 0, 0), ends: Date.UTC(2026, 11, 20, 14, 0, 0) }, // 18 Dec to the end of 20 Dec, Brisbane
+  { track: "pro", name: "BETA SX", ends: Date.UTC(2026, 11, 20, 14, 0, 0) },
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
@@ -2036,10 +2036,7 @@ function fillMenu() {
   checkWins();
   loadAttempts();
   tickTrackClock(); renderStreak();
-  { // the day this race started (Brisbane time); a race longer than a day says STARTED, a one-day race says DATE
-    const el = $("mDate"), r = CUR_RACE, st = r.starts || r.ends - 86400e3;
-    if (el) el.textContent = new Date(st).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short" }).toUpperCase();
-    if ($("mDateL")) $("mDateL").textContent = r.ends - st > 86400e3 + 60e3 ? "STARTED" : "DATE"; }
+  { const el = $("mDate"); if (el) el.textContent = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short" }).toUpperCase(); }
   if (typeof endVs === "function") endVs();
   const jumps = T.lips.length;
   $("trkName").textContent = (CUR_RACE.name || TRACK_DEF.name).toUpperCase() + (ARCHIVE ? " · PAST RACE" : "");
