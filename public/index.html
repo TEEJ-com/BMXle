@@ -2516,12 +2516,14 @@ const nameKey = n => Array.from(n.toLowerCase()).map(ch => /[a-z0-9]/.test(ch) ?
 let nameClaimP = null;
 function claimName(name) {
   if (nameClaimP) return nameClaimP;
+  // never let a slow connection hold the game up: after 20 seconds give up and try again next time
+  const once = n => Promise.race([claimNameOnce(n), new Promise(res => setTimeout(() => res({ ok: false, why: "slow" }), 20000))]);
   nameClaimP = (async () => {
-    let r = await claimNameOnce(name);
+    let r = await once(name);
     if (!r.ok && r.why === "wait") {
       setPost("Saving your rider name…");
       await new Promise(res => setTimeout(res, 11000));
-      r = await claimNameOnce(name);
+      r = await once(name);
     }
     return r;
   })().finally(() => { nameClaimP = null; });
@@ -2566,6 +2568,7 @@ async function writeProfile(tries) {
 const claimMsg = (why, name) => why === "taken" ? `"${name}" is already taken. Pick another rider name.`
   : why === "busy" ? "Someone is claiming that name right now. Try again in a moment."
   : why === "wait" ? "You changed your rider name a moment ago. Wait 10 seconds, then try again."
+  : why === "slow" ? "Saving is slow right now. Your name is kept on this phone and saves on your next run."
   : why === "denied" ? "Saving a rider name needs Contributor access to this game. Ask its owner to share it with you."
   : "Couldn't save your rider name. Try again.";
 function toRow(d) {
