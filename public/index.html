@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.28</p>
+    <p id="verTag" class="ver">BMXle v1.29</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -497,10 +497,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.28";</script>
+<script>window.BMXEL_VERSION = "1.29";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.28"></script>
-<script src="vendor/firebase-bridge.js?v=1.28"></script>
+<script src="firebase-config.js?v=1.29"></script>
+<script src="vendor/firebase-bridge.js?v=1.29"></script>
 <script>
 (() => {
 "use strict";
@@ -1979,12 +1979,15 @@ function showStreakPop(kind, n) {
   const box = $("streakPop"), card = box.querySelector(".spop"), today = brisbaneDay();
   card.classList.toggle("lost", kind === "lost");
   const cur = readStreak(), last = kind === "lost" ? -99 : (cur ? cur.d : today), from = last - (kind === "lost" ? 0 : n) + 1;
-  // the row shows this week of the streak: days 1 to 7, with a chest waiting on day 7
-  const done = kind === "lost" ? 0 : n % 7 === 0 && n > 0 ? 7 : n % 7, wk = kind === "lost" ? 0 : Math.floor((n - 1) / 7);
+  // the row starts on the first day of this 7-day streak run (weekday initials), with a chest on day 7
+  let done = kind === "lost" ? 0 : n % 7 === 0 && n > 0 ? 7 : n % 7;
+  if (kind !== "lost" && done === 7 && last < today) done = 0; // last run finished yesterday: a fresh run starts today
+  const start = kind === "lost" || done === 0 ? today : last - done + 1;
+  const DOW = ["S", "M", "T", "W", "T", "F", "S"];
   let w = "";
   for (let k = 1; k <= 7; k++) {
-    const on = k <= done, chest = k === 7;
-    w += `<div class="${on ? "on" : ""}${chest ? " chest" : ""}"><i>${chest ? "🎁" : on ? "🔥" : ""}</i>${chest ? "CHEST" : "DAY " + (wk * 7 + k)}</div>`;
+    const d = start + k - 1, on = k <= done, chest = k === 7, dow = DOW[new Date(d * 86400000).getUTCDay()];
+    w += `<div class="${on ? "on" : ""}${chest ? " chest" : ""}${d === today ? " now" : ""}"><i>${chest ? "🎁" : on ? "🔥" : ""}</i>${dow}</div>`;
   }
   $("spChest").textContent = kind === "lost" ? "" : done === 7 ? "🎁 CHEST EARNED · OPENING SOON" : `🎁 ${7 - done} MORE DAY${7 - done === 1 ? "" : "S"} TO A CHEST`;
   $("spWeek").innerHTML = w;

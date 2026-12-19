@@ -151,6 +151,9 @@ and `VERSION` in `public/sw.js`.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
+## 1.29
+- Streak row starts on the day your current streak run began, shown with weekday initials, and day 7 is the chest.
+
 ## 1.28
 - Streak pop-up shows days 1–7 with a chest on day 7, and a "days to a chest" line. Streaks still only grow when you finish a full run.
 - Sign-in inside Instagram, Facebook, TikTok or Snapchat's own browser now explains how to open the game in a real browser, since Google refuses sign-in there.
