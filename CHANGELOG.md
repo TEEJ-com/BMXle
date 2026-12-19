@@ -151,6 +151,9 @@ and `VERSION` in `public/sw.js`.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
+## 1.31
+- Menu shows the day the race started (STARTED 18 DEC for BETA SX) instead of today's date. One-day races will say DATE.
+
 ## 1.30
 - Replay SIDE camera recalibrated: it now sits right beside the rider and keeps the whole bike in frame.
 - Owner-only DOWNLOAD RESULTS & STREAKS: every race's winner and top 5, plus each rider's win streak and top-5 streak (races in a row; placing outside or not racing ends it).
