@@ -154,3 +154,5 @@ and `VERSION` in `public/sw.js`.
 ## 1.28
 - Sign-in inside Instagram, Facebook, TikTok or Snapchat's own browser now explains how to open the game in a real browser, since Google refuses sign-in there.
 - If the Google sign-in popup hangs for 12 seconds, the button comes back and a second tap signs in on a full page instead.
+- Saving a rider name no longer freezes on "Saving…": the rider goes straight back to the game and a message says when the name is saved (or if it's taken).
+- A second name change now waits 10 seconds instead of 30.

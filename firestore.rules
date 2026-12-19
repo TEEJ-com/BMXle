@@ -73,7 +73,7 @@ service cloud.firestore {
     }
 
     // Anti-spam for names: taking a name also stamps nameTickets/<rider id>, which can only
-    // happen once every 30 seconds, so one account can't grab hundreds of names.
+    // happen once every 10 seconds, so one account can't grab hundreds of names.
     function nameTicket() {
       return getAfter(/databases/$(database)/documents/nameTickets/$(request.auth.uid)).data.at == request.time;
     }
@@ -81,7 +81,7 @@ service cloud.firestore {
       allow read: if own(uid);
       allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['at'])
         && request.resource.data.at == request.time
-        && (resource == null || request.time > resource.data.at + duration.value(30, 's'));
+        && (resource == null || request.time > resource.data.at + duration.value(10, 's'));
     }
 
     // Rider names: first come, first served. Only the holder can change or give up a name.
