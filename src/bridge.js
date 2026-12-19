@@ -3,6 +3,7 @@
 // get / set / update / delete / onSnapshot). This file provides that same API on top of Firebase,
 // so the game itself barely changes. Build with `npm run build` (writes public/vendor/firebase-bridge.js).
 import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import { initializeAnalytics, logEvent, isSupported as analyticsSupported } from "firebase/analytics";
 import {
   initializeFirestore, memoryLocalCache, memoryLruGarbageCollector, connectFirestoreEmulator, doc, collection, query, where, orderBy, limit,
@@ -17,6 +18,11 @@ const configured = cfg && typeof cfg.apiKey === "string" && cfg.apiKey && !/^PAS
 
 if (configured) {
   const app = initializeApp(cfg);
+  // App Check: proves saves come from the real game on bmxle.com, not a script. Turned on by putting the
+  // reCAPTCHA v3 site key in firebase-config.js (appCheckKey). Skipped when testing against the local emulator.
+  if (cfg.appCheckKey && !cfg.useEmulator) {
+    try { initializeAppCheck(app, { provider: new ReCaptchaV3Provider(cfg.appCheckKey), isTokenAutoRefreshEnabled: true }); } catch (e) {}
+  }
   // Keep recent results in memory, so reopening the leaderboard only downloads what changed (fewer billed reads).
   const db = initializeFirestore(app, { localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }) });
   const auth = getAuth(app);

@@ -156,3 +156,5 @@ and `VERSION` in `public/sw.js`.
 - If the Google sign-in popup hangs for 12 seconds, the button comes back and a second tap signs in on a full page instead.
 - Saving a rider name no longer freezes on "Saving…": the rider goes straight back to the game and a message says when the name is saved (or if it's taken).
 - A second name change now waits 10 seconds instead of 30.
+- App Check (Google reCAPTCHA v3) is ready: once its site key is added to firebase-config.js and Firestore enforcement is turned on, only the real game can save. The Privacy page mentions it.
+- tools/billing-cap: a one-time Cloud Shell setup that turns billing off by itself if a month's cost passes the budget.

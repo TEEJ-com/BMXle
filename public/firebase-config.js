@@ -8,4 +8,5 @@ window.BMXEL_FIREBASE = {
   messagingSenderId: "38566717179",
   appId: "1:38566717179:web:b7032f2693afbb80eaf25e",
   measurementId: "G-T670L0FZL2", // Google Analytics: anonymous visits, time played and taps
+  appCheckKey: "", // App Check: paste the reCAPTCHA v3 SITE key here (not the secret key). Empty = off.
 };
