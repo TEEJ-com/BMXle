@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.29</p>
+    <p id="verTag" class="ver">BMXle v1.30</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -462,6 +462,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn alt" id="dlBtn" hidden>DOWNLOAD ALL RUNS</button>
     <button class="btn alt" id="dlTryBtn" hidden>DOWNLOAD EVERY ATTEMPT</button>
     <button class="btn alt" id="histBtn" hidden>RACE HISTORY</button>
+    <button class="btn alt" id="resBtn" hidden>DOWNLOAD RESULTS &amp; STREAKS</button>
     <div class="hist" id="histList" hidden></div>
     <button class="btn alt" id="bBackBtn">BACK</button>
     <div class="bnote" id="bNote"></div>
@@ -497,10 +498,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.29";</script>
+<script>window.BMXEL_VERSION = "1.30";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.29"></script>
-<script src="vendor/firebase-bridge.js?v=1.29"></script>
+<script src="firebase-config.js?v=1.30"></script>
+<script src="vendor/firebase-bridge.js?v=1.30"></script>
 <script>
 (() => {
 "use strict";
@@ -2351,7 +2352,13 @@ function replayCamera(dt, target, cut) {
   const P = riderPos, bx = Math.sin(P.yaw), bz = Math.cos(P.yaw), rx = bz, rz = -bx;
   cam.y = cut ? P.y : cam.y + (P.y - cam.y) * (1 - Math.exp(-dt * 5));
   if (view === "FRONT") { _cp.set(P.x + bx * 6.5 + rx * 1.2, cam.y + 1.7, P.z + bz * 6.5 + rz * 1.2); _cl.set(P.x, cam.y + 0.9, P.z); }
-  else if (view === "SIDE") { _cp.set(P.x + rx * 5.5 + bx * 1.5, cam.y + 3.6, P.z + rz * 5.5 + bz * 1.5); _cl.set(P.x + bx * 1.5, cam.y + 0.6, P.z + bz * 1.5); }
+  else if (view === "SIDE") {
+    // locked beside the rider (no lag, so the whole bike stays in frame); only the turning is smoothed
+    let d = P.yaw - (rp.sy == null ? P.yaw : rp.sy); d = Math.atan2(Math.sin(d), Math.cos(d));
+    rp.sy = cut || rp.sy == null ? P.yaw : rp.sy + d * (1 - Math.exp(-dt * 4));
+    const sx = Math.sin(rp.sy), sz = Math.cos(rp.sy);
+    _cp.set(P.x + sz * 5.4 - sx * 0.8, cam.y + 2.2, P.z - sx * 5.4 - sz * 0.8); _cl.set(P.x + sx * 0.3, cam.y + 0.8, P.z + sz * 0.3);
+  }
   else if (view === "TV") {
     const ts = rp.ts, past = ts && ((P.x - ts.x) * bx + (P.z - ts.z) * bz > 10 || Math.hypot(P.x - ts.x, P.z - ts.z) > 34);
     if (!ts || past) { rp.ts = { x: P.x + bx * 22 + rx * 8, y: P.y + 3.5, z: P.z + bz * 22 + rz * 8 }; cut = true; }
@@ -2363,7 +2370,7 @@ function replayCamera(dt, target, cut) {
     cx = (cx + P.x) / 2; cz = (cz + P.z) / 2;
     _cp.set(cx - bx * 16, cam.y + 24, cz - bz * 16); _cl.set(cx + bx * 6, cam.y, cz + bz * 6);
   }
-  if (cut || view === "TV") camera.position.copy(_cp); else camera.position.lerp(_cp, 1 - Math.exp(-dt * 6));
+  if (cut || view === "TV" || view === "SIDE") camera.position.copy(_cp); else camera.position.lerp(_cp, 1 - Math.exp(-dt * 6));
   camera.lookAt(_cl);
   sky.position.copy(camera.position);
 }
@@ -2928,6 +2935,7 @@ function renderBoard() {
   const everyone = online.total != null ? online.total : rows.length;
   $("watchAllBtn").hidden = !online.isOwner || !rows.length;
   $("histBtn").hidden = !online.isOwner;
+  $("resBtn").hidden = !online.isOwner || !online.dl;
   $("watchAllBtn").textContent = `WATCH EVERYONE (${everyone})`;
   $("dlBtn").hidden = !online.isOwner || !online.dl || !rows.length;
   $("dlTryBtn").hidden = !online.isOwner || !online.dl;
@@ -3115,6 +3123,45 @@ async function downloadTries() {
     frameFormat: "Same as DOWNLOAD ALL RUNS: [s, u, y, psi, pitch, flags], 20 per second from the gate drop. flags: 1 air, 2 manual, 4 crashed, 8 pedalling.",
     attempts: tries.length, finished: tries.filter(t => t.finished).length, riders: new Set(tries.map(t => t.rider)).size, trackDef: TRACK_DEF, tries };
   try { await online.dl.save({ filename: `bmxle-${TRACK_DEF.id}-${EDITION()}-every-attempt.json`, data: JSON.stringify(out) }); boardNote(`Saved ${tries.length} attempts.`); }
+  catch (e) { boardNote("Couldn't save the file."); }
+}
+// Owner only: every race's winner and top 5, and each rider's win streak and top-5 streak.
+// A streak counts races in a row: winning (or placing top 5) keeps it going, anything else (including not racing) ends it.
+// Results come straight from each race's locked leaderboard, so they can't be faked. The live race is marked provisional.
+async function downloadResults() {
+  if (!online.dl || !online.isOwner) return;
+  const btn = $("resBtn"); btn.disabled = true; btn.textContent = "LOADING RESULTS…";
+  const races = [];
+  for (const r of RACES) {
+    if (r.ends - 7 * 86400e3 > Date.now()) continue; // not started yet
+    const ed = raceEdition(r), row = { name: r.name, race: ed, track: r.track, ends: new Date(r.ends).toISOString(), final: r.ends <= Date.now(), top5: [] };
+    try {
+      const snap = await online.db.collection(`best-${r.track}-${ed}`).orderBy("time", "asc").limit(5).get();
+      snap.docs.forEach((d, i) => { const x = d.data() || {}; row.top5.push({ place: i + 1, name: cleanName(x.name) || "RIDER", country: KIT[x.country] ? x.country : "", time: x.time, rider: d.id }); });
+    } catch (e) { row.error = true; }
+    races.push(row);
+  }
+  btn.disabled = false; btn.textContent = "DOWNLOAD RESULTS & STREAKS";
+  if (!races.length) { boardNote("No races yet."); return; }
+  const riders = {};
+  const R = id => riders[id] || (riders[id] = { rider: id, name: "", country: "", wins: 0, top5s: 0, winStreak: 0, bestWinStreak: 0, top5Streak: 0, bestTop5Streak: 0, places: [] });
+  races.forEach(race => race.top5.forEach(t => { const x = R(t.rider); x.name = t.name; x.country = t.country; }));
+  races.forEach((race, ri) => {
+    const place = {}; race.top5.forEach(t => { place[t.rider] = t.place; });
+    for (const x of Object.values(riders)) {
+      const p = place[x.rider] || null; x.places.push(p);
+      if (!race.final) continue; // the live race doesn't count toward streaks until it closes
+      if (p === 1) { x.wins++; x.winStreak++; } else x.winStreak = 0;
+      if (p) { x.top5s++; x.top5Streak++; } else x.top5Streak = 0;
+      x.bestWinStreak = Math.max(x.bestWinStreak, x.winStreak); x.bestTop5Streak = Math.max(x.bestTop5Streak, x.top5Streak);
+    }
+  });
+  const list = Object.values(riders).sort((a, b) => b.top5Streak - a.top5Streak || b.winStreak - a.winStreak || b.wins - a.wins || b.top5s - a.top5s);
+  const out = { game: "BMXle", exported: new Date().toISOString(),
+    howStreaksWork: "Races in a row. Win (1st) to keep a win streak; place top 5 to keep a top-5 streak. Placing outside, or not racing, ends it. 'places' lines up with 'races' (null = outside the top 5). A race with final:false is still live: its places can change and it doesn't count toward streaks until it closes.",
+    races, riders: list };
+  try { await online.dl.save({ filename: `bmxle-results-${races[races.length - 1].race}.json`, data: JSON.stringify(out, null, 1) });
+    const top = list[0]; boardNote(`Saved results for ${races.length} race${races.length === 1 ? "" : "s"}.` + (top ? ` Longest live top-5 streak: ${top.name} (${top.top5Streak}).` : "")); }
   catch (e) { boardNote("Couldn't save the file."); }
 }
 async function downloadRuns() {
@@ -3582,6 +3629,7 @@ $("watchBtn").addEventListener("click", () => startReplay("top3"));
 $("watchAllBtn").addEventListener("click", () => startReplay("all"));
 $("dlBtn").addEventListener("click", downloadRuns);
 $("dlTryBtn").addEventListener("click", downloadTries);
+$("resBtn").addEventListener("click", downloadResults);
 // Owner only: every race so far, newest first. Tapping one reopens it with its final leaderboard and replays.
 // In a past race, tapping the track name on the menu goes back to today's race.
 if (ARCHIVE) $("trkBtn").addEventListener("click", e => { e.stopImmediatePropagation(); location.href = location.pathname; }, true);
