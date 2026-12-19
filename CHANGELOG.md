@@ -152,6 +152,7 @@ and `VERSION` in `public/sw.js`.
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
 ## 1.28
+- Streak pop-up shows days 1–7 with a chest on day 7, and a "days to a chest" line. Streaks still only grow when you finish a full run.
 - Sign-in inside Instagram, Facebook, TikTok or Snapchat's own browser now explains how to open the game in a real browser, since Google refuses sign-in there.
 - If the Google sign-in popup hangs for 12 seconds, the button comes back and a second tap signs in on a full page instead.
 - Saving a rider name no longer freezes on "Saving…": the rider goes straight back to the game and a message says when the name is saved (or if it's taken).

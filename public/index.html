@@ -211,6 +211,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .week div{flex:0 1 40px;display:grid;justify-items:center;gap:5px;font:700 11px/1 "Space Mono",monospace;color:#aab5b8}
 .week i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:17px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12)}
 .week .on i{background:rgba(232,96,60,.28);border-color:#e8603c}
+.week .chest i{border-style:dashed;border-color:#ffcc33;font-size:19px}
+.week .chest.on i{background:rgba(255,204,51,.3);border-style:solid;box-shadow:0 0 14px rgba(255,204,51,.6)}
+.week .chest{color:#ffcc33}
+.schest{font:700 11px/1.4 "Space Mono",monospace;color:#ffcc33;letter-spacing:1px;margin:2px 0 4px}
 .week .now i{box-shadow:0 0 0 3px rgba(255,209,102,.55)}
 .week .on{color:#ffb347}
 .smsg{font-size:15px;line-height:1.45;color:#e3e8e9;margin:10px 4px 4px}
@@ -302,6 +306,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="sn" id="spN">0</div>
     <div class="sl" id="spL">DAY STREAK</div>
     <div class="week" id="spWeek"></div>
+    <div class="schest" id="spChest"></div>
     <p class="smsg" id="spMsg"></p>
     <button class="btn ride" id="spGo">CONTINUE</button>
   </div>
@@ -428,7 +433,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">HOW TO PLAY</div>
     <ul class="how">
       <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey. Tap CLAIM YOUR TIME after a run to put it on the leaderboard.</li>
-      <li><b>DAILY STREAK 🔥</b> — finish at least one run every day to grow your streak (top corner of the menu). Miss a day and it starts again. Days change at midnight Brisbane time.</li>
+      <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁. Miss a day and it starts again. Days change at midnight Brisbane time.</li>
       <li><b>ACHIEVEMENTS</b> — tap the trophy at the top of the menu to see them all. New ones drop down from the top when you earn them (never mid-race). Sign in and they stay on your rider account.</li>
       <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
       <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
@@ -1974,22 +1979,24 @@ function showStreakPop(kind, n) {
   const box = $("streakPop"), card = box.querySelector(".spop"), today = brisbaneDay();
   card.classList.toggle("lost", kind === "lost");
   const cur = readStreak(), last = kind === "lost" ? -99 : (cur ? cur.d : today), from = last - (kind === "lost" ? 0 : n) + 1;
-  const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+  // the row shows this week of the streak: days 1 to 7, with a chest waiting on day 7
+  const done = kind === "lost" ? 0 : n % 7 === 0 && n > 0 ? 7 : n % 7, wk = kind === "lost" ? 0 : Math.floor((n - 1) / 7);
   let w = "";
-  for (let d = today - 6; d <= today; d++) {
-    const on = kind !== "lost" && d >= from && d <= last, dow = new Date(d * 86400000).getUTCDay();
-    w += `<div class="${on ? "on" : ""}${d === today ? " now" : ""}"><i>${on ? "🔥" : ""}</i>${DOW[dow]}</div>`;
+  for (let k = 1; k <= 7; k++) {
+    const on = k <= done, chest = k === 7;
+    w += `<div class="${on ? "on" : ""}${chest ? " chest" : ""}"><i>${chest ? "🎁" : on ? "🔥" : ""}</i>${chest ? "CHEST" : "DAY " + (wk * 7 + k)}</div>`;
   }
+  $("spChest").textContent = kind === "lost" ? "" : done === 7 ? "🎁 CHEST EARNED · OPENING SOON" : `🎁 ${7 - done} MORE DAY${7 - done === 1 ? "" : "S"} TO A CHEST`;
   $("spWeek").innerHTML = w;
   const num = $("spN");
   if (kind === "grew" && n > 1) { num.textContent = String(n - 1); num.classList.remove("pop"); setTimeout(() => { num.textContent = String(n); num.classList.add("pop"); beep(1318, 0.12, 0.07, "triangle"); }, 700); }
   else { num.textContent = String(kind === "lost" ? 0 : n); num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop"); }
   $("spL").textContent = kind === "lost" ? "STREAK ENDED" : n === 1 ? "DAY STREAK" : "DAY STREAK";
   $("spMsg").textContent =
-    kind === "lost" ? `You had a ${n} day streak. Finish a race today to start a new one.`
+    kind === "lost" ? `You had a ${n} day streak. Finish a full run today to start a new one.`
     : kind === "grew" ? (n === 1 ? "Streak started! Come back tomorrow to keep it going." : `Streak extended! Come back tomorrow to make it ${n + 1}.`)
     : cur && cur.d === today ? `You've raced today. Come back tomorrow to make it ${n + 1}.`
-    : `Finish a race today to make it ${n + 1}, or your streak ends at midnight.`;
+    : `Finish a full run today to make it ${n + 1}, or your streak ends at midnight.`;
   $("spGo").textContent = kind === "open" && !(cur && cur.d === today) ? "LET'S RACE" : "CONTINUE";
   box.hidden = false;
 }
