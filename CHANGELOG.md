@@ -150,3 +150,7 @@ and `VERSION` in `public/sw.js`.
 - Race winners: when a race ends its leaderboard locks (the database refuses late times), and whoever is 1st on it wins.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
+
+## 1.28
+- Sign-in inside Instagram, Facebook, TikTok or Snapchat's own browser now explains how to open the game in a real browser, since Google refuses sign-in there.
+- If the Google sign-in popup hangs for 12 seconds, the button comes back and a second tap signs in on a full page instead.

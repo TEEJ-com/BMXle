@@ -98,7 +98,7 @@ if (configured) {
       try { return (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) { return false; }
     },
     // Google sign-in. Tries a popup first; where popups can't open it moves the whole page to Google and back.
-    signIn: async () => {
+    signIn: async (opts) => {
       const provider = new GoogleAuthProvider();
       // Local testing only: the emulator accepts a made-up Google account, so tests don't need Google's servers.
       if (cfg.useEmulator && window.__testGoogleAccount) {
@@ -106,6 +106,8 @@ if (configured) {
         return (await signInWithCredential(auth, GoogleAuthProvider.credential(t))).user.uid;
       }
       provider.setCustomParameters({ prompt: "select_account" });
+      // A second tap after a slow popup goes straight to the full-page redirect, which works where popups hang.
+      if (opts && opts.redirect) { await signInWithRedirect(auth, provider); return null; }
       try { return (await signInWithPopup(auth, provider)).user.uid; }
       catch (e) {
         if (e && /popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code || "")) { await signInWithRedirect(auth, provider); return null; }

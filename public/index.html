@@ -266,7 +266,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.27</p>
+    <p id="verTag" class="ver">BMXle v1.28</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -491,10 +491,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.27";</script>
+<script>window.BMXEL_VERSION = "1.28";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.27"></script>
-<script src="vendor/firebase-bridge.js?v=1.27"></script>
+<script src="firebase-config.js?v=1.28"></script>
+<script src="vendor/firebase-bridge.js?v=1.28"></script>
 <script>
 (() => {
 "use strict";
@@ -2618,6 +2618,15 @@ async function loadAccount() {
 }
 // Guests play and keep their best on the phone. CLAIM YOUR TIME signs in with Google and posts the run.
 const PENDING_KEY = "bmxel:pendingClaim";
+// Instagram, Facebook, TikTok and Snapchat open links in their own browser, and Google refuses to sign anyone in there.
+const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent);
+const IN_APP_MSG = "Instagram's browser can't do Google sign-in. Tap ••• at the top, then Open in browser (or Open in Safari), and sign in there. Times you set from then on save to your account.";
+let signInSlow = false, signInTimer = null;
+function signInStarted(btn, show) {
+  clearTimeout(signInTimer); signInSlow = false;
+  signInTimer = setTimeout(() => { signInSlow = true; if (btn) btn.disabled = false; show("Taking too long? Tap again to sign in on a full page instead."); }, 12000);
+}
+function signInEnded() { clearTimeout(signInTimer); }
 async function afterSignIn() {
   online.uid = await online.user.id(); online.canWrite = await online.user.can("data.write");
   setTimeout(() => checkWins(true), 1500);
@@ -2628,12 +2637,15 @@ async function afterSignIn() {
 async function claimTime() {
   if (!online.user || !lastRun) return;
   try { localStorage.setItem(PENDING_KEY, JSON.stringify({ track: TRACK_DEF.id, at: Date.now(), run: lastRun })); } catch (e) {}
-  const btn = $("fClaimBtn"); btn.disabled = true; setPost("Signing in…");
+  const btn = $("fClaimBtn");
+  if (IN_APP) { setPost(IN_APP_MSG, "bad"); track("claim_in_app_browser"); return; }
+  const redirect = signInSlow; btn.disabled = true; setPost(redirect ? "Going to Google…" : "Signing in…");
   let uid = null;
   track("claim_signin_start");
-  try { uid = await online.user.signIn(); if (uid) track("claim_signin_done"); }
+  signInStarted(btn, m => setPost(m));
+  try { uid = await online.user.signIn({ redirect }); signInEnded(); if (uid) track("claim_signin_done"); }
   catch (e) {
-    btn.disabled = false;
+    signInEnded(); btn.disabled = false;
     setPost(/popup-closed|cancelled/.test((e && e.code) || "") ? "Sign-in cancelled. Your time is still saved on this phone." : "Couldn't sign in. Try again.", "bad");
     return;
   }
@@ -2659,8 +2671,11 @@ async function toggleSignIn() {
     online.uid = null; online.canWrite = false; online.isOwner = false; online.email = ""; online.myRank = null; online.myTime = null;
     await loadAccount(); localRank(); renderBoard(); renderChip();
   } else {
-    try { const uid = await online.user.signIn(); if (uid) await afterSignIn(); }
-    catch (e) { if (!/popup-closed|cancelled/.test((e && e.code) || "")) { msg.textContent = "Couldn't sign in. Try again."; msg.className = "post bad"; } }
+    if (IN_APP) { renderAccount(); msg.textContent = IN_APP_MSG; msg.className = "post bad"; return; }
+    const redirect = signInSlow;
+    signInStarted(null, m => { msg.textContent = m; msg.className = "post"; });
+    try { const uid = await online.user.signIn({ redirect }); signInEnded(); if (uid) await afterSignIn(); }
+    catch (e) { signInEnded(); if (!/popup-closed|cancelled/.test((e && e.code) || "")) { msg.textContent = "Couldn't sign in. Try again."; msg.className = "post bad"; } }
   }
   renderAccount();
 }
