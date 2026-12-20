@@ -152,6 +152,7 @@ and `VERSION` in `public/sw.js`.
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
 ## 1.33
+- The next track, Big Sky SX, is now called JAWS.
 - Top-8 plates: riders who placed 1st-8th in the race that just ended show their place in brackets next to their name, e.g. TJ (4), on the next race only (leaderboard, billboard, replays).
 - When a race closes: the winner gets a RAINBOW JERSEY UNLOCKED pop-up; everyone else who posted a time gets a pop-up with their final place out of how many riders. Shown once per account (on any device), the first time they open the game after the race ends and the next track starts.
 - Nothing changes on BETA SX while it is live.
