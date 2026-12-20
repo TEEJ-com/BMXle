@@ -151,6 +151,9 @@ and `VERSION` in `public/sw.js`.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
+## 1.34
+- DOWNLOAD EVERY ATTEMPT has no limit any more (it stopped at 60,000) and saves in files of 25,000 attempts each: part1, part2, ... Each file says which attempts it holds (from/to times).
+
 ## 1.33
 - The next track, Big Sky SX, is now called JAWS.
 - Top-8 plates: riders who placed 1st-8th in the race that just ended show their place in brackets next to their name, e.g. TJ (4), on the next race only (leaderboard, billboard, replays).
