@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.32</p>
+    <p id="verTag" class="ver">BMXle v1.33</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -293,11 +293,20 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 <div class="ov" id="winPop" hidden>
   <div class="card spop wpop">
     <div class="flame">🏆</div>
-    <div class="sl" id="wpTitle">YOU WON</div>
+    <div class="sl" id="wpTitle">RAINBOW JERSEY UNLOCKED</div>
     <div class="wjer"><i style="background:#0B6BB8"></i><i style="background:#E2231A"></i><i style="background:#111"></i><i style="background:#F8D218"></i><i style="background:#12A04A"></i></div>
     <p class="smsg" id="wpMsg"></p>
     <button class="btn ride" id="wpWear">WEAR THE JERSEY</button>
     <button class="btn alt" id="wpGo">CONTINUE</button>
+  </div>
+</div>
+<div class="ov" id="placePop" hidden>
+  <div class="card spop wpop">
+    <div class="flame">🏁</div>
+    <div class="sn" id="ppN">1st</div>
+    <div class="sl" id="ppL">OF 0 RIDERS</div>
+    <p class="smsg" id="ppMsg"></p>
+    <button class="btn ride" id="ppGo">CONTINUE</button>
   </div>
 </div>
 <div class="ov" id="streakPop" hidden>
@@ -498,10 +507,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.32";</script>
+<script>window.BMXEL_VERSION = "1.33";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.32"></script>
-<script src="vendor/firebase-bridge.js?v=1.32"></script>
+<script src="firebase-config.js?v=1.33"></script>
+<script src="vendor/firebase-bridge.js?v=1.33"></script>
 <script>
 (() => {
 "use strict";
@@ -1881,6 +1890,11 @@ function msToBrisbaneMidnight() { const day = 86400000, t = Date.now() + 10 * 36
 // on it won. Each rider's game counts its own wins from those locked boards, so a win can't be faked.
 let raceWinner = "", winsChecked = 0;
 const WIN_SEEN_KEY = "bmxel:winSeen";
+// Top-8 plates: riders who placed 1st-8th in the race that just ended carry "(3)" etc. next to their name, for the next race only.
+const PREV_RACE = !ARCHIVE && CUR_RACE.ends > Date.now() ? RACES[RACES.indexOf(CUR_RACE) - 1] || null : null;
+let PLATES = {};
+const plateOf = id => PLATES[id] ? ` (${PLATES[id]})` : "";
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 async function checkWins(force) {
   if (!online.db || (!force && Date.now() - winsChecked < 60000)) return;
   winsChecked = Date.now();
@@ -1888,8 +1902,9 @@ async function checkWins(force) {
   let wins = [];
   for (const r of ended) {
     try {
-      const s = await online.db.collection(`best-${r.track}-${raceEdition(r)}`).orderBy("time", "asc").limit(1).get();
+      const s = await online.db.collection(`best-${r.track}-${raceEdition(r)}`).orderBy("time", "asc").limit(r === PREV_RACE ? 8 : 1).get();
       const d = s.docs[0]; if (!d) continue;
+      if (r === PREV_RACE) { const P = {}; s.docs.forEach((x, i) => { P[x.id] = i + 1; }); PLATES = P; renderBoard(); billboard.redraw(); }
       if (r === CUR_RACE) raceWinner = cleanName(d.data().name) || "";
       if (online.uid && d.id === online.uid) wins.push(r);
     } catch (e) {}
@@ -1903,11 +1918,29 @@ async function checkWins(force) {
   if (fresh) {
     seen.push(online.uid + ":" + raceEdition(fresh));
     try { localStorage.setItem(WIN_SEEN_KEY, JSON.stringify(seen.slice(-200))); } catch (e) {}
-    $("wpTitle").textContent = `YOU WON ${fresh.name}!`;
-    $("wpMsg").textContent = `Fastest time when ${fresh.name} closed. The rainbow jersey is yours: wear it in The Shed.` + (winsCount > 1 ? ` That's ${winsCount} wins.` : "");
+    $("wpTitle").textContent = "RAINBOW JERSEY UNLOCKED";
+    $("wpMsg").textContent = `You won ${fresh.name}! Fastest time when it closed, out of everyone. The rainbow jersey is yours: wear it in The Shed.` + (fresh === PREV_RACE ? " You'll carry the (1) plate next to your name on this track." : "") + (winsCount > 1 ? ` That's ${winsCount} wins.` : "");
     $("winPop").hidden = false; beep(1046, 0.15, 0.08, "triangle"); setTimeout(() => beep(1568, 0.3, 0.08, "triangle"), 160);
     track("race_won", { race: raceEdition(fresh) });
+    return;
   }
+  // didn't win the race that just ended: show where you finished, once
+  const last = ended[ended.length - 1];
+  if (!last || wins.includes(last) || seen.includes("p:" + online.uid + ":" + raceEdition(last))) return;
+  try {
+    const col = `best-${last.track}-${raceEdition(last)}`, mine = await online.db.doc(col + "/" + online.uid).get();
+    if (!mine.exists || typeof (mine.data() || {}).time !== "number") return;
+    const t = mine.data().time;
+    const [ahead, total] = await Promise.all([online.db.collection(col).where("time", "<", t).count(), online.db.collection(col).count()]);
+    const place = ahead + 1;
+    seen.push("p:" + online.uid + ":" + raceEdition(last));
+    try { localStorage.setItem(WIN_SEEN_KEY, JSON.stringify(seen.slice(-200))); } catch (e) {}
+    $("ppN").textContent = ordinal(place);
+    $("ppL").textContent = `OF ${total} RIDER${total === 1 ? "" : "S"}`;
+    $("ppMsg").textContent = `Your final result on ${last.name}: ${fmt(t)}.` + (place <= 8 && last === PREV_RACE ? ` Top 8! You'll carry the (${place}) plate next to your name on this track.` : "");
+    $("placePop").hidden = false; beep(880, 0.15, 0.08, "triangle");
+    track("race_result", { race: raceEdition(last), place, riders: total });
+  } catch (e) {}
 }
 function tickTrackClock() {
   const el = $("trkClock"); if (!el || $("menu").hidden) return;
@@ -2576,7 +2609,7 @@ const billboard = (() => {
       drawKitPreview(kitCv, K, r.name, HELMET[gear.helmet] || HELMET.team);
       const ah = 190, aw = ah * kitCv.width / kitCv.height; g.drawImage(kitCv, cx - aw / 2, y0 - ah - 58, aw, ah);
       g.fillStyle = "#fdf3e1"; g.font = '32px "Anton", Impact, sans-serif';
-      let nm = String(r.name || "Rider").toUpperCase(); while (g.measureText(nm).width > 260 && nm.length > 3) nm = nm.slice(0, -1);
+      let nm = String(r.name || "Rider").toUpperCase(); const pl = plateOf(r.id); while (g.measureText(nm + pl).width > 260 && nm.length > 3) nm = nm.slice(0, -1); nm += pl;
       g.fillText(nm + (r.country ? " · " + r.country : ""), cx, y0 - 42);
       g.fillStyle = "#ffd166"; g.font = 'bold 28px "Space Mono", monospace'; g.fillText(fmt(r.time), cx, y0 - 12);
     }
@@ -2585,7 +2618,7 @@ const billboard = (() => {
   return {
     update(rows) {
       const top = (rows || []).slice(0, 3);
-      const next = top.map(r => [r.id, r.time, r.name, r.country, r.gear && r.gear.jersey, r.gear && r.gear.helmet].join("|")).join(";");
+      const next = top.map(r => [r.id, r.time, r.name, PLATES[r.id] || 0, r.country, r.gear && r.gear.jersey, r.gear && r.gear.helmet].join("|")).join(";");
       if (next === sig) return; sig = next; draw(top);
     },
     redraw() { sig = ""; this.update(online.rows); },
@@ -3015,7 +3048,7 @@ function renderBoard() {
   me.hidden = !online.myRank;
   if (online.myRank) {
     me.textContent = "";
-    const K = KIT[riderCountry], parts = [["k", "YOU"], ["pl", placeText()], ["nm", riderName + (K ? " " + K.c : "")], ["tm", fmt(online.myTime)]];
+    const K = KIT[riderCountry], parts = [["k", "YOU"], ["pl", placeText()], ["nm", riderName + plateOf(online.uid) + (K ? " " + K.c : "")], ["tm", fmt(online.myTime)]];
     for (const [c, txt] of parts) { const sp = document.createElement("span"); sp.className = c; sp.textContent = txt; me.appendChild(sp); }
   }
   const list = $("bList");
@@ -3025,7 +3058,7 @@ function renderBoard() {
   }
   rows.slice(0, 10).forEach((r, i) => {
     const row = document.createElement("div"); row.className = "brow" + (r.id === online.uid ? " me" : "");
-    const cells = [["p", String(i + 1)], ["n", r.name], ["t", fmt(r.time)], ["g", i ? "+" + (r.time - rows[0].time).toFixed(3) : ""]];
+    const cells = [["p", String(i + 1)], ["n", r.name + plateOf(r.id)], ["t", fmt(r.time)], ["g", i ? "+" + (r.time - rows[0].time).toFixed(3) : ""]];
     for (const [c, txt] of cells) {
       const el = document.createElement("span"); el.className = c; el.textContent = txt;
       if (c === "n" && KIT[r.country]) { const K = KIT[r.country], cc = document.createElement("i"); cc.className = "cc"; cc.textContent = K.c; cc.style.background = K.m; cc.style.color = K.t; el.appendChild(cc); }
@@ -3470,7 +3503,7 @@ function makeGhost(r, i) {
   const g = { full: { kit: G.jersey === "rainbow" ? rainbowKit(kitOf(r.country)) : kitOf(r.country), helmet: HELMET[G.helmet] || HELMET.team, bike: BIKE[G.bike] || BIKE.classic },
     name: r.name, cc: K ? K.c : "", kit: K || null, time: r.time, mine: r.id === online.uid, fr, color: K ? parseInt(K.m.slice(1), 16) : RP_COLORS[i % RP_COLORS.length], off: laneU - fr.u[0],
     vEnd: Math.max(0, (fr.s[fr.n - 1] - fr.s[fr.n - 2]) * REC_HZ), pose: {}, tag: null, pos: 0 };
-  g.tag = document.createElement("div"); g.tag.className = "tag"; g.tag.style.borderLeftColor = K ? K.s === K.m ? K.t : K.s : hex(g.color); g.tag.textContent = g.name; g.tag.style.display = "none";
+  g.tag = document.createElement("div"); g.tag.className = "tag"; g.tag.style.borderLeftColor = K ? K.s === K.m ? K.t : K.s : hex(g.color); g.tag.textContent = g.name + plateOf(r.id); g.tag.style.display = "none";
   $("tags").appendChild(g.tag);
   return g;
 }
@@ -3728,6 +3761,7 @@ $("achBack").addEventListener("click", () => { $("achs").hidden = true; $("menu"
 $("mAcct").addEventListener("click", () => openAccount());
 $("shedBtn").addEventListener("click", openShed);
 $("wpGo").addEventListener("click", () => { $("winPop").hidden = true; });
+$("ppGo").addEventListener("click", () => { $("placePop").hidden = true; });
 $("wpWear").addEventListener("click", () => { $("winPop").hidden = true; riderJersey = "rainbow"; try { localStorage.setItem(JERSEY_KEY, "rainbow"); } catch (e) {} openShed(); });
 if (TRACKS.length < 2) { $("trkBtn").querySelector(".ch").hidden = true; $("trkBtn").style.cursor = "default"; }
 $("trkBtn").addEventListener("click", () => { if (TRACKS.length < 2) return; $("menu").hidden = true; renderTrackPick(); $("tracks").hidden = false; });

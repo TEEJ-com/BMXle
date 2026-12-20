@@ -151,6 +151,11 @@ and `VERSION` in `public/sw.js`.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
+## 1.33
+- Top-8 plates: riders who placed 1st-8th in the race that just ended show their place in brackets next to their name, e.g. TJ (4), on the next race only (leaderboard, billboard, replays).
+- When a race closes: the winner gets a RAINBOW JERSEY UNLOCKED pop-up; everyone else who posted a time gets a pop-up with their final place out of how many riders. Shown once, the first time they open the game after the race ends.
+- Nothing changes on BETA SX while it is live.
+
 ## 1.32
 - Big Sky SX is the next race: it starts when BETA SX closes (midnight Sunday 20 Dec, Brisbane) and runs 24 hours.
 - Big Sky SX is indoors (concrete floor, roof lights, bleachers with fans in the riders' country colours) and has the new step-up / tabletop / step-down on straight 2.
