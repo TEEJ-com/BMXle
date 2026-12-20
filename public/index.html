@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.31</p>
+    <p id="verTag" class="ver">BMXle v1.32</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -498,10 +498,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.31";</script>
+<script>window.BMXEL_VERSION = "1.32";</script>
 <script src="vendor/three.min.js"></script>
-<script src="firebase-config.js?v=1.31"></script>
-<script src="vendor/firebase-bridge.js?v=1.31"></script>
+<script src="firebase-config.js?v=1.32"></script>
+<script src="vendor/firebase-bridge.js?v=1.32"></script>
 <script>
 (() => {
 "use strict";
@@ -566,11 +566,11 @@ const VALLEY = trackDef("valley", "Rhythm Valley", "Rhythm", { hill: 7, ramp: 10
   [["stepup", 10, { h: 1, h2: 1.5, gap: 3.8, top: 3, land: 7 }], ["rollers", 32, { n: 5, len: 6.5, h: 0.65 }], ["double", 68, { h: 1.2, gap: 4, land: 8 }]],
   [["rollers", 8, { n: 4, len: 6.5, h: 0.6 }], ["table", 40, { h: 1.3, top: 4, land: 9 }], ["mdouble", 58, { n: 2, len: 5, h: 0.9 }]]] });
 // Big Sky SX: Worlds-size air. A huge first double, a pit, the big step-up, a triple and a step-down.
-const BIGSKY = trackDef("bigsky", "Big Sky SX", "Big air", { hill: 8, turns: [-1, 1, -1], R: 13, width: 9, lens: [120, 95, 110, 90], finish: 78, s: [
+const BIGSKY = trackDef("bigsky", "Big Sky SX", "Big air", { hill: 8, turns: [-1, 1, -1], R: 13, width: 9, lens: [120, 97, 110, 90], finish: 78, s: [
   [["double", 26, { h: 2, lip: 0.5, gap: 8, land: 15, hl: 2.2 }], ["pit", 60, { h: 1.8, gap: 6.5, land: 9 }],
     ["seq", 86, SEQ("BIG STEP-UP", [["lip", 1.2, 0.6], ["gap", 6.5, 0.3, 2.0], ["top", 0.2], ["down", 12, 0], ["roller", 0.6, 5]])]],
-  [["triple", 8, {}], ["deep", 36, { h: 1.7, gap: 3.2 }],
-    ["seq", 60, SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 4.9, 0.3, 1.35], ["down", 8, 0]])], ["roller", 82, { len: 6, h: 0.6 }]],
+  [["sts", 6, {}], ["deep", 39, { h: 1.7, gap: 3.2 }],
+    ["seq", 63, SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]])], ["roller", 83, { len: 6, h: 0.6 }]],
   [["pit", 8, { h: 1.7, gap: 6.2 }], ["rollers", 32, { n: 4, len: 6.5, h: 0.65 }], ["stepup", 62, { h: 1.1, h2: 1.6, gap: 3.9, top: 3, land: 8 }],
     ["double", 83, { h: 1.5, gap: 5, land: 10 }]],
   [["seq", 6.5, SEQ("ROLLER STEP-UP", [["roller", 0.6, 4.5], ["top", 1], ["lip", 1, 0.55, { pump: 1 }], ["gap", 6.7, 0.3, 1.6], ["top", 1.2], ["down", 9, 0]])],
@@ -605,6 +605,7 @@ const TRACK_PICK_KEY = "bmxel:track";
 // BETA SX closes at midnight at the end of Sunday 20 December 2026, Brisbane time (UTC+10) = 14:00 UTC on 20 December.
 const RACES = [
   { track: "pro", name: "BETA SX", ends: Date.UTC(2026, 11, 20, 14, 0, 0) },
+  { track: "bigsky", name: "Big Sky SX", ends: Date.UTC(2026, 11, 21, 14, 0, 0) }, // midnight Monday 21 Dec, Brisbane time
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
@@ -679,10 +680,15 @@ function featurePoints(type, o) {
       g2 = o.gap2 || 5.0, h3 = o.h3 || 1.5, land = o.land || 8;
     const a = h1 / lip * 1.5, d = a + g1, l2 = d + deck, b = l2 + g2;
     P.push([0, 0, 0], [a, h1, lip], [a + 0.55, h1 - 0.3, -0.9], [a + g1 / 2, 0.2, 0], [d - 0.5, h2 - 0.45, 1.1],
-      [d, h2, 0.12], [d + 1.1, h2 + 0.02, 0], [l2, h2 + 0.35, 0.45], [l2 + 0.6, h2 + 0.05, -0.9],
+      [d, h2, 0.12], [d + 1.1, h2 + 0.02, 0], ...(o.kick ? [[l2 - (o.krun || 2.2), h2 + 0.02, 0]] : []), [l2, h2 + (o.kick || 0.35), o.kslope || 0.45], [l2 + 0.6, h2 + 0.05, -0.9],
       [l2 + g2 / 2, 0.3, 0], [b - 0.9, h3 - 0.5, 0.9], [b, h3, 0], [b + land * 0.45, h3 * 0.5, landSlope(h3 * 0.5, land * 0.55)], [b + land, 0, 0]);
+    if (o.hump) { const L = land, m = -h3 / L, y = x => h3 * (1 - x / L), at = o.hump.at, hh = o.hump.h;
+      P.splice(P.length - 2, 2, [b + 1.2, y(1.2), m], [b + at, y(at), m], [b + at + 0.55, y(at) + hh, 0], [b + at + 1.8, y(at + 1.8), m * 1.25], [b + L, 0, 0]); crests.push(b + at + 0.55); var soft = [[b + at - 0.3, b + at + 0.8]]; }
+    if (o.shelf) { const { l1, hs, w, l2 } = o.shelf; // step-down landing: smooth down, a short flat shelf, then down again
+      P.splice(P.length - 2, 2, [b + l1 * 0.45, (h3 + hs) / 2 + 0.05, -(h3 - hs) / l1 * 1.15], [b + l1, hs, -0.04], [b + l1 + w, hs - 0.12, -0.06], [b + l1 + w + l2 * 0.45, hs * 0.5, landSlope(hs * 0.5, l2 * 0.55)], [b + l1 + w + l2, 0, 0]); }
+    const rl = o.roll ? o.roll.len : 0; if (rl) { P.push([b + land + rl / 2, o.roll.h, 0], [b + land + rl, 0, 0]); crests.push(b + land + rl / 2); }
     lips.push(a, l2);
-    return { len: b + land, P, lips, crests, label: "TRIPLE", gaps: [[a + 0.55, d - 0.3], [l2 + 0.6, b - 0.4]] };
+    return { len: b + land + rl, P, lips, crests, soft: typeof soft !== "undefined" ? soft : undefined, label: "TRIPLE", gaps: [[a + 0.55, d - 0.3], [l2 + 0.6, b - 0.4]] };
   }
   if (type === "table") {
     const h = o.h || 1.4, lip = o.lip || 0.5, top = o.top || 4, land = o.land || 10;
@@ -690,6 +696,14 @@ function featurePoints(type, o) {
     P.push([0, 0, 0], [a, h, lip], [a + 0.7, h + 0.06, 0], [b, h, 0], [b + land * 0.5, h * 0.48, landSlope(h * 0.48, land * 0.5)], [b + land, 0, 0]);
     lips.push(a);
     return { len: b + land, P, lips, crests, label: "TABLETOP", pump: true };
+  }
+  if (type === "sts") { // step-up, tabletop, step-down: jump up, roll/manual up, or clear the lot
+    const h1 = o.h1 || 1.0, h = o.h || 2.0, hs = o.hs || 0.8, lip = o.lip || 0.55, s1 = o.s1 || 2, f2 = o.f2 || 2, top = o.top || 6, d1 = o.d1 || 3, sh = o.sh || 4, d2 = o.d2 || 4.5;
+    const a = h1 / lip * 1.5, b = a + 0.35 + s1, c = b + f2, e = c + 0.4 + top, g = e + d1, k = g + sh, end = k + d2;
+    P.push([0, 0, 0], [a, h1, lip], [a + 0.35, h1 + 0.02, 0], [b, h1, 0], [b + f2 * 0.55, h1 + (h - h1) * 0.42, (h - h1) / f2 * 1.1], [c, h, 0.45], [c + 0.4, h + 0.02, 0],
+      [e, h, 0], [e + 0.6, h - 0.1, -0.35], [e + d1 * 0.6, (h + hs) / 2 - 0.1, -(h - hs) / d1 * 1.25], [g, hs, -0.04], [k, hs - 0.1, -0.05], [k + d2 * 0.5, hs / 2, -hs / d2 * 1.3], [end, 0, 0]);
+    lips.push(a, c, e);
+    return { len: end, P, lips, crests, label: "STEP-UP TABLE", pump: true };
   }
   if (type === "stepup") {
     const h1 = o.h || 0.9, h2 = o.h2 || 1.7, lip = o.lip || 0.55, gap = o.gap || 4, top = o.top || 3, land = o.land || 6;
@@ -731,9 +745,10 @@ function featurePoints(type, o) {
   throw new Error("Unknown feature " + type);
 }
 
-function buildTrack(def) {
+function buildTrack(def) { return Object.assign(buildTrack0(def), { tkey: def.key }); } // tester: BETA SX keeps the real game's physics
+function buildTrack0(def) {
   const w = def.width, R = def.turnRadius, tanB = def.bank, RAMP = 6, ds = 0.25;
-  const segs = [], lips = [], crests = [], feats = [], splits = [], pits = [], mustLips = [], gaps = [], pumpLips = [], pumpZ = [];
+  const segs = [], lips = [], crests = [], feats = [], splits = [], pits = [], mustLips = [], gaps = [], pumpLips = [], pumpZ = [], softs = [];
   let kp = [];
   const H0 = def.startHill.height, plat = def.startHill.platform, gateS = plat - 0.4, ramp = def.startHill.ramp || 6, hillEnd = plat + ramp + 7;
   let s0 = 0, finishS = 0;
@@ -753,6 +768,7 @@ function buildTrack(def) {
       r.crests.forEach(x => crests.push(at + x));
       (r.pumpZ || []).forEach(z => pumpZ.push([at + z[0], at + z[1]]));
       (r.gaps || []).forEach(g => gaps.push([at + g[0], at + g[1]]));
+      (r.soft || []).forEach(g => softs.push([at + g[0], at + g[1]]));
       if (r.pump) r.lips.forEach(x => pumpLips.push(at + x));
       (r.pumpLips || []).forEach(x => pumpLips.push(at + x));
       if (r.pit) { pits.push([at + r.pit[0], at + r.pit[1]]); r.lips.forEach(x => mustLips.push(at + x)); }
@@ -833,6 +849,7 @@ function buildTrack(def) {
   T.ped = s => PED[clamp(Math.round(s / ds), 0, N - 1)] === 1;
   T.inPit = s => pits.some(p => s > p[0] && s < p[1]);
   T.inGap = s => gaps.some(p => s > p[0] && s < p[1]);
+  T.inSoft = s => softs.some(p => s > p[0] && s < p[1]);
   T.inPump = s => pumpZ.some(p => s >= p[0] && s <= p[1]); // lone rollers: the rider stays down and pumps them
   T.kap = s => KAP[clamp(Math.round(s / ds), 0, N - 1)];
   T.frame = s => {
@@ -867,6 +884,10 @@ function respawn(st, T) {
   st.vyPrev = 0; st.groundT = 0; st.y = T.H(st.s, st.u); st.manual = false; st.pedal = false; st.manT = 0; st.pickup = false;
 }
 
+function deepZone(T, s) { if (T.tkey === "pro") return false; const f = T.feats.find(f => s >= f.s0 - 0.5 && s <= f.s1); if (!f || /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.label)) return false; return T.lips.some(L => L >= f.s0 - 0.5 && L <= f.s1 && s <= L + 0.6 && lipDepth(T, L) > 0.5); } // the run-up face and lip of a real jump
+function deepLip(T, s) { const L = T.lips.find(x => Math.abs(x - s) < 1.5); if (L === undefined) return false; const f = T.feats.find(f => L >= f.s0 - 1 && L <= f.s1 + 1); return !(f && /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.label)) && lipDepth(T, L) > 0.5; }
+function pitMidPassed(T, s) { const p = T.pits.find(p => s >= p[0] && s <= p[1]); return !p || s >= (p[0] + p[1]) / 2; }
+function lipDepth(T, L) { const c = T._dep || (T._dep = {}); if (c[L] === undefined) { let lo = 1e9; for (let x = L; x < L + 8; x += 0.1) lo = Math.min(lo, T.Yp(x)); c[L] = T.Yp(L) - lo; } return c[L]; }
 function land(st, T, g, inp, ev) {
   const kap = T.kap(st.s), den = Math.max(0.35, 1 - kap * st.u);
   const m = (T.H(st.s + Math.cos(st.psi) / den * 0.3, st.u + Math.sin(st.psi) * 0.3) - g) / 0.3;
@@ -877,6 +898,8 @@ function land(st, T, g, inp, ev) {
   const lipJump = st.lipTake, pick = st.pickup;
   st.lipTake = false; st.pickup = false;
   if (T.inPit(st.s)) { wipeout(st, ev, "pit"); return; }
+  // casing the small roller on the Big Sky landing: you lose speed, you don't go down
+  if (T.inSoft(st.s) && imp < CRASH_IMP + 4) { st.V = Math.max(1.5, vt) * 0.8; st.vyPrev = m * st.V / n; st.stats.cased++; ev.push(["land", "cased", { imp: +imp.toFixed(2), m: +m.toFixed(2), s: +st.s.toFixed(1) }]); ev.push(["thud", imp]); return; }
   // bad misses go down: slamming a face, dropping hard into a gap, or any huge impact
   if (m > 0.3 && imp > 6.5) { wipeout(st, ev, "slam"); return; }
   if ((T.inGap(st.s) && imp > 5.5) || imp > CRASH_IMP) { wipeout(st, ev, "impact"); return; }
@@ -958,16 +981,19 @@ function stepRun(st, T, inp, dt) {
     const acc = (vyAlong - st.vyPrev) / dt;
     // a pressed JUMP only fires at the lip itself (not partway up the face, where tiny bumps in the sampled ground could set it off early)
     const atLip = st.popArm > 0 && T.lips.some(L => L - st.s < 0.45 && L - st.s > -0.6);
+    if (st.manual && deepZone(T, st.s)) st.manual = false; // tester: manual only works on rollers and shallow jumps; on a real jump it does nothing
     const absorbA = atLip ? 2 : (st.manual ? 45 : 24); // auto-pump soaks up small lips and rollers
     let glue = false;
     const pumping = T.inPump(st.s);
     if (pumping && st.groundT > 0.03 && acc < -(G + absorbA) && st.popArm <= 0) glue = true; // ride over a lone roller instead of floating off it
-    if (!glue && st.groundT > 0.03 && acc < -(G + absorbA) && st.popArm <= 0 && !st.manual) {
+    const rollSec = T.tkey !== "pro" && T.feats.some(f => st.s >= f.s0 - 1 && st.s <= f.s1 + 1 && /ROLLER|RHYTHM/.test(f.label)); // tester: manual rolls roller sections
+    if (!glue && rollSec && st.manual && st.popArm <= 0 && st.groundT > 0.03) glue = true; // tester: manual keeps the back wheel down on rollers
+    if (!glue && st.groundT > 0.03 && acc < -(G + absorbA) && st.popArm <= 0 && (!st.manual || rollSec || T.tkey !== "pro" && T.pumpLips.some(x => Math.abs(x - st.s) < 1.5 && lipDepth(T, x) <= 0.5))) {
       // no Jump or Manual on a pumpable jump: soak up the lip and pump through the gap (slower than jumping)
-      const L = T.pumpLips.find(x => Math.abs(x - st.s) < 1.5);
+      const L = T.pumpLips.find(x => Math.abs(x - st.s) < 1.5 && (T.tkey === "pro" || rollSec || lipDepth(T, x) <= 0.5 || T.feats.some(f => f.label === "STEP-UP TABLE" && x >= f.s0 && x <= f.s1))); // tester: only rollers and shallow doubles can be rolled
       if (L !== undefined) {
         glue = true;
-        if (st.pumpedLip !== L) { st.pumpedLip = L; st.V *= 0.93; ev.push(["pumped"]); }
+        if (st.pumpedLip !== L) { st.pumpedLip = L; if (!st.manual) st.V *= 0.93; ev.push([st.manual ? "manual" : "pumped", st.combo]); }
       }
     }
     if (!glue && st.groundT > 0.03 && acc < -(G + absorbA)) {
@@ -991,7 +1017,8 @@ function stepRun(st, T, inp, dt) {
       if (st.pedal && st.V < CRUISE) a += st.t < 2.5 ? 4.5 : 3.4;
       // pump the backsides; a manual pumps much harder and can push past pedalling speed
       if (sl < 0) a += -G * sl * (st.manual && st.V < MAN_TOP ? 0.75 : pumping && st.V < MAN_TOP ? 0.6 : 0.25);
-      if (st.manual && flatZone) a -= 0.6; // manualling on the flat means no pedalling, so you bleed speed
+      if (T.tkey !== "pro" && st.manual && sl < -0.03 && st.V < MAN_TOP) a += 2.4; // tester: manual down a backside drives you like pedalling
+      if (st.manual && flatZone && (sl >= -0.03 || T.tkey === "pro")) a -= 0.6; // manualling on the flat means no pedalling, so you bleed speed
       if (brake) a -= fin ? 4 : 7;
       a -= (0.1 + 0.0022 * st.V * st.V) * (st.manual && !flatZone ? 0.6 : 1);
       if (wall) a -= 1.5 + st.V * 0.3;
@@ -1002,7 +1029,7 @@ function stepRun(st, T, inp, dt) {
       if (wall && Math.sign(st.psi) === wall) st.psi *= 0.8;
       st.psi = clamp(st.psi, -1.1, 1.1);
       // one kick per roller you cross: a manual kicks harder than pumping it
-      if (st.manual) { for (const cx of T.crests) if (cx > st.s && cx <= s1) { st.combo++; if (st.V < MAN_TOP) st.V = Math.min(MAN_TOP, st.V + 0.35); ev.push(["manual", st.combo]); } }
+      if (st.manual) { const top = T.tkey !== "pro" && rollSec ? MAN_TOP + 2.5 : MAN_TOP; for (const cx of T.crests) if (cx > st.s && cx <= s1) { st.combo++; if (st.V < top) st.V = Math.min(top, st.V + (T.tkey !== "pro" && rollSec ? 0.6 : 0.35)); ev.push(["manual", st.combo]); } }
       else if (pumping) { for (const cx of T.crests) if (cx > st.s && cx <= s1 && st.V < MAN_TOP) { st.V = Math.min(MAN_TOP, st.V + 0.2); ev.push(["rollerPump"]); } }
       st.s = s1; st.u = u1; st.m = m; st.y = H1; st.vyPrev = vyAlong;
       if (T.inPit(st.s)) wipeout(st, ev, "pit"); // rolled into a pit
@@ -1122,7 +1149,8 @@ let sky;
 {
   const g = new THREE.PlaneGeometry(1500, 1500, 75, 75); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, cols = new Float32Array(p.count * 3), rnd = mulberry32(7);
-  for (let i = 0; i < p.count; i++) { const k = 0.9 + rnd() * 0.15; cols.set([0.36 * k, 0.6 * k, 0.25 * k], i * 3); }
+  const CONC = CUR_TRACK.key === "bigsky";
+  for (let i = 0; i < p.count; i++) { const k = 0.9 + rnd() * 0.15; cols.set(CONC ? [0.62 * k, 0.62 * k, 0.6 * k] : [0.36 * k, 0.6 * k, 0.25 * k], i * 3); }
   g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.position.set(CX, -0.06, CZ);
@@ -1144,7 +1172,7 @@ function makeTrackSurface() {
     const dr = mustRow ? 0.86 : lipRow ? 0.95 : 0.66 + 0.22 * up - 0.13 * dn, dg = mustRow ? 0.2 : lipRow ? 0.86 : 0.45 + 0.2 * up - 0.1 * dn, db = mustRow ? 0.14 : lipRow ? 0.7 : 0.27 + 0.15 * up - 0.06 * dn;
     for (let c = 0; c < C; c++) {
       let u = us[c], h, r, gg, bl;
-      if (c === 0 || c === C - 1) { u = c === 0 ? hw + skl : -hw - skr; h = -0.05; r = 0.37; gg = 0.56; bl = 0.26; }
+      if (c === 0 || c === C - 1) { u = c === 0 ? hw + skl : -hw - skr; h = -0.05; if (CUR_TRACK.key === "bigsky") { r = 0.5; gg = 0.34; bl = 0.2; } else { r = 0.37; gg = 0.56; bl = 0.26; } }
       else {
         h = y + b * u + ab;
         if (c === 1 || c === C - 2) { r = 0.56; gg = 0.37; bl = 0.22; }
@@ -1279,7 +1307,7 @@ function makeSplitLanes() {
       const us = [uIn - skIn, uIn, uIn, uIn + (uOut - uIn) * 0.25, uIn + (uOut - uIn) * 0.5, uIn + (uOut - uIn) * 0.75, uOut, uOut, uOut + sk];
       for (let c = 0; c < C; c++) {
         let h = y, rr, gg, bb;
-        if (c === 0 || c === C - 1) { h = -0.05; rr = 0.37; gg = 0.56; bb = 0.26; if (c === 0 && skIn < 0.05) { h = y; rr = 0.56; gg = 0.37; bb = 0.22; } }
+        if (c === 0 || c === C - 1) { h = -0.05; if (CUR_TRACK.key === "bigsky") { rr = 0.5; gg = 0.34; bb = 0.2; } else { rr = 0.37; gg = 0.56; bb = 0.26; } if (c === 0 && skIn < 0.05) { h = y; rr = 0.56; gg = 0.37; bb = 0.22; } }
         else if ((c === 1 && gap > 0.2) || c === C - 2) { rr = 0.56; gg = 0.37; bb = 0.22; }
         else { const f = lipRow ? 1 : band * ((c === 3 || c === 5) ? 0.92 : 1); rr = dr * f; gg = dg * f; bb = db * f; }
         const u = L.sg * us[c], o = (r * C + c) * 3;
@@ -1374,8 +1402,88 @@ function makeEdgeDecor() {
 let edgeDecor = makeEdgeDecor();
 scene.add(edgeDecor);
 
+// ---------- Big Sky SX: indoor arena (concrete floor, steel roof with lights, windows, bleachers by the walls) ----------
+if (CUR_TRACK.key === "bigsky") {
+  const MIX = [["AUS",208],["USA",24],["BEL",14],["CAN",14],["GBR",12],["BRA",9],["CZE",7],["NZL",7],["FRA",6],["NED",6],["JPN",4],["CHN",4],["ESP",4],["ARG",3],["AUT",3],["MEX",3],["ITA",2],["COL",2],["SWE",2],["CHI",2],["ECU",1],["SUI",1],["POL",1],["RSA",1],["DEN",1],["LAT",1],["KOR",1]];
+  const KIT = { AUS:[0x00843d,0xffcd00], USA:[0x3c3b6e,0xb22234], BEL:[0xfdda24,0xef3340], CAN:[0xd80621,0xffffff], GBR:[0x012169,0xc8102e], BRA:[0xffdf00,0x009c3b], CZE:[0x11457e,0xd7141a], NZL:[0x111111,0xffffff], FRA:[0x0055a4,0xef4135], NED:[0xff6a13,0x21468b], JPN:[0xffffff,0xbc002d], CHN:[0xde2910,0xffde00], ESP:[0xc60b1e,0xffc400], ARG:[0x74acdf,0xffffff], AUT:[0xed2939,0xffffff], MEX:[0x006847,0xce1126], ITA:[0x009246,0xffffff], COL:[0xfcd116,0x003893], SWE:[0x006aa7,0xfecc00], CHI:[0xd52b1e,0x0039a6], ECU:[0xffdd00,0x034ea2], SUI:[0xff0000,0xffffff], POL:[0xffffff,0xdc143c], RSA:[0x007749,0xffb81c], DEN:[0xc8102e,0xffffff], LAT:[0x9e3039,0xffffff], KOR:[0xffffff,0xcd2e3a] };
+  const rnd = mulberry32(7), M = hw + 15, x0 = minX - M, x1 = maxX + M, z0 = minZ - M, z1 = maxZ + M, WH = 17, RY = 19;
+  if (sky) sky.visible = false;
+  scene.background = new THREE.Color(0x2c3035); scene.fog.color.set(0x3a3f45); scene.fog.near = 110; scene.fog.far = 420;
+  const grp = new THREE.Group(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const box = (w, h, d, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); grp.add(b); return b; };
+  const W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  // walls: dark base band, cream wall above, roof and steel trusses
+  const wallM = lam(0xd8d2c4), baseM = lam(0x6f757b), roofM = new THREE.MeshLambertMaterial({ color: 0x2a2d31, side: THREE.DoubleSide }), steel = lam(0x555a61);
+  for (const [w, d, x, z] of [[W, 1, cx, z0], [W, 1, cx, z1], [1, D, x0, cz], [1, D, x1, cz]]) { box(w, WH, d, x, WH / 2, z, wallM); box(w + 0.1, 3.2, d + 0.1, x, 1.6, z, baseM); }
+  box(W + 2, 0.6, D + 2, cx, RY + 0.3, cz, roofM);
+  for (const [w, h, d, x, y, z] of [[W, 0.5, D, cx, WH + 0.2, cz]]) { const b = box(w, h, d, x, y, z, steel); b.visible = false; }
+  for (let x = x0 + 10; x < x1; x += 12) box(0.5, 1.4, D, x, RY - 0.8, cz, steel);
+  for (let z = z0 + 18; z < z1; z += 22) box(W, 0.9, 0.4, cx, RY - 1.6, z, steel);
+  // ceiling lights: a grid of glowing panels
+  const lpos = []; for (let x = x0 + 6; x < x1 - 3; x += 9) for (let z = z0 + 6; z < z1 - 3; z += 9) lpos.push([x, z]);
+  const lights = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.25, 0.9), new THREE.MeshBasicMaterial({ color: 0xfffbe8, fog: false }), lpos.length);
+  lpos.forEach(([x, z], i) => lights.setMatrixAt(i, m4.makeTranslation(x, RY - 2.4, z))); grp.add(lights);
+  // tall windows and pillars on every wall, plus sponsor-style banners low down
+  const win = new THREE.MeshBasicMaterial({ color: 0xe9f1f4 }), pil = lam(0xb9b2a3), BAN = [0xe8603c, 0x2a9d8f, 0x264653, 0xf4a261, 0x1d3557, 0xc1121f, 0xfdf3e1];
+  const sides = [[x0, z0, 1, 0, 0.6], [x1, z1, -1, 0, -0.6], [x0, z1, 0, -1, 0.6], [x1, z0, 0, 1, -0.6]];
+  for (const [sx, sz, dx, dz, n] of sides) {
+    const len = dx ? W : D, nx = dz ? n : 0, nz = dx ? n : 0, vert = !dx;
+    for (let t = 4; t < len - 3; t += 7) {
+      const x = sx + dx * t + nx, z = sz + dz * t + nz;
+      const wn = box(vert ? 0.1 : 3.6, 6.5, vert ? 3.6 : 0.1, x, 10.5, z, win);
+      box(vert ? 0.5 : 1.2, WH - 3.2, vert ? 1.2 : 0.5, x + (vert ? 0 : 3.5), 3.2 + (WH - 3.2) / 2, z + (vert ? 3.5 : 0), pil);
+      if (rnd() < 0.7) { const c = BAN[Math.floor(rnd() * BAN.length)]; box(vert ? 0.12 : 5, 1.3, vert ? 5 : 0.12, x + nx * 0.3, 4.4, z + nz * 0.3, flat(c)); }
+    }
+  }
+  // bleachers against the walls, with seated fans in the riders' country colours
+  const step = T.total / T.N, pts = []; for (let i = 0; i < T.N; i += 3) pts.push([T.X[i], T.Z[i], i * step < T.plat + 20 ? hw + 13 : hw + 5]);
+  const clear = (x, z) => !pts.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2]) && !nearLane(x, z, hw + 3.5);
+  const ROWS = 7, DEP = 0.9, RISE = 0.5, SEAT = 0.7, SEC = 4.2, secs = [];
+  for (const [sx, sz, dx, dz, n] of sides) {
+    const len = dx ? W : D, ix = dz ? Math.sign(n) : 0, iz = dx ? Math.sign(n) : 0;
+    for (let t = 6; t < len - 6; t += SEC) {
+      if (Math.floor(t / 34) % 3 === 2) continue; // gaps between stands, like a real hall
+      const bx = sx + dx * t, bz = sz + dz * t; let ok = true;
+      for (const tt of [-SEC / 2, SEC / 2]) for (const r of [0, ROWS]) { const o = 1 + (ROWS - r) * DEP; if (!clear(bx + dx * tt + ix * o, bz + dz * tt + iz * o)) ok = false; }
+      if (ok) secs.push([bx, bz, dx, dz, ix, iz]);
+    }
+  }
+  const tier = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), flat(0xffffff), secs.length * ROWS), seats = [];
+  let k = 0;
+  for (const [bx, bz, dx, dz, ix, iz] of secs) {
+    q.setFromEuler(e.set(0, Math.atan2(dx, dz), 0));
+    for (let r = 0; r < ROWS; r++) {
+      const o = 0.6 + (ROWS - 1 - r) * DEP + DEP / 2, h = (r + 1) * RISE;
+      tier.setMatrixAt(k, m4.compose(v.set(bx + ix * o, h / 2, bz + iz * o), q, sc.set(DEP, h, SEC + 0.02)));
+      tier.setColorAt(k++, col.set(r % 2 ? 0x9aa3ad : 0xb7bec6));
+      for (let j = 0; j < Math.round(SEC / SEAT); j++) if (rnd() < 0.85) { const t = -SEC / 2 + SEAT * (j + 0.5); seats.push([bx + dx * t + ix * (o - 0.1), bz + dz * t + iz * (o - 0.1), h, Math.atan2(dx, dz)]); }
+    }
+  }
+  grp.add(tier);
+  const tot = MIX.reduce((a, m) => a + m[1], 0), cnt = MIX.map(([c, n]) => { const w = n / tot * seats.length; return [c, Math.floor(w), w - Math.floor(w)]; });
+  [...cnt].sort((a, b) => b[2] - a[2]).slice(0, seats.length - cnt.reduce((a, c) => a + c[1], 0)).forEach(c => c[1]++);
+  const who = []; for (const [c, n] of cnt) for (let i = 0; i < n; i++) who.push(c);
+  for (let i = who.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [who[i], who[j]] = [who[j], who[i]]; }
+  const body = new THREE.InstancedMesh(new THREE.BoxGeometry(0.4, 0.52, 0.3), flat(0xffffff), seats.length);
+  const head = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), flat(0xffffff), seats.length);
+  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(0.27, 0.08, 0.3), flat(0xffffff), seats.length);
+  const SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac, 0x6b4423];
+  let nc = 0;
+  seats.forEach(([x, z, y, yaw], i) => {
+    const kit = KIT[who[i]] || [0xcccccc, 0x444444], two = rnd() < 0.3;
+    q.setFromEuler(e.set(0, yaw + (rnd() - 0.5) * 0.5, 0));
+    body.setMatrixAt(i, m4.compose(v.set(x, y + 0.27, z), q, sc.set(1, 1, 1))); body.setColorAt(i, col.set(two ? kit[1] : kit[0]));
+    head.setMatrixAt(i, m4.compose(v.set(x, y + 0.67, z), q, sc.set(1, 1, 1))); head.setColorAt(i, col.set(SKIN[Math.floor(rnd() * SKIN.length)]));
+    if (rnd() < 0.35) { cap.setMatrixAt(nc, m4.compose(v.set(x, y + 0.82, z), q, sc.set(1, 1, 1))); cap.setColorAt(nc++, col.set(two ? kit[0] : kit[1])); }
+  });
+  cap.count = nc;
+  grp.add(body, head, cap);
+  scene.add(grp);
+  window.__stands = { sections: secs.length, people: seats.length, hall: [Math.round(W), Math.round(D)], mix: Object.fromEntries(cnt.map(c => [c[0], c[1]])) };
+}
+
 // trees and distant hills
-{
+if (CUR_TRACK.key !== "bigsky") {
   const rnd = mulberry32(42), spots = [];
   for (let n = 0; n < 900 && spots.length < 150; n++) {
     const x = minX - 70 + rnd() * (maxX - minX + 140), z = minZ - 70 + rnd() * (maxZ - minZ + 140);
@@ -1813,6 +1921,8 @@ function tickTrackClock() {
     txt = TRACK_DAILY ? hms : `${TRACK_PLACEHOLDER} ${hms}`;
   }
   if (el.textContent !== txt) el.textContent = txt;
+  // the race just closed and the next one is ready: show the winner for a moment, then load the new track
+  if (!ARCHIVE && TRACK_ENDS_AT && Date.now() >= TRACK_ENDS_AT && RACES.some(r => r.ends > Date.now()) && !tickTrackClock.next) tickTrackClock.next = setTimeout(() => location.reload(), 6000);
 }
 setInterval(tickTrackClock, 1000);
 // Test tracks: picking one reloads the game on that track (each has its own leaderboard and best time).
@@ -2446,7 +2556,7 @@ const billboard = (() => {
   const frame = lam(0x2b3238), face = new THREE.MeshBasicMaterial({ map: tex });
   const board = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.3), [frame, frame, frame, frame, face, frame]); board.position.y = lift + bh / 2; grp.add(board);
   for (const sx of [-0.33, 0.33]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, lift + 0.2, 0.35), frame); p.position.set(sx * bw, (lift + 0.2) / 2, -0.1); grp.add(p); }
-  scene.add(grp);
+  if (CUR_TRACK.key !== "bigsky") scene.add(grp); // Big Sky is indoors: no big screen
   const kitCv = document.createElement("canvas"); kitCv.width = 220; kitCv.height = 264;
   let sig = "";
   function draw(top) {

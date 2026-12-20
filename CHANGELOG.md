@@ -151,6 +151,12 @@ and `VERSION` in `public/sw.js`.
 - The winner's game finds the win the next time they open it, shows a "YOU WON" pop-up and unlocks DAILY WINNER and the rainbow jersey (3 and 5 wins unlock the trike and crown helmet).
 - After a race ends, the menu clock shows "WON BY <name>" and finish screens say times are no longer posted.
 
+## 1.32
+- Big Sky SX is the next race: it starts when BETA SX closes (midnight Sunday 20 Dec, Brisbane) and runs 24 hours.
+- Big Sky SX is indoors (concrete floor, roof lights, bleachers with fans in the riders' country colours) and has the new step-up / tabletop / step-down on straight 2.
+- New manual physics (manual drives you down backsides, sticks to rollers, does nothing on pits and deep jumps) only apply on Big Sky; BETA SX rides exactly as before.
+- When a race closes with the game open, the winner shows briefly and then the new track loads by itself.
+
 ## 1.31
 - RIDER SINCE on the account page now shows the day the Google account first signed in (from Firebase sign-in), in Brisbane time. Before, a profile save that ran before the profile finished loading could reset it to a later day.
 - New profiles take their start date from the account too.
