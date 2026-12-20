@@ -1912,12 +1912,20 @@ async function checkWins(force) {
   if (!online.uid) return;
   winsCount = wins.length;
   achCounts(); achSave(true);
+  // pop-ups already shown: kept on this device and on the account, so each one shows once on any device
+  if (!online.profile) { try { const ps = await online.db.doc("data/users/" + online.uid + "/profile").get(); if (ps.exists) online.profile = Object.assign({}, ps.data()); } catch (e) {} }
   let seen = [];
   try { seen = JSON.parse(localStorage.getItem(WIN_SEEN_KEY) || "[]"); } catch (e) {}
+  const acctSeen = online.profile && Array.isArray(online.profile.seenPops) ? online.profile.seenPops : [];
+  seen = [...new Set([...seen, ...acctSeen])];
+  const markSeen = k => {
+    seen.push(k);
+    try { localStorage.setItem(WIN_SEEN_KEY, JSON.stringify(seen.slice(-200))); } catch (e) {}
+    if (online.profile) saveProfile({ seenPops: [...new Set([...acctSeen, k])].slice(-100) });
+  };
   const fresh = wins.find(r => !seen.includes(online.uid + ":" + raceEdition(r)));
   if (fresh) {
-    seen.push(online.uid + ":" + raceEdition(fresh));
-    try { localStorage.setItem(WIN_SEEN_KEY, JSON.stringify(seen.slice(-200))); } catch (e) {}
+    markSeen(online.uid + ":" + raceEdition(fresh));
     $("wpTitle").textContent = "RAINBOW JERSEY UNLOCKED";
     $("wpMsg").textContent = `You won ${fresh.name}! Fastest time when it closed, out of everyone. The rainbow jersey is yours: wear it in The Shed.` + (fresh === PREV_RACE ? " You'll carry the (1) plate next to your name on this track." : "") + (winsCount > 1 ? ` That's ${winsCount} wins.` : "");
     $("winPop").hidden = false; beep(1046, 0.15, 0.08, "triangle"); setTimeout(() => beep(1568, 0.3, 0.08, "triangle"), 160);
@@ -1933,8 +1941,7 @@ async function checkWins(force) {
     const t = mine.data().time;
     const [ahead, total] = await Promise.all([online.db.collection(col).where("time", "<", t).count(), online.db.collection(col).count()]);
     const place = ahead + 1;
-    seen.push("p:" + online.uid + ":" + raceEdition(last));
-    try { localStorage.setItem(WIN_SEEN_KEY, JSON.stringify(seen.slice(-200))); } catch (e) {}
+    markSeen("p:" + online.uid + ":" + raceEdition(last));
     $("ppN").textContent = ordinal(place);
     $("ppL").textContent = `OF ${total} RIDER${total === 1 ? "" : "S"}`;
     $("ppMsg").textContent = `Your final result on ${last.name}: ${fmt(t)}.` + (place <= 8 && last === PREV_RACE ? ` Top 8! You'll carry the (${place}) plate next to your name on this track.` : "");
