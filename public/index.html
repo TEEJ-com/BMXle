@@ -507,7 +507,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.37";</script>
+<script>window.BMXEL_VERSION = "1.38";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -658,7 +658,20 @@ const RIDGE = trackDef("ridge", "RIDGELINE", "Supercross", { hill: 8, turns: [1,
    ["roller", 67, { len: 6, h: 0.55 }], ["rollers", 78, { n: 3, len: 6, h: 0.55 }]],
   [["seq", 6.5, SEQ("KICKER TABLE", [["lip", 1.2, 0.55], ["top", 5], ["down", 9, 0]])], ["roller", 29, { len: 6, h: 0.55 }],
    ["double", 40, { h: 1.5, lip: 0.4, gap: 6, land: 10 }], ["rollers", 65, { n: 2, len: 6, h: 0.55 }]]] });
-const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE];
+const HARBOUR = trackDef("harbour", "HARBOUR", "Supercross", { hill: 8.5, turns: [-1, 1, -1], theme: "beach", lens: [108, 100, 100, 90], finish: 82, s: [
+  [["seq", 25, SEQ("BIG TRIPLE", [["lip", 1.6, 0.5], ["gap", 8.5, 0.25, 1.6, { mid: 0.9 }], ["down", 12, 0]])],
+   ["rollers", 55, { n: 3, len: 6, h: 0.55 }],
+   ["table", 82, { h: 1.3, top: 3, land: 9 }]],
+  [["seq", 7.5, SEQ("ROLLER KICKER", [["roller", 0.7, 5], ["lip", 1.2, 0.55], ["gap", 5.5, 0.3, 1.2], ["down", 8, 0]])], ["roller", 33, { len: 5, h: 0.55 }],
+   ["rollers", 42, { n: 4, len: 6.5, h: 0.6 }],
+   ["seq", 72, SEQ("DROP DOUBLE", [["lip", 1.7, 0.5], ["gap", 4.6, 0.3, 1.0], ["down", 9, 0]])]],
+  [["rollers", 7, { n: 6, len: 5.5, h: 0.55 }],
+   ["seq", 52, SEQ("STEP-UP CAMEL", [["lip", 1.1, 0.55], ["gap", 4.5, 0.3, 1.8], ["top", 2], ["down", 9, 0]])],
+   ["roller", 80, { len: 6, h: 0.6 }], ["roller", 88, { len: 5, h: 0.55 }]],
+  [["pit", 8, { h: 1.7, gap: 5.6 }], ["roller", 31, { len: 5, h: 0.55 }],
+   ["table", 38, { h: 1.5, top: 4, land: 10 }],
+   ["double", 62, { h: 1.2, gap: 3.8, land: 8 }]]] });
+const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE, HARBOUR];
 
 // ===== TRACKS =====
 // ALL_TRACKS holds every track that's built (each has its own leaderboard: best-<key>, runs-<key>, top-<key>).
@@ -681,6 +694,10 @@ const RACES = [
   { track: "summit", name: "SUMMIT", ends: Date.UTC(2026, 11, 22, 14, 0, 0) }, // midnight Tuesday 22 Dec, Brisbane time
   { track: "ridge", name: "RIDGELINE", ends: Date.UTC(2026, 11, 23, 14, 0, 0) }, // midnight Wednesday 23 Dec, Brisbane time
   { track: "coast", name: "COASTLINE", ends: Date.UTC(2026, 11, 24, 14, 0, 0) }, // midnight Thursday 24 Dec, Brisbane time
+  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 25, 14, 0, 0) }, // midnight Friday 25 Dec, Brisbane time
+  { track: "dunes", name: "DUNES", ends: Date.UTC(2026, 11, 26, 14, 0, 0) }, // midnight Saturday 26 Dec
+  { track: "ember", name: "EMBER", ends: Date.UTC(2026, 11, 27, 14, 0, 0) }, // midnight Sunday 27 Dec
+  { track: "neon", name: "NEON", ends: Date.UTC(2026, 11, 28, 14, 0, 0) }, // midnight Monday 28 Dec
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
