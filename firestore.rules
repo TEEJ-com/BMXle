@@ -9,7 +9,7 @@ service cloud.firestore {
     function own(uid) { return member() && request.auth.uid == uid
       && !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-    function board(col) { return col.matches('(best|runs|top)-(pro|valley|bigsky|club|pitrow)(-[0-9]{8})?'); }
+    function board(col) { return col.matches('(best|runs|top)-[a-z]+(-[0-9]{8})?'); }
     // A race's boards lock when it ends: midnight Brisbane time = 14:00 UTC on the date in the board's name.
     function utcDay() { return request.time.year() * 10000 + request.time.month() * 100 + request.time.day(); }
     function raceOpen(col) {
@@ -50,8 +50,8 @@ service cloud.firestore {
     // Every attempt (each gate drop, finished or not, guests too), for the owner's videos.
     // Anyone can add one; only the owner can read them; nobody can change or delete them.
     match /{col}/{tid} {
-      allow read: if col.matches('tries-(pro|valley|bigsky|club|pitrow)-[0-9]{8}') && isAdmin();
-      allow create: if col.matches('tries-(pro|valley|bigsky|club|pitrow)-[0-9]{8}') && goodTry(request.resource.data);
+      allow read: if col.matches('tries-[a-z]+-[0-9]{8}') && isAdmin();
+      allow create: if col.matches('tries-[a-z]+-[0-9]{8}') && goodTry(request.resource.data);
     }
     function goodTry(d) {
       return d.keys().hasOnly(['uid', 'device', 'name', 'country', 'finished', 'time', 'crashes', 'n', 'replay', 'at'])

@@ -507,7 +507,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.35";</script>
+<script>window.BMXEL_VERSION = "1.36";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -608,7 +608,7 @@ const AT = (f, x) => [f[0], x, f[2]]; // a BETA SX / JAWS obstacle, moved to a n
 const J_DSD = SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]]);
 const R_TRIPLE = lbl => SEQ(lbl, [["lip", 1.3, 0.5], ["down", 2.6, 0.2], ["up", 1.3, 2.6], ["down", 2.6, 0.2], ["up", 1.3, 2.6], ["top", 0.3], ["down", 9, 0]]);
 const DUNES = trackDef("dunes", "DUNES", "Desert", Object.assign({}, BX_O, { theme: "desert", s: [
-  [["seq", 25, SEQ("MANUAL ROLLER", [["lip", 0.75, 0.32], ["gap", 9, 0.4, 0.75], ["down", 6, 0]])], ["seq", 44, SEQ("ROLLER TABLE", [["lip", 0.9, 0.5, { pump: 1 }], ["gap", 2.5, 0.1, 1.3], ["top", 2.7], ["down", 11, 0]])], ["seq", 68, SEQ("TALL TRIPLE STEP-UP", [["lip", 1.6, 0.6], ["gap", 4.4, 0.25, 2.2, { mid: 1 }], ["top", 2], ["down", 13, 0]])]],
+  [["seq", 25, SEQ("MANUAL ROLLER", [["lip", 0.75, 0.32], ["gap", 9, 0.4, 0.75], ["down", 6, 0]])], ["seq", 44, SEQ("ROLLER TABLE", [["lip", 0.9, 0.5, { pump: 1 }], ["gap", 2.5, 0.1, 1.3], ["top", 2.7], ["down", 11, 0]])], ["seq", 68, SEQ("TALL TRIPLE STEP-UP", [["lip", 1.6, 0.6], ["gap", 3.6, 0.25, 1.5, { mid: 1 }], ["top", 2], ["down", 13, 0]])]],
   [["seq", 6, R_TRIPLE("MANUAL TRIPLE")], ["deep", 38, { h: 1.7, gap: 3.2 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
   [BX.s3.pre[0], BX.s3.pre[1], ["sts", 57, {}], ["rollers", 84, { n: 2, len: 5.5, h: 0.55 }]],
   [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]] }));
@@ -680,6 +680,7 @@ const RACES = [
   { track: "bigsky", name: "JAWS", ends: Date.UTC(2026, 11, 21, 14, 0, 0) }, // midnight Monday 21 Dec, Brisbane time
   { track: "summit", name: "SUMMIT", ends: Date.UTC(2026, 11, 22, 14, 0, 0) }, // midnight Tuesday 22 Dec, Brisbane time
   { track: "ridge", name: "RIDGELINE", ends: Date.UTC(2026, 11, 23, 14, 0, 0) }, // midnight Wednesday 23 Dec, Brisbane time
+  { track: "coast", name: "COASTLINE", ends: Date.UTC(2026, 11, 24, 14, 0, 0) }, // midnight Thursday 24 Dec, Brisbane time
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
