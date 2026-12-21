@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <button class="btn ride" id="rideBtn">RACE</button>
     <div class="pair"><button class="btn alt" id="shedBtn">THE SHED</button><button class="btn alt" id="boardBtn">LEADERBOARD</button></div>
     <nav class="links"><button data-pg="how">HOW TO PLAY</button><button data-pg="fair">FAIR PLAY</button><button data-pg="about">ABOUT</button><button data-pg="privacy">PRIVACY</button><button data-pg="terms">TERMS</button></nav>
-    <p id="verTag" class="ver">BMXle v1.34</p>
+    <p id="verTag" class="ver">BMXle v1.35</p>
   </div>
 </div>
 <div class="ov" id="tracks" hidden>
@@ -507,7 +507,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.34";</script>
+<script>window.BMXEL_VERSION = "1.35";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -517,6 +517,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 
 // ===== CORE START =====
 // Track building and rider physics. No DOM or THREE here, so it can be tested on its own.
+const GRADE_PULL = 0.45; // share of a downhill track's slope that speeds you up
 const G = 11, DT = 1 / 120, POP = 0.35, POP_GAIN = 0.85, PICK = 0.42, CRUISE = 12, MAN_MAX = 2.6, MAN_TOP = 13, CRASH_IMP = 9;
 
 // ===== BRISBANE SX 2026 WORLDS LAYOUT (edit the obstacles here) =====
@@ -565,7 +566,7 @@ function brisbaneDef(line) { // line "pro" = the ridden track; "am" = the amateu
 // Positions are metres from the start of each straight; obstacle shapes are the same ones Brisbane uses.
 const trackDef = (key, name, style, o) => ({
   id: key + "-v1", key, name, style, width: o.width || 8, turnRadius: o.R || 12, bank: o.bank || 0.45,
-  startHill: { height: o.hill, platform: 6, ramp: o.ramp || 11 }, turns: o.turns, splits: {},
+  startHill: { height: o.hill, platform: 6, ramp: o.ramp || 11 }, turns: o.turns, splits: {}, theme: o.theme, grade: o.grade || 0,
   straights: o.s.map((f, k) => k === o.s.length - 1 ? { len: o.lens[k], finish: o.finish, features: f } : { len: o.lens[k], features: f }),
 });
 // Rhythm Valley: roller sets and manual doubles on every straight. Manual them: it is the fast way through.
@@ -597,6 +598,68 @@ const PITROW = trackDef("pitrow", "Pit Row", "Technical", { hill: 8, turns: [-1,
   [["double", 8, { h: 1.4, gap: 4.5, land: 9 }], ["pit", 34, { gap: 5.6 }], ["deep", 59, {}], ["mdouble", 79, { n: 2, len: 5, h: 0.85 }]],
   [["pit", 7, {}], ["deep", 31, {}], ["double", 54, { h: 1.3, gap: 4, land: 9 }]]] });
 
+// ===== NEW TRACKS (tester): five layouts, each with its own scenery =====
+// The five new tracks all start from BETA SX's layout (same straights, same proven jump shapes) and each adds its own twist.
+const BX = BRISBANE, BX_S2 = BX.s2.pre.concat(BX.s2.pro, BX.s2.post), BX_S3 = BX.s3.pre.concat(BX.s3.pro, BX.s3.post);
+const BX_O = { hill: BX.hill, turns: [-1, 1, -1], lens: BX.lens, finish: BX.finish };
+// DUNES (desert): the first jump is a long, shallow manual roller you have to manual. Straight 2 opens with a triple of
+// three even rollers: manual into it and through it, or jump the first and clear all three.
+const AT = (f, x) => [f[0], x, f[2]]; // a BETA SX / JAWS obstacle, moved to a new spot
+const J_DSD = SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]]);
+const R_TRIPLE = lbl => SEQ(lbl, [["lip", 1.3, 0.5], ["down", 2.6, 0.2], ["up", 1.3, 2.6], ["down", 2.6, 0.2], ["up", 1.3, 2.6], ["top", 0.3], ["down", 9, 0]]);
+const DUNES = trackDef("dunes", "DUNES", "Desert", Object.assign({}, BX_O, { theme: "desert", s: [
+  [["seq", 25, SEQ("MANUAL ROLLER", [["lip", 0.75, 0.32], ["gap", 9, 0.4, 0.75], ["down", 6, 0]])], ["seq", 44, SEQ("ROLLER TABLE", [["lip", 0.9, 0.5, { pump: 1 }], ["gap", 2.5, 0.1, 1.3], ["top", 2.7], ["down", 11, 0]])], ["seq", 68, SEQ("TALL TRIPLE STEP-UP", [["lip", 1.6, 0.6], ["gap", 4.4, 0.25, 2.2, { mid: 1 }], ["top", 2], ["down", 13, 0]])]],
+  [["seq", 6, R_TRIPLE("MANUAL TRIPLE")], ["deep", 38, { h: 1.7, gap: 3.2 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
+  [BX.s3.pre[0], BX.s3.pre[1], ["sts", 57, {}], ["rollers", 84, { n: 2, len: 5.5, h: 0.55 }]],
+  [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]] }));
+// SUMMIT (snow mountain): BETA SX's layout on a downhill slope, like a mountain bike track. Bigger first double with a long lander,
+// and straight 2 opens with a step-up double you have to jump (no step-down after it).
+const SUMMIT = trackDef("summit", "SUMMIT", "Downhill", Object.assign({}, BX_O, { theme: "snow", grade: 0.1, R: 13, s: [
+  [["double", 25, { h: 2.1, lip: 0.5, gap: 8.5, land: 17, hl: 2.3 }], ["roller", 57, BX.s1[1][2]], ["double", 64, BX.s1[2][2]]],
+  // big triple: three even rollers. Clear the lot from the first lip, or manual and pump through them
+  [["seq", 6, SEQ("BIG TRIPLE", [["lip", 1.3, 0.5], ["down", 2.8, 0.2], ["up", 1.3, 2.8], ["down", 2.8, 0.2], ["up", 1.3, 2.8], ["top", 0.3], ["down", 9, 0]])],
+    ["double", 40, { h: 1.6, gap: 7, land: 12 }], ["roller", 70, { len: 6, h: 0.6 }]],
+  [["double", 8, { h: 2, gap: 9, land: 16 }], ["table", 40, { h: 1.8, top: 7, land: 15 }], ["double", 70, { h: 1.8, gap: 7, land: 13 }]],
+  [["seq", 6.5, SEQ("ROLLER DOUBLE", [["roller", 0.6, 4.5], ["top", 1], ["lip", 1.4, 0.5, { pump: 1 }], ["gap", 8, 0.3, 1.6], ["down", 14, 0]])], ["table", 42, { h: 1.6, top: 8, land: 14 }]]] }));
+// COASTLINE (beach): straight 3 splits in two after a deep double. Stay right for the JUMP LINE, or steer across for the RHYTHM LINE.
+const COAST_O = Object.assign({}, BX_O, { theme: "beach" });
+const COAST_S = s3 => [
+  [["seq", 24, SEQ("TALL TABLE", [["lip", 2.6, 0.55], ["top", 5], ["down", 14, 0]])], ["rollers", 55, { n: 4, len: 6.5, h: 0.65 }], ["double", 84, { h: 1.3, gap: 4, land: 8 }]],
+  [BX.s4[0], ["table", 36, { h: 1.5, top: 4, land: 10 }], ["seq", 58, J_DSD], ["roller", 76, { len: 4.5, h: 0.5 }]],
+  [["deep", 7, { h: 1.7, gap: 3.2 }]].concat(s3),
+  [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]];
+const COAST = trackDef("coast", "COASTLINE", "Beach", Object.assign({}, COAST_O, { s: COAST_S([AT(BX.s3.pro[0], 32), AT(BX.s3.pro[1], 56), ["double", 78, { h: 1.3, gap: 4, land: 8 }]]) }));
+COAST.lines = { straight: 2, at: [28, 96], names: ["JUMP LINE", "RHYTHM LINE"],
+  def: trackDef("coast", "COASTLINE", "Beach", Object.assign({}, COAST_O, { s: COAST_S([["rollers", 32, { n: 5, len: 6.5, h: 0.65 }], ["mdouble", 68, { n: 2, len: 5.5, h: 0.9 }], ["roller", 84, { len: 6, h: 0.6 }]]) })) };
+// EMBER (autumn forest): flowy and technical. Big opening double, rhythm sections, JAWS's step-up table step-down, a pit.
+const EMBER = trackDef("ember", "EMBER", "Forest", Object.assign({}, BX_O, { theme: "autumn", s: [
+  [["seq", 24, SEQ("TALL STEP-UP", [["lip", 1.4, 0.6], ["gap", 5, 0.3, 2.8], ["top", 0.4], ["down", 15, 0]])], ["rollers", 58, { n: 3, len: 6.5, h: 0.65 }], ["double", 80, { h: 1.3, gap: 4, land: 8 }]],
+  [["sts", 6, {}], ["seq", 38, J_DSD], ["rollers", 60, { n: 3, len: 6.5, h: 0.6 }]],
+  [["pit", 8, { h: 1.7, gap: 6.2 }], AT(BX.s3.pro[0], 34), ["rollers", 56, { n: 4, len: 6.5, h: 0.65 }], ["roller", 88, { len: 6, h: 0.6 }]],
+  [BX.s4[0], ["table", 36, { h: 1.5, top: 4, land: 10 }], ["double", 58, { h: 1.2, gap: 3.8, land: 8 }]]] }));
+// NEON (city at night): big air and pits. Big step-up, a triple step-down, a pit on every other straight.
+const NEON = trackDef("neon", "NEON", "City", Object.assign({}, BX_O, { theme: "city", width: 9, s: [
+  // a tall step-up, tabletop, step-down: jump up onto the high deck, ride across it, jump off the far edge down to the lander
+  [["seq", 24, SEQ("TALL STEP-UP TABLE", [["lip", 1.6, 0.62], ["gap", 4.5, 0.3, 3], ["top", 8], ["down", 16.8, 0]])],
+    ["pit", 60, { h: 1.6, gap: 4.8, land: 9 }], ["roller", 80, { len: 6, h: 0.7 }]],
+  [AT(BX.s2.pro[0], 6.5), ["deep", 38, { h: 1.7, gap: 3.2 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
+  [AT(BX.s2.pre[0], 7), ["rollers", 38, { n: 3, len: 6.5, h: 0.65 }], ["seq", 60, SEQ("STEP-UP STEP-DOWN", [["lip", 1.2, 0.6, { pump: 1 }], ["gap", 3.8, 0.45, 1.6], ["top", 0.4], ["down", 9, 0]])], ["double", 80, { h: 1.3, gap: 4, land: 8 }]],
+  [AT(BX.s4[2], 6.5), ["pit", 28, { h: 1.7, gap: 5.4 }], AT(BX.s4[1], 52)]] }));
+// RIDGELINE (autumn): daily track after SUMMIT. Every lander is one smooth slope.
+const RIDGE = trackDef("ridge", "RIDGELINE", "Supercross", { hill: 8, turns: [1, -1, 1], theme: "autumn", lens: [112, 100, 104, 90], finish: 82, s: [
+  [["seq", 25, SEQ("BIG TABLE", [["lip", 1.8, 0.5], ["top", 6], ["down", 13, 0]])],
+   ["rollers", 56, { n: 2, len: 7, h: 0.7 }],
+   ["seq", 80, SEQ("STEP-DOWN", [["lip", 1.6, 0.5], ["gap", 5.5, 0.3, 1.2], ["down", 10, 0]])]],
+  [["seq", 6.5, SEQ("CAMELBACK", [["lip", 1.3, 0.55], ["gap", 4.5, 0.3, 2.0], ["top", 1.5], ["gap", 4, 0.3, 1.2], ["down", 9, 0]])], ["roller", 33, { len: 5, h: 0.55 }],
+   ["rollers", 42, { n: 4, len: 6.5, h: 0.6 }],
+   ["double", 72, { h: 1.4, lip: 0.38, gap: 3.8, land: 9 }]],
+  [["pit", 8, { h: 1.7, gap: 6 }],
+   ["seq", 36, SEQ("HIGH TABLE", [["lip", 1.5, 0.55], ["gap", 4, 0.3, 2.2], ["top", 4], ["down", 15, 0]])],
+   ["roller", 67, { len: 6, h: 0.55 }], ["rollers", 78, { n: 3, len: 6, h: 0.55 }]],
+  [["seq", 6.5, SEQ("KICKER TABLE", [["lip", 1.2, 0.55], ["top", 5], ["down", 9, 0]])], ["roller", 29, { len: 6, h: 0.55 }],
+   ["double", 40, { h: 1.5, lip: 0.4, gap: 6, land: 10 }], ["rollers", 65, { n: 2, len: 6, h: 0.55 }]]] });
+const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE];
+
 // ===== TRACKS =====
 // ALL_TRACKS holds every track that's built (each has its own leaderboard: best-<key>, runs-<key>, top-<key>).
 // SHOW_TEST_TRACKS = false: everyone rides BETA SX (the Brisbane SX layout) and the track picker is hidden.
@@ -604,7 +667,7 @@ const PITROW = trackDef("pitrow", "Pit Row", "Technical", { hill: 8, turns: [-1,
 const SHOW_TEST_TRACKS = false;
 const ALL_TRACKS = [
   { key: "pro", name: "BETA SX", style: "Beta test track", def: brisbaneDef("pro"), am: brisbaneDef("am") },
-  ...[VALLEY, BIGSKY, CLUB, PITROW].map(d => ({ key: d.key, name: d.name, style: d.style, def: d })),
+  ...[VALLEY, BIGSKY, CLUB, PITROW, ...NEW_TRACKS].map(d => ({ key: d.key, name: d.name, style: d.style, def: d, am: d.lines ? d.lines.def : undefined })),
 ];
 const TRACKS = SHOW_TEST_TRACKS ? ALL_TRACKS : ALL_TRACKS.slice(0, 1);
 const TRACK_PICK_KEY = "bmxel:track";
@@ -615,6 +678,8 @@ const TRACK_PICK_KEY = "bmxel:track";
 const RACES = [
   { track: "pro", name: "BETA SX", ends: Date.UTC(2026, 11, 20, 14, 0, 0) },
   { track: "bigsky", name: "JAWS", ends: Date.UTC(2026, 11, 21, 14, 0, 0) }, // midnight Monday 21 Dec, Brisbane time
+  { track: "summit", name: "SUMMIT", ends: Date.UTC(2026, 11, 22, 14, 0, 0) }, // midnight Tuesday 22 Dec, Brisbane time
+  { track: "ridge", name: "RIDGELINE", ends: Date.UTC(2026, 11, 23, 14, 0, 0) }, // midnight Wednesday 23 Dec, Brisbane time
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
@@ -754,7 +819,15 @@ function featurePoints(type, o) {
   throw new Error("Unknown feature " + type);
 }
 
-function buildTrack(def) { return Object.assign(buildTrack0(def), { tkey: def.key }); } // tester: BETA SX keeps the real game's physics
+function buildTrack(def) { // tester: BETA SX keeps the real game's physics
+  const T = Object.assign(buildTrack0(def), { tkey: def.key });
+  // def.lines: a second, rideable line beside the main one on part of a straight. Steer to its side before the split to take it.
+  if (def.lines) { const ln = def.lines, k = ln.straight; T.alt = Object.assign(buildTrack0(ln.def), { tkey: def.key });
+    T.lane = { S: T.segs[2 * k].s0 + ln.at[0], J: ln.at[1] - ln.at[0], sg: def.turns[k - 1], off: T.w + LANE_GAP }; T.alt.lane = T.lane; }
+  return T;
+}
+const LANE_GAP = 2, LANE_TAPER = 9;
+const laneOffAt = (L, s) => { const t = s - L.S; return t < 0 || t > L.J ? 0 : L.off * smooth01(t / LANE_TAPER) * smooth01((L.J - t) / LANE_TAPER); };
 function buildTrack0(def) {
   const w = def.width, R = def.turnRadius, tanB = def.bank, RAMP = 6, ds = 0.25;
   const segs = [], lips = [], crests = [], feats = [], splits = [], pits = [], mustLips = [], gaps = [], pumpLips = [], pumpZ = [], softs = [];
@@ -845,8 +918,14 @@ function buildTrack0(def) {
     for (let j = Math.max(0, i - 4); flatHere && j < Math.min(N, i + 5); j++) if (Math.abs(Y[j]) > 0.02) flatHere = false;
     PED[i] = i * ds < plat || Math.abs(B[i]) > 0.02 || flatHere ? 1 : 0;
   }
+  // def.grade: the whole track runs downhill, like a mountain bike track. Jumps sit on the slope.
+  const BASE = new Float64Array(N);
+  if (def.grade) { let d = 0; for (let i = 0; i < N; i++) { // straights drop down the mountain; berms stay level
+    const g = segs[SEG[i]], x = i * ds; // the slope eases in after each berm and levels out before the next one
+    if (i > 0 && g.type === "straight") d += ds * smooth01(Math.min(x - Math.max(g.s0, g.k === 0 ? hillEnd : 0), g.s1 - x) / 14);
+    BASE[i] = -def.grade * d; Y[i] += BASE[i]; } }
 
-  const T = { def, w, ds, N, total, X, Z, FX, FZ, KAP, Y, B, SEG, SAFE, PED, segs, lips, crests, feats, splits, pits, mustLips, gaps, pumpLips, finishS, gateS, H0, plat, hillEnd };
+  const T = { def, w, ds, N, total, X, Z, FX, FZ, KAP, Y, B, SEG, SAFE, PED, segs, lips, crests, feats, splits, pits, mustLips, gaps, pumpLips, finishS, gateS, H0, plat, hillEnd, BASE };
   const fi = s => { let f = s / ds; if (f < 0) f = 0; if (f > N - 1.0001) f = N - 1.0001; const i = f | 0; return [i, f - i]; };
   T.H = (s, u) => {
     const [i, t] = fi(s);
@@ -855,6 +934,8 @@ function buildTrack0(def) {
   };
   T.bankAt = s => { const [i, t] = fi(s); return B[i] + (B[i + 1] - B[i]) * t; };
   T.Yp = s => { const [i, t] = fi(s); return Y[i] + (Y[i + 1] - Y[i]) * t; };
+  T.Bs = s => { const [i] = fi(s); return (BASE[i + 1] - BASE[i]) / ds; }; // downhill slope under the jumps
+  T.Yr = s => { const [i, t] = fi(s); return Y[i] - BASE[i] + (Y[i + 1] - BASE[i + 1] - Y[i] + BASE[i]) * t; }; // jump shape without the downhill slope
   T.ped = s => PED[clamp(Math.round(s / ds), 0, N - 1)] === 1;
   T.inPit = s => pits.some(p => s > p[0] && s < p[1]);
   T.inGap = s => gaps.some(p => s > p[0] && s < p[1]);
@@ -896,7 +977,7 @@ function respawn(st, T) {
 function deepZone(T, s) { if (T.tkey === "pro") return false; const f = T.feats.find(f => s >= f.s0 - 0.5 && s <= f.s1); if (!f || /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.label)) return false; return T.lips.some(L => L >= f.s0 - 0.5 && L <= f.s1 && s <= L + 0.6 && lipDepth(T, L) > 0.5); } // the run-up face and lip of a real jump
 function deepLip(T, s) { const L = T.lips.find(x => Math.abs(x - s) < 1.5); if (L === undefined) return false; const f = T.feats.find(f => L >= f.s0 - 1 && L <= f.s1 + 1); return !(f && /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.label)) && lipDepth(T, L) > 0.5; }
 function pitMidPassed(T, s) { const p = T.pits.find(p => s >= p[0] && s <= p[1]); return !p || s >= (p[0] + p[1]) / 2; }
-function lipDepth(T, L) { const c = T._dep || (T._dep = {}); if (c[L] === undefined) { let lo = 1e9; for (let x = L; x < L + 8; x += 0.1) lo = Math.min(lo, T.Yp(x)); c[L] = T.Yp(L) - lo; } return c[L]; }
+function lipDepth(T, L) { const c = T._dep || (T._dep = {}); if (c[L] === undefined) { let lo = 1e9; for (let x = L; x < L + 8; x += 0.1) lo = Math.min(lo, T.Yr(x)); c[L] = T.Yr(L) - lo; } return c[L]; }
 function land(st, T, g, inp, ev) {
   const kap = T.kap(st.s), den = Math.max(0.35, 1 - kap * st.u);
   const m = (T.H(st.s + Math.cos(st.psi) / den * 0.3, st.u + Math.sin(st.psi) * 0.3) - g) / 0.3;
@@ -931,6 +1012,15 @@ function land(st, T, g, inp, ev) {
 }
 
 function stepRun(st, T, inp, dt) {
+  const L = T.lane;
+  if (!L) { stepRun0(st, T, inp, dt); return; }
+  if (st.s < L.S) { st.lane = 0; st.laneAt = null; }
+  else if (st.laneAt !== L.S && st.s < L.S + 3) { st.laneAt = L.S; st.lane = st.u * L.sg > 0 ? 1 : 0; } // pick the line by which side you're on at the split
+  if (st.s > L.S + L.J) st.lane = 0;
+  stepRun0(st, st.lane ? T.alt : T, inp, dt);
+  st.uw = st.u + (st.lane ? L.sg * laneOffAt(L, st.s) : 0);
+}
+function stepRun0(st, T, inp, dt) {
   const ev = st.events;
   if (st.phase !== "race") return;
   if (st.crash > 0) {
@@ -1019,15 +1109,17 @@ function stepRun(st, T, inp, dt) {
       if (st.popped) ev.push(["pop", q, { vy0: +vy0.toFixed(2), vy: +st.vy.toFixed(2) }]);
     } else {
       const sl = m / Math.sqrt(1 + m * m);
-      let a = -G * sl;
+      // downhill tracks: the jumps pump and manual as if the slope weren't there; the slope itself gives only part of its pull
+      const sb = T.def.grade ? T.Bs(st.s) : 0, slJ = sb ? (m - sb) / Math.sqrt(1 + (m - sb) * (m - sb)) : sl;
+      let a = -G * sl + (sb ? G * -sb * -(1 - GRADE_PULL) : 0);
       // pedals on flat ground and through the berms; stands and pumps everywhere else
       const flatZone = T.ped(st.s);
       st.pedal = !brake && !st.manual && flatZone;
       if (st.pedal && st.V < CRUISE) a += st.t < 2.5 ? 4.5 : 3.4;
       // pump the backsides; a manual pumps much harder and can push past pedalling speed
-      if (sl < 0) a += -G * sl * (st.manual && st.V < MAN_TOP ? 0.75 : pumping && st.V < MAN_TOP ? 0.6 : 0.25);
-      if (T.tkey !== "pro" && st.manual && sl < -0.03 && st.V < MAN_TOP) a += 2.4; // tester: manual down a backside drives you like pedalling
-      if (st.manual && flatZone && (sl >= -0.03 || T.tkey === "pro")) a -= 0.6; // manualling on the flat means no pedalling, so you bleed speed
+      if (slJ < 0) a += -G * slJ * (st.manual && st.V < MAN_TOP ? 0.75 : pumping && st.V < MAN_TOP ? 0.6 : 0.25);
+      if (T.tkey !== "pro" && st.manual && slJ < -0.03 && st.V < MAN_TOP) a += 2.4; // tester: manual down a backside drives you like pedalling
+      if (st.manual && flatZone && (slJ >= -0.03 || T.tkey === "pro")) a -= 0.6; // manualling on the flat means no pedalling, so you bleed speed
       if (brake) a -= fin ? 4 : 7;
       a -= (0.1 + 0.0022 * st.V * st.V) * (st.manual && !flatZone ? 0.6 : 1);
       if (wall) a -= 1.5 + st.V * 0.3;
@@ -1101,7 +1193,7 @@ function decodeReplay(str) {
 function replayFrame(st) {
   const pitch = st.air ? Math.atan2(st.vy, Math.max(1, st.vh)) * 0.8 : Math.atan(st.m);
   const flags = (st.air ? 1 : 0) | (st.manual ? 2 : 0) | (st.crash > 0 ? 4 : 0) | (st.pedal ? 8 : 0);
-  return [Math.round(st.s * 100), Math.round(st.u * 100), Math.round(st.y * 100), Math.round(st.psi * 1000), Math.round(pitch * 1000), flags];
+  return [Math.round(st.s * 100), Math.round((st.uw ?? st.u) * 100), Math.round(st.y * 100), Math.round(st.psi * 1000), Math.round(pitch * 1000), flags];
 }
 // ===== CORE END =====
 
@@ -1124,11 +1216,21 @@ const canvas = $("game");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene();
-const HORIZON = 0xd3dadc;
+// scenery themes for the new tracks (def.theme); the original tracks keep the green park look
+const THEMES = {
+  park: { hor: 0xd3dadc, top: 0x3d6a7b, hemi: [0xeaf4ff, 0x56703a, 0.82], sunC: [0xfff1dc, 0.72], ground: [0.36, 0.6, 0.25], skirt: [0.37, 0.56, 0.26] },
+  desert: { hor: 0xf1d9b0, top: 0x3f7fb5, hemi: [0xfff3df, 0x9a6a3c, 0.85], sunC: [0xffe6c0, 0.8], ground: [0.84, 0.64, 0.42], skirt: [0.8, 0.6, 0.38] },
+  snow: { hor: 0xdde6ee, top: 0x6f93b3, hemi: [0xf2f7ff, 0x8a9aa8, 0.9], sunC: [0xffffff, 0.65], ground: [0.9, 0.93, 0.96], skirt: [0.86, 0.9, 0.94] },
+  beach: { hor: 0xc7e7ef, top: 0x2b86c0, hemi: [0xf4fbff, 0xb59a6a, 0.85], sunC: [0xfff4dc, 0.8], ground: [0.9, 0.81, 0.6], skirt: [0.88, 0.78, 0.56] },
+  autumn: { hor: 0xe6d2b8, top: 0x5a7c95, hemi: [0xfff1e0, 0x6a5330, 0.82], sunC: [0xffdcae, 0.75], ground: [0.47, 0.5, 0.24], skirt: [0.5, 0.48, 0.24] },
+  city: { hor: 0x7b6a8c, top: 0x1d2244, hemi: [0xd8d4ff, 0x3a3346, 0.75], sunC: [0xffc6a0, 0.55], ground: [0.32, 0.33, 0.36], skirt: [0.36, 0.36, 0.38] },
+};
+const THEME_KEY = TRACK_DEF.theme || "park", TH = THEMES[THEME_KEY];
+const HORIZON = TH.hor;
 scene.fog = new THREE.Fog(HORIZON, 90, 380);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1600);
-scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x56703a, 0.82));
-const sun = new THREE.DirectionalLight(0xfff1dc, 0.72);
+scene.add(new THREE.HemisphereLight(...TH.hemi));
+const sun = new THREE.DirectionalLight(...TH.sunC);
 sun.position.set(-60, 120, 40);
 scene.add(sun);
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
@@ -1146,7 +1248,7 @@ const CX = (minX + maxX) / 2, CZ = (minZ + maxZ) / 2;
 let sky;
 {
   const g = new THREE.SphereGeometry(800, 24, 14), p = g.attributes.position, cols = new Float32Array(p.count * 3);
-  const top = new THREE.Color(0x3d6a7b), hor = new THREE.Color(HORIZON), c = new THREE.Color();
+  const top = new THREE.Color(TH.top), hor = new THREE.Color(HORIZON), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) { c.copy(hor).lerp(top, Math.pow(Math.max(0, p.getY(i) / 800), 0.55)); cols.set([c.r, c.g, c.b], i * 3); }
   g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
@@ -1154,12 +1256,24 @@ let sky;
   scene.add(sky);
 }
 
+// downhill tracks: the ground is a mountainside that follows the track down
+const GSAMP = []; if (TRACK_DEF.grade) for (let i = 0; i < T.N; i += 12) GSAMP.push([T.X[i], T.Z[i], T.BASE[i]]);
+const GPLANE = (() => { if (!GSAMP.length) return [0, 0, 0]; // least-squares plane y = a x + b z + c through the track
+  let n = 0, sx = 0, sz = 0, sy = 0, sxx = 0, szz = 0, sxz = 0, sxy = 0, szy = 0;
+  for (const [x, z, y] of GSAMP) { n++; sx += x; sz += z; sy += y; sxx += x * x; szz += z * z; sxz += x * z; sxy += x * y; szy += z * y; }
+  const mx = sx / n, mz = sz / n, my = sy / n, cxx = sxx / n - mx * mx, czz = szz / n - mz * mz, cxz = sxz / n - mx * mz, cxy = sxy / n - mx * my, czy = szy / n - mz * my;
+  const det = cxx * czz - cxz * cxz || 1, a = (cxy * czz - czy * cxz) / det, b = (czy * cxx - cxy * cxz) / det; return [a, b, my - a * mx - b * mz]; })();
+const groundY = (x, z) => { if (!GSAMP.length) return 0; let sw = 0, sr = 0, dm = 1e9; const pl = (X, Z) => GPLANE[0] * X + GPLANE[1] * Z + GPLANE[2];
+  let nb = 0; for (const [gx, gz, gb] of GSAMP) { const d2 = (gx - x) ** 2 + (gz - z) ** 2 + 4, w = 1 / (d2 * d2); sw += w; sr += w * (gb - pl(gx, gz)); if (d2 < dm) { dm = d2; nb = gb; } }
+  const d = Math.sqrt(dm), g = pl(x, z) + sr / sw / (1 + dm / 900);
+  return d < 30 ? Math.min(g, nb - 0.12 + Math.max(0, d - 9) * 0.6) : g; }; // never above the track: the hill is cut back beside it
 // ground
 {
-  const g = new THREE.PlaneGeometry(1500, 1500, 75, 75); g.rotateX(-Math.PI / 2);
+  const g = TRACK_DEF.grade ? new THREE.PlaneGeometry(1500, 1500, 300, 300) : new THREE.PlaneGeometry(1500, 1500, 75, 75); g.rotateX(-Math.PI / 2);
+  if (TRACK_DEF.grade) { const gp = g.attributes.position; for (let i = 0; i < gp.count; i++) gp.setY(i, groundY(gp.getX(i) + CX, gp.getZ(i) + CZ)); g.computeVertexNormals(); }
   const p = g.attributes.position, cols = new Float32Array(p.count * 3), rnd = mulberry32(7);
   const CONC = CUR_TRACK.key === "bigsky";
-  for (let i = 0; i < p.count; i++) { const k = 0.9 + rnd() * 0.15; cols.set(CONC ? [0.62 * k, 0.62 * k, 0.6 * k] : [0.36 * k, 0.6 * k, 0.25 * k], i * 3); }
+  for (let i = 0; i < p.count; i++) { const k = 0.9 + rnd() * 0.15; cols.set(CONC ? [0.62 * k, 0.62 * k, 0.6 * k] : [TH.ground[0] * k, TH.ground[1] * k, TH.ground[2] * k], i * 3); }
   g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.position.set(CX, -0.06, CZ);
@@ -1171,8 +1285,8 @@ function makeTrackSurface() {
   const C = 9, rows = T.N, us = [0, hw, hw, hw / 2, 0, -hw / 2, -hw, -hw, 0];
   const pos = new Float32Array(rows * C * 3), col = new Float32Array(rows * C * 3);
   for (let i = 0; i < rows; i++) {
-    const s = i * T.ds, x = T.X[i], z = T.Z[i], lx = T.FZ[i], lz = -T.FX[i], y = T.Y[i], b = T.B[i], ab = Math.abs(b) * hw;
-    const j = Math.min(rows - 1, i + 1), k = Math.max(0, i - 1), m = (T.Y[j] - T.Y[k]) / ((j - k) * T.ds);
+    const s = i * T.ds, x = T.X[i], z = T.Z[i], lx = T.FZ[i], lz = -T.FX[i], bs = T.BASE[i], y = T.Y[i] - bs, b = T.B[i], ab = Math.abs(b) * hw;
+    const j = Math.min(rows - 1, i + 1), k = Math.max(0, i - 1), m = (T.Y[j] - T.BASE[j] - T.Y[k] + T.BASE[k]) / ((j - k) * T.ds);
     const hl = y + b * hw + ab, hr = y - b * hw + ab;
     const skl = 0.7 + Math.max(0, hl) * 1.25, skr = 0.7 + Math.max(0, hr) * 1.25;
     const up = clamp(m * 2.2, 0, 1), dn = clamp(-m * 2.2, 0, 1), band = (Math.floor(s / 2.5) & 1) ? 0.955 : 1;
@@ -1181,9 +1295,9 @@ function makeTrackSurface() {
     const dr = mustRow ? 0.86 : lipRow ? 0.95 : 0.66 + 0.22 * up - 0.13 * dn, dg = mustRow ? 0.2 : lipRow ? 0.86 : 0.45 + 0.2 * up - 0.1 * dn, db = mustRow ? 0.14 : lipRow ? 0.7 : 0.27 + 0.15 * up - 0.06 * dn;
     for (let c = 0; c < C; c++) {
       let u = us[c], h, r, gg, bl;
-      if (c === 0 || c === C - 1) { u = c === 0 ? hw + skl : -hw - skr; h = -0.05; if (CUR_TRACK.key === "bigsky") { r = 0.5; gg = 0.34; bl = 0.2; } else { r = 0.37; gg = 0.56; bl = 0.26; } }
+      if (c === 0 || c === C - 1) { u = c === 0 ? hw + skl : -hw - skr; h = bs - 0.05; if (CUR_TRACK.key === "bigsky") { r = 0.5; gg = 0.34; bl = 0.2; } else { [r, gg, bl] = TH.skirt; } }
       else {
-        h = y + b * u + ab;
+        h = y + b * u + ab + bs;
         if (c === 1 || c === C - 2) { r = 0.56; gg = 0.37; bl = 0.22; }
         else { const f = lipRow ? 1 : band * ((c === 3 || c === 5) ? 0.92 : 1) * (1 - Math.abs(b) * 0.18); r = dr * f; gg = dg * f; bl = db * f; }
       }
@@ -1289,7 +1403,7 @@ function setLights(n) { lightMats.forEach((m, k) => m.color.setHex(k < n ? LIGHT
 // Each one splits off at split[0] on the inside of the turn you just left, runs beside the pro section with a
 // taped divider, and tapers back in at the rejoin point. Its jumps come from the amateur profile (TA).
 const SPLIT_GAP = 2, SPLIT_OFF = T.w + SPLIT_GAP, SPLIT_TAPER = 9;
-const LANES = Object.entries(TRACK_DEF.splits || {}).map(([k, sp]) => ({ S: T.segs[2 * k].s0 + sp[0], J: sp[1] - sp[0], sg: TRACK_DEF.turns[k - 1] }));
+const LANES = T.lane ? [T.lane] : Object.entries(TRACK_DEF.splits || {}).map(([k, sp]) => ({ S: T.segs[2 * k].s0 + sp[0], J: sp[1] - sp[0], sg: TRACK_DEF.turns[k - 1] })); // a rideable second line (def.lines) is drawn the same way
 const laneOff = (L, s) => { const t = s - L.S; return t < 0 || t > L.J ? 0 : SPLIT_OFF * smooth01(t / SPLIT_TAPER) * smooth01((L.J - t) / SPLIT_TAPER); };
 const lanePts = [];
 for (const L of LANES) for (let s = L.S; s <= L.S + L.J; s += 1) {
@@ -1316,7 +1430,7 @@ function makeSplitLanes() {
       const us = [uIn - skIn, uIn, uIn, uIn + (uOut - uIn) * 0.25, uIn + (uOut - uIn) * 0.5, uIn + (uOut - uIn) * 0.75, uOut, uOut, uOut + sk];
       for (let c = 0; c < C; c++) {
         let h = y, rr, gg, bb;
-        if (c === 0 || c === C - 1) { h = -0.05; if (CUR_TRACK.key === "bigsky") { rr = 0.5; gg = 0.34; bb = 0.2; } else { rr = 0.37; gg = 0.56; bb = 0.26; } if (c === 0 && skIn < 0.05) { h = y; rr = 0.56; gg = 0.37; bb = 0.22; } }
+        if (c === 0 || c === C - 1) { h = -0.05; if (CUR_TRACK.key === "bigsky") { rr = 0.5; gg = 0.34; bb = 0.2; } else { [rr, gg, bb] = TH.skirt; } if (c === 0 && skIn < 0.05) { h = y; rr = 0.56; gg = 0.37; bb = 0.22; } }
         else if ((c === 1 && gap > 0.2) || c === C - 2) { rr = 0.56; gg = 0.37; bb = 0.22; }
         else { const f = lipRow ? 1 : band * ((c === 3 || c === 5) ? 0.92 : 1); rr = dr * f; gg = dg * f; bb = db * f; }
         const u = L.sg * us[c], o = (r * C + c) * 3;
@@ -1348,8 +1462,9 @@ function makeSplitLanes() {
     }
     flush();
     // line signs where the two lanes separate
-    const sS = L.S + SPLIT_TAPER + 2, f = T.frame(sS);
-    for (const [txt, u, colr] of [["PRO SECTION", -L.sg * (hw + 1.3), "#d24f36"], ["AMATEUR", L.sg * (SPLIT_OFF + hw + 1.3), "#2a9d8f"]]) {
+    const sS = T.lane ? L.S - 7 : L.S + SPLIT_TAPER + 2, f = T.frame(sS); // a rideable split is signed before it, so you can pick your side
+    const NM = (TRACK_DEF.lines && TRACK_DEF.lines.names) || ["PRO SECTION", "AMATEUR"];
+    for (const [txt, u, colr] of [[NM[0], -L.sg * (hw + 1.3), "#d24f36"], [NM[1], L.sg * ((T.lane ? 0 : SPLIT_OFF) + hw + 1.3), "#2a9d8f"]]) {
       const tex = textTex(256, 64, (g2, W, H) => { g2.fillStyle = colr; g2.fillRect(0, 0, W, H); g2.fillStyle = "#fdf3e1"; g2.font = "bold 40px Impact, sans-serif"; g2.textAlign = "center"; g2.textBaseline = "middle"; g2.fillText(txt, W / 2, H / 2 + 2); });
       const sign = new THREE.Group(); sign.position.set(f.x + f.fz * u, 0, f.z - f.fx * u); sign.rotation.y = Math.atan2(-f.fx, -f.fz);
       const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); board.position.y = 1.35; sign.add(board);
@@ -1492,7 +1607,7 @@ if (CUR_TRACK.key === "bigsky") {
 }
 
 // trees and distant hills
-if (CUR_TRACK.key !== "bigsky") {
+if (CUR_TRACK.key !== "bigsky" && THEME_KEY === "park") {
   const rnd = mulberry32(42), spots = [];
   for (let n = 0; n < 900 && spots.length < 150; n++) {
     const x = minX - 70 + rnd() * (maxX - minX + 140), z = minZ - 70 + rnd() * (maxZ - minZ + 140);
@@ -1518,7 +1633,54 @@ if (CUR_TRACK.key !== "bigsky") {
     scene.add(h);
   }
 }
-
+// themed scenery for the new tracks: desert, snow, beach, autumn, city
+if (THEME_KEY !== "park") {
+  const rnd = mulberry32(42), spots = [], want = { desert: 70, snow: 150, beach: 60, autumn: 160, city: 40 }[THEME_KEY];
+  for (let n = 0; n < 1200 && spots.length < want; n++) {
+    const x = minX - 70 + rnd() * (maxX - minX + 140), z = minZ - 70 + rnd() * (maxZ - minZ + 140);
+    if (THEME_KEY === "beach" && z < minZ - 25) continue; // the sea is that side
+    let ok = !nearLane(x, z, 14);
+    for (let i = 0; i < T.N && ok; i += 8) if (Math.hypot(T.X[i] - x, T.Z[i] - z) < 15) ok = false;
+    if (ok) spots.push([x, z, 0.8 + rnd() * 0.7]);
+  }
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const inst = (geo, mat, list) => { const im = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach(([x, y, z, sx, sy, sz, c], i) => { im.setMatrixAt(i, m4.compose(v.set(x, y, z), q, sc.set(sx, sy, sz))); if (c != null) im.setColorAt(i, col.set(c)); });
+    scene.add(im); return im; };
+  const ring = (n, dMin, dMax, f) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rnd() * 0.3, d = dMin + rnd() * (dMax - dMin); f(CX + Math.cos(a) * d, CZ + Math.sin(a) * d, a, i); } };
+  if (THEME_KEY === "desert") {
+    inst(new THREE.CylinderGeometry(0.32, 0.38, 1, 7), flat(0xffffff), spots.map(([x, z, k]) => [x, 1.6 * k, z, k, 3.2 * k, k, 0x4f7d3a]));
+    inst(new THREE.CylinderGeometry(0.22, 0.24, 1, 6), flat(0xffffff), spots.flatMap(([x, z, k], i) => [[x + 0.55 * k, 2.1 * k, z, k, 1.3 * k, k, 0x5a8a41], ...(i % 2 ? [[x - 0.5 * k, 1.7 * k, z, k, 1.1 * k, k, 0x5a8a41]] : [])]));
+    inst(new THREE.DodecahedronGeometry(1, 0), flat(0xffffff), spots.slice(0, 40).map(([x, z, k]) => [x + 3, 0.3, z - 2, 1.2 * k, 0.7 * k, 1.1 * k, 0xb88a5c]));
+    ring(14, 260, 420, (x, z, a, i) => { const r = 40 + rnd() * 60, h = 30 + rnd() * 45; const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, h, 8), flat([0xb5603a, 0xc7753f, 0xa04f2f][i % 3])); m.position.set(x, h / 2 - 2, z); scene.add(m); });
+  } else if (THEME_KEY === "snow") {
+    inst(new THREE.ConeGeometry(1.7, 4.6, 7), flat(0xffffff), spots.map(([x, z, k], i) => [x, 3.5 * k + groundY(x, z), z, k, k, k, i % 3 ? 0x24473a : 0x2f5a45]));
+    inst(new THREE.ConeGeometry(1.05, 1.9, 7), flat(0xf4f8fb), spots.map(([x, z, k]) => [x, 5.1 * k + groundY(x, z), z, k, k, k]));
+    inst(new THREE.CylinderGeometry(0.22, 0.28, 1.3, 6), flat(0x5a4330), spots.map(([x, z, k]) => [x, 0.6 * k + groundY(x, z), z, k, k, k]));
+    ring(12, 300, 460, (x, z, a, i) => { const r = 70 + rnd() * 70, h = 90 + rnd() * 90; const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), flat([0xe9eff5, 0xc9d3dd, 0xdbe3ea][i % 3])); m.position.set(x, h / 2 - 4 + groundY(x, z), z); scene.add(m); });
+  } else if (THEME_KEY === "beach") {
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1600, 700), new THREE.MeshLambertMaterial({ color: 0x2c8fc0 })); sea.rotation.x = -Math.PI / 2; sea.position.set(CX, -0.03, minZ - 40 - 350); scene.add(sea);
+    const surf = new THREE.Mesh(new THREE.PlaneGeometry(1600, 10), new THREE.MeshLambertMaterial({ color: 0xe9f6f8 })); surf.rotation.x = -Math.PI / 2; surf.position.set(CX, -0.02, minZ - 40); scene.add(surf);
+    inst(new THREE.CylinderGeometry(0.2, 0.3, 1, 6), flat(0x8a6a45), spots.map(([x, z, k]) => [x, 2.8 * k, z, k, 5.6 * k, k]));
+    inst(new THREE.ConeGeometry(2.4, 0.9, 7), flat(0xffffff), spots.map(([x, z, k], i) => [x, 5.7 * k, z, k, k, k, i % 2 ? 0x3f8f3a : 0x4fa043]));
+    ring(10, 300, 450, (x, z, a, i) => { if (z < minZ - 40) return; const r = 60 + rnd() * 60; const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), flat([0x5f9a48, 0x6aa850][i % 2])); h.position.set(x, -r * 0.08, z); h.scale.set(r, r * 0.3, r); scene.add(h); });
+  } else if (THEME_KEY === "autumn") {
+    inst(new THREE.IcosahedronGeometry(2, 0), flat(0xffffff), spots.map(([x, z, k], i) => [x, 3.4 * k, z, k, 1.1 * k, k, [0xd9792b, 0xb5402a, 0xe0b33a, 0xc8602a, 0x6e8a35][i % 5]]));
+    inst(new THREE.CylinderGeometry(0.24, 0.3, 1.8, 6), flat(0x5b3d24), spots.map(([x, z, k]) => [x, 0.9 * k, z, k, k, k]));
+    ring(12, 280, 430, (x, z, a, i) => { const r = 70 + rnd() * 70; const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), flat([0xa0662f, 0x8c5a2a, 0xb7792f][i % 3])); h.position.set(x, -r * 0.08, z); h.scale.set(r, r * (0.3 + rnd() * 0.18), r); scene.add(h); });
+  } else if (THEME_KEY === "city") {
+    const win = textTex(64, 128, (g2, W, H) => { g2.fillStyle = "#23263a"; g2.fillRect(0, 0, W, H); for (let y = 6; y < H - 4; y += 10) for (let x = 5; x < W - 4; x += 10) { g2.fillStyle = Math.random() < 0.45 ? "#ffd98a" : "#33374f"; g2.fillRect(x, y, 6, 6); } });
+    win.wrapS = win.wrapT = THREE.RepeatWrapping;
+    ring(70, 150, 380, (x, z, a, i) => { const w = 18 + rnd() * 26, h = 25 + rnd() * 90, d = 18 + rnd() * 26;
+      const t = win.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(w / 12)), Math.max(1, Math.round(h / 24)));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ map: t, fog: true })); m.position.set(x, h / 2, z); m.rotation.y = -a; scene.add(m); });
+    // light poles along the track
+    const poles = []; for (let sP = 20; sP < T.total; sP += 28) { const f = T.frame(sP); for (const sd of [-1, 1]) { const u = sd * (hw + 4.5); poles.push([f.x + f.fz * u, f.z - f.fx * u]); } }
+    inst(new THREE.CylinderGeometry(0.12, 0.16, 9, 6), flat(0x3a3d48), poles.map(([x, z]) => [x, 4.5, z, 1, 1, 1]));
+    inst(new THREE.BoxGeometry(1.1, 0.3, 0.6), new THREE.MeshBasicMaterial({ color: 0xfff3cf }), poles.map(([x, z]) => [x, 9.1, z, 1, 1, 1]));
+    inst(new THREE.ConeGeometry(1.4, 3.6, 7), flat(0xffffff), spots.map(([x, z, k], i) => [x, 2.6 * k, z, k, k, k, i % 2 ? 0x2c5a3a : 0x356b42]));
+  }
+}
 // ---------- national jerseys ----------
 // Nations that race the UCI BMX Racing World Cup circuit. AUS, NED, FRA, GBR, SUI and USA follow their
 // national team kits (AusCycling green and gold, Dutch orange, French blue-white-red, GB red-white-blue,
@@ -2451,7 +2613,7 @@ function updateRiderVisual(dt, snap) {
   const st = run, f = T.frame(st.s), lx = f.fz, lz = -f.fx;
   const c = Math.cos(st.psi), s = Math.sin(st.psi);
   const dx = f.fx * c + lx * s, dz = f.fz * c + lz * s;
-  riderPos.x = f.x + lx * st.u; riderPos.z = f.z + lz * st.u; riderPos.y = st.y; riderPos.yaw = Math.atan2(dx, dz);
+  const uw = st.uw ?? st.u; riderPos.x = f.x + lx * uw; riderPos.z = f.z + lz * uw; riderPos.y = st.y; riderPos.yaw = Math.atan2(dx, dz);
   const ease = r => (snap ? 1 : 1 - Math.exp(-dt * r));
   const tp = st.air ? Math.atan2(st.vy, Math.max(1, st.vh)) * 0.8 : Math.atan(st.m);
   vis.pitch += (tp - vis.pitch) * ease(st.air ? 7 : 14);
@@ -2473,9 +2635,9 @@ function updateRiderVisual(dt, snap) {
   rider.piv.rotation.x = -vis.man;
   vis.spin += (st.air ? st.vh : st.V) * dt / 0.26;
   rider.wheels.forEach(w => { w.rotation.x = vis.spin; });
-  const gy = T.H(st.s, st.u), hgt = Math.max(0, st.y - gy), k = 1 / (1 + hgt * 0.35);
+  const TL = st.lane && T.alt ? T.alt : T, gy = TL.H(st.s, st.u), hgt = Math.max(0, st.y - gy), k = 1 / (1 + hgt * 0.35);
   shadow.position.set(riderPos.x, gy + 0.03, riderPos.z);
-  shadow.rotation.set(-Math.atan((T.H(st.s + 0.3, st.u) - T.H(st.s - 0.3, st.u)) / 0.6), riderPos.yaw, Math.atan(T.bankAt(st.s)));
+  shadow.rotation.set(-Math.atan((TL.H(st.s + 0.3, st.u) - TL.H(st.s - 0.3, st.u)) / 0.6), riderPos.yaw, Math.atan(T.bankAt(st.s)));
   shadow.scale.set(k, 1, k);
   shadow.material.opacity = 0.3 * k;
 }
