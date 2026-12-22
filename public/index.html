@@ -193,6 +193,73 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .page .upd{font-size:12px;color:#aab5b8}
 #acct.shed .rider, #acct.rider .gear{display:none}
 #streakPop{z-index:15;background:rgba(10,16,20,.72)}
+#chestPop{z-index:17;background:rgba(6,10,14,.82)}
+.cpop{--rc:#2F8CFF;--b1:#8B5A2B;--b2:#5E3A18;--l1:#A26A34;--l2:#6E4520;--st:#5A636A;--ol:#2A1A0C;position:relative;overflow:hidden;width:min(340px,88vw);padding:20px 18px 18px;border-radius:18px;text-align:center;border:2px solid color-mix(in srgb,var(--rc) 60%,#1b2529);background:#0c1418;animation:cpIn .45s cubic-bezier(.2,1.6,.4,1)}
+.cpop::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 38%,color-mix(in srgb,var(--rc) 70%,transparent),transparent 72%);opacity:.25;transition:opacity .5s}
+.cpop.open::before{opacity:1}.cpop.open{border-color:var(--rc);box-shadow:0 0 46px color-mix(in srgb,var(--rc) 55%,transparent)}
+.cpop>*{position:relative}
+.cpop.mystery{--rc:#E8603C}
+.cpop.common{--rc:#9AA6A9}
+.cpop.rare{--rc:#2F8CFF;--b1:#3F6FA8;--b2:#22436E;--l1:#5A8FCB;--l2:#2C5588;--st:#C9D6E2;--ol:#0D1B2E}
+.cpop.legendary{--rc:#FFB21E;--b1:#F0B92B;--b2:#B87C0C;--l1:#FFD65C;--l2:#D39A1C;--st:#6B2D9B;--ol:#4A2C00}
+.cpop.mystery{--b1:#8B5A2B;--b2:#5E3A18;--l1:#A26A34;--l2:#6E4520;--st:#E8603C;--ol:#2A1A0C}
+.cpTitle{font:italic 26px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
+.cpRar{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--rc);font:700 12px/1 "Space Mono",monospace;letter-spacing:.2em;color:#fff;margin-bottom:8px;opacity:0}
+.cpop.common .cpRar,.cpop.legendary .cpRar{color:#14191c}
+.cpStage{position:relative;height:210px;margin:6px 0 8px}
+.cpGlow{position:absolute;left:50%;top:48%;width:280px;height:280px;margin:-140px 0 0 -140px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 55%,transparent) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%);opacity:0;transform:scale(.3)}
+.cpChest{position:absolute;left:50%;bottom:8px;width:132px;height:104px;margin-left:-66px;cursor:pointer}
+.cpBox{position:absolute;bottom:0;left:0;right:0;height:64px;border-radius:6px;background:linear-gradient(90deg,transparent 18px,var(--st) 18px 30px,transparent 30px 94px,var(--st) 94px 106px,transparent 106px),linear-gradient(var(--b1),var(--b2));border:4px solid var(--ol);box-shadow:inset 0 5px 0 rgba(255,255,255,.18)}
+.cpBox i{position:absolute;left:50%;top:-6px;width:20px;height:26px;margin-left:-10px;border-radius:4px;background:#F2C230;border:3px solid var(--ol)}
+.cpop.legendary:not(.mystery) .cpBox i{background:#D7263D}
+.cpLid{position:absolute;bottom:60px;left:-4px;right:-4px;height:42px;border-radius:26px 26px 4px 4px;background:linear-gradient(90deg,transparent 22px,var(--st) 22px 34px,transparent 34px 98px,var(--st) 98px 110px,transparent 110px),linear-gradient(var(--l1),var(--l2));border:4px solid var(--ol);box-shadow:inset 0 5px 0 rgba(255,255,255,.22);transform-origin:8% 100%}
+#cpItem{position:absolute;left:50%;top:0;width:240px;height:168px;margin-left:-120px;opacity:0;transform:translateY(70px) scale(.25);pointer-events:none}
+.cpSparks i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:2px;background:color-mix(in srgb,var(--rc) 70%,#fff);opacity:0}
+.cpName,.cpMsg{opacity:0}
+.cpName{font:italic 32px/1.05 Anton,Impact,sans-serif;color:#fff;text-shadow:2px 2px 0 color-mix(in srgb,var(--rc) 60%,#000)}
+.cpMsg{color:#d5e4ea;font-size:13px;margin:6px 0 12px}
+#cpKeep{margin-top:8px;font-size:15px}
+.cpop.shake .cpChest{animation:cpShake 1.1s ease-in}
+.cpop.open .cpChest{transition:transform .5s,opacity .5s .5s;transform:translateY(16px)}
+.cpop.open .cpLid{transition:transform .35s ease-out;transform:rotate(-112deg) translate(-6px,-6px)}
+.cpop.open .cpGlow{transition:all .6s ease-out;opacity:.9;transform:scale(1);animation:cpSpin 9s linear infinite .6s}
+.cpop.open #cpItem{transition:transform .6s cubic-bezier(.2,1.5,.4,1) .15s,opacity .25s .15s;opacity:1;transform:translateY(-6px) scale(1)}
+.cpop.open .cpSparks i{animation:cpSpark .9s ease-out .1s}
+.cpop.open .cpRar,.cpop.open .cpName,.cpop.open .cpMsg{transition:opacity .4s .55s;opacity:1}
+@keyframes cpSpark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg)}}
+@keyframes cpIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes cpShake{0%,100%{transform:none}15%{transform:rotate(-8deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-10deg) translateY(-4px)}60%{transform:rotate(10deg) translateY(-6px)}75%{transform:rotate(-6deg) scale(1.06)}90%{transform:rotate(4deg) scale(1.1)}}
+@keyframes cpSpin{to{transform:rotate(360deg)}}
+/* each tier opens its own way: a common just pops up, a rare grows over the screen with a blue glow, a legendary shakes, the screen goes black, then gold */
+.cpop.shake .cpChest{animation-duration:var(--sh,1.1s)}
+.cpop{transition:width .5s cubic-bezier(.2,1.3,.4,1),box-shadow .6s}
+.cpStage{transition:height .5s cubic-bezier(.2,1.3,.4,1)}
+.cpop.common.open .cpLid,.cpop.common.open #cpItem{transition-duration:.25s,.15s;transition-delay:0s}
+.cpop.common.open .cpGlow{opacity:.35}
+.cpop.rare.open,.cpop.legendary.dark{width:min(440px,96vw)}
+.cpop.rare.open .cpStage{height:min(340px,44vh)}
+.cpop.rare.open{overflow:visible;box-shadow:0 0 150px 60px rgba(47,140,255,.75)}
+.cpop.rare.open::before{border-radius:16px}
+.cpop.rare.open #cpItem{width:min(400px,86vw,58vh);height:auto;margin-left:calc(min(400px,86vw,58vh)/-2);top:4px}
+.cpop.rare.open .cpGlow{width:min(520px,110vw);height:min(520px,110vw);margin:calc(min(520px,110vw)/-2) 0 0 calc(min(520px,110vw)/-2);top:42%;opacity:1}
+.cpop.rare .cpName{font-size:38px}
+.cpop.legendary.dark{overflow:visible;background:#000;border-color:transparent;box-shadow:0 0 0 200vmax #000;transition:box-shadow .25s,background .25s}
+.cpop.legendary.dark::before{display:none}
+.cpop.legendary.dark .cpTitle,.cpop.legendary.dark .cpChest{opacity:0;transition:opacity .2s}
+.cpop.legendary.dark:not(.open) .btn{visibility:hidden}
+.cpop.legendary.dark .cpStage{height:min(360px,48vh)}
+.cpop.legendary.dark #cpItem{width:min(420px,90vw,64vh);height:auto;margin-left:calc(min(420px,90vw,64vh)/-2);top:8%;transform:scale(.2)}
+.cpop.legendary.dark .cpGlow{width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;-webkit-mask:radial-gradient(circle,#000 8%,transparent 62%);mask:radial-gradient(circle,#000 8%,transparent 62%);background:radial-gradient(circle,rgba(255,214,92,.95),rgba(255,178,30,.35) 22%,transparent 48%),repeating-conic-gradient(rgba(255,190,50,.6) 0 9deg,transparent 9deg 22deg);opacity:0;transform:scale(.1)}
+.cpop.legendary.dark.open .cpGlow{transition:transform .9s cubic-bezier(.1,.9,.3,1),opacity .3s;opacity:1;transform:scale(1);animation:cpSpin 16s linear infinite .9s}
+.cpop.legendary.dark.open #cpItem{transition:transform .8s cubic-bezier(.2,1.6,.4,1),opacity .15s;opacity:1;transform:none}
+.cpop.legendary .cpName{font-size:clamp(38px,12vw,54px);color:#FFE08A;text-shadow:3px 3px 0 #6B3E00,0 0 30px rgba(255,190,50,.8)}
+.cpop.legendary.dark.open .cpRar{transition-delay:.7s}.cpop.legendary.dark.open .cpName{transition:opacity .3s .9s,transform .5s cubic-bezier(.2,1.8,.4,1) .9s;transform:none}.cpop.legendary.dark:not(.open) .cpName{transform:scale(2.2)}.cpop.legendary.dark.open .cpMsg{transition-delay:1.2s}
+@media (max-height:640px){.cpop.legendary.dark .cpStage,.cpop.rare.open .cpStage{height:40vh}}
+@media (max-height:480px){.cpop{padding:10px 14px}.cpTitle{font-size:20px}.cpStage,.cpop.rare.open .cpStage,.cpop.legendary.dark .cpStage{height:41vh;margin:2px 0 4px}.cpop.open .cpTitle{display:none}
+.cpop:not(.open) .cpRar,.cpop:not(.open) .cpName,.cpop:not(.open) .cpMsg{display:none}
+#cpItem,.cpop.rare.open #cpItem,.cpop.legendary.dark #cpItem{width:min(58vh,240px);height:auto;margin-left:calc(min(58vh,240px)/-2);top:0}.cpop.open .cpChest{opacity:0}
+.cpRar{padding:3px 12px;margin-bottom:4px}.cpName,.cpop.rare .cpName,.cpop.legendary .cpName{font-size:26px}.cpMsg{font-size:12px;margin:3px 0 7px}
+#cpGo,#cpKeep{display:inline-block;width:48%;margin:0 0.5%;padding-top:9px;padding-bottom:9px;font-size:16px;vertical-align:top}#cpKeep[hidden]{display:none}.cpop:not(.open) #cpGo{width:100%}}
 #winPop{z-index:16;background:rgba(10,16,20,.78)}
 .wpop .sl{font-size:26px;margin-top:4px}
 .wjer{width:120px;height:64px;margin:12px auto 4px;background:#fff;border-radius:10px 10px 6px 6px;display:flex;flex-direction:column;justify-content:center;padding:14px 0;box-sizing:border-box}
@@ -307,6 +374,18 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="sl" id="ppL">OF 0 RIDERS</div>
     <p class="smsg" id="ppMsg"></p>
     <button class="btn ride" id="ppGo">CONTINUE</button>
+  </div>
+</div>
+<div class="ov" id="chestPop" hidden>
+  <div class="cpop" id="cpCard">
+    <div class="cpTitle" id="cpTitle">CHEST</div>
+    <div class="cpStage"><div class="cpGlow"></div><div class="cpSparks" id="cpSparks"></div><canvas id="cpItem" width="900" height="630"></canvas>
+      <div class="cpChest" id="cpChest"><div class="cpLid"></div><div class="cpBox"><i></i></div></div></div>
+    <div class="cpRar" id="cpRar">RARE</div>
+    <div class="cpName" id="cpName">BETA HELMET</div>
+    <p class="cpMsg" id="cpMsg"></p>
+    <button class="btn ride" id="cpGo">TAP TO OPEN</button>
+    <button class="btn" id="cpKeep" hidden>KEEP IT FOR LATER</button>
   </div>
 </div>
 <div class="ov" id="streakPop" hidden>
@@ -442,7 +521,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">HOW TO PLAY</div>
     <ul class="how">
       <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey. Tap CLAIM YOUR TIME after a run to put it on the leaderboard.</li>
-      <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁. Miss a day and it starts again. Days change at midnight Brisbane time.</li>
+      <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁, then every 3 days after that (day 10, 13, 16…). Miss a day and it goes back to 7. Days change at midnight Brisbane time.</li>
       <li><b>ACHIEVEMENTS</b> — tap the trophy at the top of the menu to see them all. New ones drop down from the top when you earn them (never mid-race). Sign in and they stay on your rider account.</li>
       <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
       <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
@@ -507,7 +586,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.38";</script>
+<script>window.BMXEL_VERSION = "1.39";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -566,7 +645,7 @@ function brisbaneDef(line) { // line "pro" = the ridden track; "am" = the amateu
 // Positions are metres from the start of each straight; obstacle shapes are the same ones Brisbane uses.
 const trackDef = (key, name, style, o) => ({
   id: key + "-v1", key, name, style, width: o.width || 8, turnRadius: o.R || 12, bank: o.bank || 0.45,
-  startHill: { height: o.hill, platform: 6, ramp: o.ramp || 11 }, turns: o.turns, splits: {}, theme: o.theme, grade: o.grade || 0,
+  startHill: { height: o.hill, platform: 6, ramp: o.ramp || 11 }, turns: o.turns, angles: o.angles, radii: o.radii, splits: {}, theme: o.theme, grade: o.grade || 0,
   straights: o.s.map((f, k) => k === o.s.length - 1 ? { len: o.lens[k], finish: o.finish, features: f } : { len: o.lens[k], features: f }),
 });
 // Rhythm Valley: roller sets and manual doubles on every straight. Manual them: it is the fast way through.
@@ -671,7 +750,50 @@ const HARBOUR = trackDef("harbour", "HARBOUR", "Supercross", { hill: 8.5, turns:
   [["pit", 8, { h: 1.7, gap: 5.6 }], ["roller", 31, { len: 5, h: 0.55 }],
    ["table", 38, { h: 1.5, top: 4, land: 10 }],
    ["double", 62, { h: 1.2, gap: 3.8, land: 8 }]]] });
-const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE, HARBOUR];
+// ---- tracks with their own shapes (v1.39) ----
+// SLEIGH RIDE (Christmas Day): a square spiral that winds in to a giant Christmas tree. The first jump clears Santa's sleigh.
+const XMAS = trackDef("xmas", "SLEIGH RIDE", "Christmas", { hill: 8.5, turns: [-1, -1, -1, -1], angles: [90, 90, 90, 90], theme: "xmas", lens: [112, 104, 100, 76, 76], finish: 68, s: [
+  [["pit", 25, { h: 1.9, lip: 0.5, gap: 7, hl: 1.9, land: 17, label: "SANTA'S SLEIGH" }],
+   ["rollers", 59, { n: 2, len: 7, h: 0.7 }],
+   ["seq", 78, SEQ("PRESENT STACK", [["lip", 1.5, 0.52], ["top", 5], ["down", 14, 0]])]],
+  [["seq", 6.5, SEQ("ROOFTOP", [["lip", 1.4, 0.58], ["gap", 4.2, 0.3, 2.2], ["top", 4], ["down", 15, 0]])],
+   ["roller", 37, { len: 5.5, h: 0.6 }],
+   ["seq", 46, SEQ("CHIMNEY DROP", [["lip", 1.7, 0.5], ["gap", 5.5, 0.3, 1.1], ["down", 13, 0]])],
+   ["rollers", 74, { n: 3, len: 6.5, h: 0.6 }]],
+  [["seq", 6.5, SEQ("CANDY CANE ROLLERS", [["lip", 1.2, 0.5, { pump: 1 }], ["down", 2.7, 0.25], ["up", 1.2, 2.7], ["down", 2.7, 0.25], ["up", 1.2, 2.7], ["top", 0.3], ["down", 10, 0]])],
+   ["double", 36, { h: 1.5, lip: 0.45, gap: 5, land: 12 }],
+   ["rollers", 62, { n: 5, len: 6.2, h: 0.6 }]],
+  [["double", 7, { h: 1.6, lip: 0.45, gap: 6, land: 11 }],
+   ["rollers", 34, { n: 2, len: 6, h: 0.6 }], ["seq", 50, SEQ("KICKER", [["lip", 1.2, 0.5], ["top", 3], ["down", 9, 0]])]],
+  [["double", 7, { h: 1.7, lip: 0.45, gap: 7, land: 13 }], ["rollers", 37, { n: 4, len: 6.5, h: 0.65 }]]] });
+// SERPENT (jungle): six short straights that snake across the jungle, a berm every few seconds.
+const SERPENT = trackDef("serpent", "SERPENT", "Jungle", { hill: 8, turns: [1, -1, 1, -1, 1], angles: [115, 140, 140, 140, 140], theme: "jungle", lens: [104, 66, 68, 66, 68, 80], finish: 72, s: [
+  [["seq", 25, SEQ("FANG", [["lip", 1.7, 0.52], ["gap", 8, 0.3, 1.9, { mid: 1 }], ["down", 17, 0]])], ["rollers", 59, { n: 2, len: 6.5, h: 0.65 }], ["double", 77, { h: 1.3, gap: 3.8, land: 9.5 }]],
+  [["seq", 6.5, SEQ("SNAKE BITE", [["roller", 0.7, 5], ["lip", 1.3, 0.52], ["gap", 7, 0.3, 1.4], ["down", 12, 0]])], ["rollers", 39, { n: 3, len: 6.5, h: 0.6 }]],
+  [["deep", 7, { h: 1.7, gap: 4.6, land: 14 }], ["rollers", 36, { n: 4, len: 6.25, h: 0.62 }]],
+  [["seq", 6.5, SEQ("COIL", [["lip", 1.2, 0.55], ["gap", 4, 0.3, 1.75], ["top", 1], ["gap", 2.8, 0.5, 1.4], ["down", 12, 0]])], ["rollers", 37, { n: 3, len: 6.5, h: 0.6 }]],
+  [["seq", 6.5, SEQ("VIPER ROLLERS", [["lip", 1.2, 0.5, { pump: 1 }], ["down", 2.7, 0.25], ["up", 1.2, 2.7], ["down", 2.7, 0.25], ["up", 1.2, 2.7], ["top", 0.3], ["down", 10, 0]])], ["double", 37, { h: 1.4, lip: 0.45, gap: 4.6, land: 11 }]],
+  [["pit", 7, { h: 1.7, gap: 7.2, land: 12 }], ["rollers", 36, { n: 2, len: 6, h: 0.6 }], ["seq", 52, SEQ("TAIL WHIP", [["lip", 1.3, 0.5], ["top", 3], ["down", 10, 0]])]]] });
+// VOLCANO (downhill): starts at the crater and spirals out and down the mountain.
+const VOLCANO = trackDef("volcano", "VOLCANO", "Downhill", { hill: 7, turns: [1, 1, 1, 1], angles: [90, 90, 90, 90], theme: "volcano", grade: 0.055, lens: [100, 76, 128, 108, 96], finish: 88, s: [
+  [["double", 25, { h: 1.9, lip: 0.5, gap: 7.5, land: 15, hl: 1.9 }], ["seq", 60, SEQ("LAVA SHELF", [["lip", 1.6, 0.55], ["gap", 4.4, 0.3, 2], ["top", 2], ["down", 15, 0]])]],
+  [["double", 7, { h: 1.7, gap: 7, land: 13 }], ["rollers", 37, { n: 4, len: 6.5, h: 0.6 }]],
+  [["double", 8, { h: 1.8, gap: 7.5, land: 14 }], ["rollers", 41, { n: 3, len: 7, h: 0.6 }], ["pit", 68, { h: 1.8, gap: 6, land: 13 }], ["rollers", 97, { n: 3, len: 6.5, h: 0.6 }]],
+  [["table", 8, { h: 1.8, top: 7, land: 15 }], ["rollers", 41, { n: 4, len: 6.5, h: 0.6 }], ["double", 71, { h: 1.5, lip: 0.45, gap: 4.2, land: 12 }], ["roller", 95, { len: 6, h: 0.6 }]],
+  [["seq", 7, SEQ("ERUPTION ROLLERS", [["lip", 1.4, 0.5, { pump: 1 }], ["down", 2.8, 0.25], ["up", 1.4, 2.8], ["down", 2.8, 0.25], ["up", 1.4, 2.8], ["top", 0.3], ["down", 12, 0]])], ["rollers", 39, { n: 3, len: 6.5, h: 0.6 }], ["table", 62, { h: 1.4, top: 5, land: 12 }]]] });
+// MOONBASE: the track is a five-pointed star. Ten short legs, one big hit on each.
+const MOON = trackDef("moon", "MOONBASE", "Space", { hill: 8, turns: [-1, 1, -1, 1, -1, 1, -1, 1, -1], angles: [72, 144, 72, 144, 72, 144, 72, 144, 72], radii: [12, 10, 12, 10, 12, 10, 12, 10, 12], theme: "moon", lens: [86, 42, 42, 42, 42, 42, 42, 42, 42, 44], finish: 38, s: [
+  [["seq", 25, SEQ("LIFT OFF", [["lip", 1.8, 0.55], ["gap", 7, 0.3, 2.1], ["top", 0.5], ["down", 17, 0]])], ["rollers", 59, { n: 3, len: 6.2, h: 0.6 }]],
+  [["rollers", 7, { n: 4, len: 6.5, h: 0.62 }]],
+  [["double", 7, { h: 1.6, lip: 0.45, gap: 7.2, land: 14 }]],
+  [["table", 7, { h: 1.5, top: 6, land: 13 }]],
+  [["seq", 6.5, SEQ("DOCKING BAY", [["lip", 1.4, 0.55], ["gap", 4, 0.3, 2.1], ["top", 3], ["down", 14, 0]])]],
+  [["seq", 6.5, SEQ("CRATER ROLLERS", [["lip", 1.2, 0.5, { pump: 1 }], ["down", 2.75, 0.25], ["up", 1.2, 2.75], ["down", 2.75, 0.25], ["up", 1.2, 2.75], ["top", 0.3], ["down", 11, 0]])]],
+  [["pit", 7, { h: 1.7, gap: 7.6, land: 13 }]],
+  [["seq", 7, SEQ("SATELLITE", [["lip", 1.6, 0.5], ["gap", 7, 0.3, 1.2], ["down", 14, 0]])]],
+  [["double", 7, { h: 1.5, lip: 0.45, gap: 7, land: 13 }]],
+  [["rollers", 7, { n: 2, len: 6, h: 0.6 }], ["double", 20, { h: 1.0, gap: 3.6, land: 8 }]]] });
+const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE, HARBOUR, XMAS, SERPENT, VOLCANO, MOON];
 
 // ===== TRACKS =====
 // ALL_TRACKS holds every track that's built (each has its own leaderboard: best-<key>, runs-<key>, top-<key>).
@@ -694,10 +816,11 @@ const RACES = [
   { track: "summit", name: "SUMMIT", ends: Date.UTC(2026, 11, 22, 14, 0, 0) }, // midnight Tuesday 22 Dec, Brisbane time
   { track: "ridge", name: "RIDGELINE", ends: Date.UTC(2026, 11, 23, 14, 0, 0) }, // midnight Wednesday 23 Dec, Brisbane time
   { track: "coast", name: "COASTLINE", ends: Date.UTC(2026, 11, 24, 14, 0, 0) }, // midnight Thursday 24 Dec, Brisbane time
-  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 25, 14, 0, 0) }, // midnight Friday 25 Dec, Brisbane time
+  { track: "xmas", name: "SLEIGH RIDE", ends: Date.UTC(2026, 11, 25, 14, 0, 0) }, // Christmas Day only: midnight Friday 25 Dec, Brisbane time
   { track: "dunes", name: "DUNES", ends: Date.UTC(2026, 11, 26, 14, 0, 0) }, // midnight Saturday 26 Dec
   { track: "ember", name: "EMBER", ends: Date.UTC(2026, 11, 27, 14, 0, 0) }, // midnight Sunday 27 Dec
   { track: "neon", name: "NEON", ends: Date.UTC(2026, 11, 28, 14, 0, 0) }, // midnight Monday 28 Dec
+  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 29, 14, 0, 0) }, // midnight Tuesday 29 Dec
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
@@ -756,7 +879,7 @@ function featurePoints(type, o) {
     P.push([0, 0, 0], [a, h, lip], [a + 0.5, h - 0.35, -1.3], [a + gap / 2, 0.05, 0], [b - 0.5, hl - 0.5, 1.25],
       [b, hl, 0.05], [e, hl - 0.03, -0.2], [e + land * 0.45, hl * 0.5, landSlope(hl * 0.5, land * 0.55)], [e + land, 0, 0]);
     lips.push(a);
-    return { len: e + land, P, lips, crests, label: "PIT", pit: [a + 0.6, b - 0.3] };
+    return { len: e + land, P, lips, crests, label: o.label || "PIT", pit: [a + 0.6, b - 0.3] };
   }
   if (type === "ptriple") { // pit triple: three jumps in a row with a deep pit under the middle one. Clear all of it or go down.
     const h = o.h || 1.8, lip = o.lip || 0.5, gap = o.gap || 8.5, hm = o.hm || 1.5, hl = o.hl || h - 0.05, deck = o.deck || 0.4, land = o.land || 9;
@@ -881,9 +1004,10 @@ function buildTrack0(def) {
     if (last) finishS = S + st.finish;
     s0 += st.len;
     if (!last) {
-      const L = Math.PI * R;
+      // def.angles / def.radii (one per turn) make other shapes: spirals, snakes, corners. Without them every turn is a U-turn.
+      const Rk = (def.radii && def.radii[k]) || R, L = (def.angles && def.angles[k] ? def.angles[k] * Math.PI / 180 : Math.PI) * Rk;
       splits.push(s0);
-      segs.push({ type: "arc", s0, s1: s0 + L, dir: def.turns[k] });
+      segs.push({ type: "arc", s0, s1: s0 + L, dir: def.turns[k], R: Rk });
       s0 += L;
     }
   });
@@ -904,7 +1028,7 @@ function buildTrack0(def) {
   const SEG = new Int16Array(N), SAFE = new Uint8Array(N), PED = new Uint8Array(N);
   const turnBetween = (a, b) => {
     let t = 0;
-    for (const g of segs) if (g.type === "arc") { const o = Math.min(b, g.s1) - Math.max(a, g.s0); if (o > 0) t += o * g.dir / R; }
+    for (const g of segs) if (g.type === "arc") { const o = Math.min(b, g.s1) - Math.max(a, g.s0); if (o > 0) t += o * g.dir / g.R; }
     return t;
   };
   let px = 0, pz = 0, fx = 0, fz = -1, si = 0;
@@ -913,7 +1037,7 @@ function buildTrack0(def) {
     while (si < segs.length - 1 && s >= segs[si].s1) si++;
     const g = segs[si];
     X[i] = px; Z[i] = pz; FX[i] = fx; FZ[i] = fz; SEG[i] = si; Y[i] = heightAt(s);
-    KAP[i] = g.type === "arc" ? g.dir / R : 0;
+    KAP[i] = g.type === "arc" ? g.dir / g.R : 0;
     let amt = 0, dir = 0;
     if (g.type === "arc") { amt = 1; dir = g.dir; }
     else {
@@ -1242,6 +1366,10 @@ const THEMES = {
   beach: { hor: 0xc7e7ef, top: 0x2b86c0, hemi: [0xf4fbff, 0xb59a6a, 0.85], sunC: [0xfff4dc, 0.8], ground: [0.9, 0.81, 0.6], skirt: [0.88, 0.78, 0.56] },
   autumn: { hor: 0xe6d2b8, top: 0x5a7c95, hemi: [0xfff1e0, 0x6a5330, 0.82], sunC: [0xffdcae, 0.75], ground: [0.47, 0.5, 0.24], skirt: [0.5, 0.48, 0.24] },
   city: { hor: 0x7b6a8c, top: 0x1d2244, hemi: [0xd8d4ff, 0x3a3346, 0.75], sunC: [0xffc6a0, 0.55], ground: [0.32, 0.33, 0.36], skirt: [0.36, 0.36, 0.38] },
+  xmas: { hor: 0x6f8dc0, top: 0x0d1a3d, hemi: [0xdfe9ff, 0x7f90b4, 0.82], sunC: [0xffe2c0, 0.42], ground: [0.68, 0.76, 0.93], skirt: [0.68, 0.75, 0.9], posts: [0xd7263d, 0xffffff], pal: [0xd7263d, 0x1f8a4c, 0xffffff, 0xf2c230] },
+  jungle: { hor: 0xb9d8b4, top: 0x2f7f86, hemi: [0xf0ffe8, 0x2f5a2a, 0.85], sunC: [0xfff3c8, 0.75], ground: [0.2, 0.45, 0.17], skirt: [0.24, 0.45, 0.18], posts: [0x2f9a3a, 0xf2c230], pal: [0x1f6b34, 0xf2c230, 0x8d5a2b, 0xff4f7b] },
+  volcano: { hor: 0xa0553a, top: 0x2a1518, hemi: [0xffdcc4, 0x4a2a22, 0.82], sunC: [0xffb27a, 0.7], ground: [0.27, 0.22, 0.21], skirt: [0.26, 0.21, 0.2], dirt: [0.72, 0.76, 0.95], posts: [0xff6a1a, 0x2b2625], pal: [0xff6a1a, 0x2b2625, 0xf2c230, 0xc1121f] },
+  moon: { hor: 0x15171f, top: 0x020308, hemi: [0xeef2ff, 0x5a5c68, 0.72], sunC: [0xffffff, 0.95], ground: [0.33, 0.33, 0.37], skirt: [0.3, 0.3, 0.34], dirt: [0.74, 1.06, 1.95], posts: [0x54e0ff, 0xf4f6fa], pal: [0xf4f6fa, 0x1d3557, 0xe8603c, 0x54e0ff] },
 };
 const THEME_KEY = TRACK_DEF.theme || "park", TH = THEMES[THEME_KEY];
 const HORIZON = TH.hor;
@@ -1310,13 +1438,13 @@ function makeTrackSurface() {
     const up = clamp(m * 2.2, 0, 1), dn = clamp(-m * 2.2, 0, 1), band = (Math.floor(s / 2.5) & 1) ? 0.955 : 1;
     const lipRow = T.lips.some(L => s > L - 0.13 && s < L + 0.15), mustRow = lipRow && T.mustLips.some(L => s > L - 0.13 && s < L + 0.15);
     // faces you ride up are lighter, backsides and landings darker, lip edges get a pale line
-    const dr = mustRow ? 0.86 : lipRow ? 0.95 : 0.66 + 0.22 * up - 0.13 * dn, dg = mustRow ? 0.2 : lipRow ? 0.86 : 0.45 + 0.2 * up - 0.1 * dn, db = mustRow ? 0.14 : lipRow ? 0.7 : 0.27 + 0.15 * up - 0.06 * dn;
+    const DT3 = !lipRow && TH.dirt || [1, 1, 1], dr = mustRow ? 0.86 : lipRow ? 0.95 : (0.66 + 0.22 * up - 0.13 * dn) * DT3[0], dg = mustRow ? 0.2 : lipRow ? 0.86 : (0.45 + 0.2 * up - 0.1 * dn) * DT3[1], db = mustRow ? 0.14 : lipRow ? 0.7 : (0.27 + 0.15 * up - 0.06 * dn) * DT3[2];
     for (let c = 0; c < C; c++) {
       let u = us[c], h, r, gg, bl;
       if (c === 0 || c === C - 1) { u = c === 0 ? hw + skl : -hw - skr; h = bs - 0.05; if (CUR_TRACK.key === "bigsky") { r = 0.5; gg = 0.34; bl = 0.2; } else { [r, gg, bl] = TH.skirt; } }
       else {
         h = y + b * u + ab + bs;
-        if (c === 1 || c === C - 2) { r = 0.56; gg = 0.37; bl = 0.22; }
+        if (c === 1 || c === C - 2) { const D3 = TH.dirt || [1, 1, 1]; r = 0.56 * D3[0]; gg = 0.37 * D3[1]; bl = 0.22 * D3[2]; }
         else { const f = lipRow ? 1 : band * ((c === 3 || c === 5) ? 0.92 : 1) * (1 - Math.abs(b) * 0.18); r = dr * f; gg = dg * f; bl = db * f; }
       }
       const o = (i * C + c) * 3;
@@ -1343,8 +1471,8 @@ scene.add(trackMesh);
 // start house behind the platform
 {
   const f = T.frame(0), yaw = Math.atan2(f.fx, f.fz), wide = T.w + 2 * (0.7 + T.H0 * 1.25);
-  const house = new THREE.Mesh(new THREE.BoxGeometry(wide, T.H0 + 0.25, 4), flat(0x7d8a90));
-  house.position.set(f.x - f.fx * 2, (T.H0 + 0.25) / 2 - 0.05, f.z - f.fz * 2);
+  const dig = THEME_KEY === "volcano" ? 14 : 0, house = new THREE.Mesh(new THREE.BoxGeometry(wide, T.H0 + 0.25 + dig, 4), flat(0x7d8a90)); // on a hillside it reaches down to the ground
+  house.position.set(f.x - f.fx * 2, (T.H0 + 0.25 - dig) / 2 - 0.05, f.z - f.fz * 2);
   house.rotation.y = yaw;
   scene.add(house);
 }
@@ -1517,10 +1645,10 @@ function makeEdgeDecor() {
   list.forEach(([s, sd], i) => {
     const f = T.frame(s), u = sd * (hw + 0.25), y = T.H(s, sd * hw);
     m4.makeTranslation(f.x + f.fz * u, y + 0.45, f.z - f.fx * u);
-    mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(i % 4 < 2 ? 0xe8603c : 0xf4efe6));
+    mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(i % 4 < 2 ? (TH.posts ? TH.posts[0] : 0xe8603c) : (TH.posts ? TH.posts[1] : 0xf4efe6)));
   });
   grp.add(mesh);
-  const boards = [], seg4 = T.segs[6];
+  const boards = [], seg4 = T.segs[T.segs.length - 1];
   for (let s = T.plat + 16; s < T.segs[0].s1 - 8; s += 4.2) boards.push(s);
   for (let s = seg4.s0 + 8; s < T.finishS + 10; s += 4.2) boards.push(s);
   const spots = [];
@@ -1530,11 +1658,11 @@ function makeEdgeDecor() {
   }
   const bmesh = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 0.9, 0.12), flat(0xffffff), spots.length);
   const q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
-  const pal = [0xe8603c, 0x2a9d8f, 0xfdf3e1, 0x264653, 0xf4a261];
+  const pal = TH.pal || [0xe8603c, 0x2a9d8f, 0xfdf3e1, 0x264653, 0xf4a261];
   let k = 0;
   for (const [s, sd] of spots) {
     const f = T.frame(s), u = sd * (hw + 0.7 + Math.max(0, T.H(s, sd * hw)) * 1.25 + 0.8);
-    v.set(f.x + f.fz * u, 0.45, f.z - f.fx * u);
+    v.set(f.x + f.fz * u, 0.45 + groundY(f.x + f.fz * u, f.z - f.fx * u), f.z - f.fx * u);
     q.setFromEuler(e.set(0, Math.atan2(f.fx, f.fz) + Math.PI / 2, 0));
     bmesh.setMatrixAt(k, m4.compose(v, q, one)); bmesh.setColorAt(k, col.set(pal[k % pal.length])); k++;
   }
@@ -1652,7 +1780,7 @@ if (CUR_TRACK.key !== "bigsky" && THEME_KEY === "park") {
   }
 }
 // themed scenery for the new tracks: desert, snow, beach, autumn, city
-if (THEME_KEY !== "park") {
+if (["desert", "snow", "beach", "autumn", "city"].includes(THEME_KEY)) {
   const rnd = mulberry32(42), spots = [], want = { desert: 70, snow: 150, beach: 60, autumn: 160, city: 40 }[THEME_KEY];
   for (let n = 0; n < 1200 && spots.length < want; n++) {
     const x = minX - 70 + rnd() * (maxX - minX + 140), z = minZ - 70 + rnd() * (maxZ - minZ + 140);
@@ -1752,6 +1880,7 @@ const GEAR_NEEDS = { rainbow: 1, crown: 5 };
 // Winner gear is unlocked by the matching achievement (which follows the rider account) or by the win count itself.
 const GEAR_ACH = { rainbow: "win1", trike: "win3", crown: "win5" };
 const gearOpen = id => {
+  try { if (ITEM[id]) return !!bag.it[id]; } catch (e) { return false; } // chest items: only the ones this rider has pulled out of a chest
   if (GEAR_OPEN || !GEAR_NEEDS[id]) return true;
   if (dailyWins() >= GEAR_NEEDS[id]) return true;
   try { return !!(ach && ach.g && ach.g[GEAR_ACH[id]]); } catch (e) { return false; }
@@ -1768,6 +1897,23 @@ const HELMETS = [
   { id: "neon", n: "Neon", c: "#D4F000", s: "#141414" },
   { id: "chrome", n: "Chrome", c: "#C8D0D6", s: "#56606A" },
   { id: "crown", n: "Crown", c: "#F2C230", s: "#B07A0A", crown: true },
+  // from chests only: never shown in THE SHED until the rider has them
+  { id: "beta", n: "Beta Helmet", c: "#F2D23A", s: "#141414", dummy: true, pat3: "dummy", rarity: "rare", only: true }, // crash test dummy: the Beta chest, riders who set a BETA SX time
+  { id: "teal", n: "Teal", c: "#1FA39A", s: "#FFFFFF", rarity: "common" },
+  { id: "forest", n: "Forest", c: "#1F6B3A", s: "#F3F0E8", rarity: "common" },
+  { id: "plum", n: "Plum", c: "#6B2D7B", s: "#E9D8F0", rarity: "common" },
+  { id: "sky", n: "Sky", c: "#7CC6F2", s: "#1F3B57", rarity: "common" },
+  { id: "rust", n: "Rust", c: "#A8481F", s: "#F4D9B8", rarity: "common" },
+  { id: "camo", n: "Camo", c: "#5C6B3A", s: "#2E3A20", pat: "camo", rarity: "rare" },
+  { id: "flames", n: "Flames", c: "#15181B", s: "#FF7A1A", pat: "flames", rarity: "rare" },
+  { id: "checkers", n: "Checkers", c: "#F6F4EE", s: "#15181B", pat: "checkers", rarity: "rare" },
+  { id: "candy", n: "Candy Cane", c: "#FFFFFF", s: "#D7263D", pat: "candy", rarity: "rare" },
+  { id: "tiger", n: "Tiger", c: "#F28A1E", s: "#15181B", pat: "tiger", rarity: "rare" },
+  { id: "shark", n: "Great White", c: "#5D7F95", s: "#FFFFFF", pat: "shark", extra: "fin", rarity: "legendary" },
+  { id: "viking", n: "Viking", c: "#8D979E", s: "#C79A3A", extra: "horns", rarity: "legendary" },
+  { id: "mohawk", n: "Mohawk", c: "#15181B", s: "#FF2FA0", extra: "mohawk", rarity: "legendary" },
+  { id: "galaxy", n: "Galaxy", c: "#2A1760", s: "#54E0FF", pat: "galaxy", extra: "ring", glow: 0x3a2a66, rarity: "legendary" },
+  { id: "santa", n: "Santa", c: "#D7263D", s: "#FFFFFF", extra: "santa", rarity: "legendary" },
 ];
 const HELMET = Object.fromEntries(HELMETS.map(h => [h.id, h]));
 // bikes are cosmetic only: every bike rides exactly the same
@@ -1779,23 +1925,58 @@ const BIKES = [
   { id: "ja33", n: "JA33", frame: "#FF1FA8", spoke: "#FF6CC9" }, // bright pink
   { id: "solid", n: "Solid", frame: "#F3F0E8", disc: "#1C2024" }, // solid disc wheels
   { id: "trike", n: "Trike", frame: "#F2C230", trike: true },
+  // from chests only
+  { id: "mint", n: "Mint", frame: "#7FE3B5", rarity: "common" },
+  { id: "grape", n: "Grape", frame: "#7A3FB8", spoke: "#C7A6EA", rarity: "common" },
+  { id: "lemon", n: "Lemon", frame: "#F5E14A", rarity: "common" },
+  { id: "candybike", n: "Candy Cane", frame: "#FFFFFF", spoke: "#FF6B7C", pat: "candy", rarity: "rare" },
+  { id: "tigerbike", n: "Tiger", frame: "#F28A1E", spoke: "#F28A1E", pat: "tiger", rarity: "rare" },
+  { id: "glowbike", n: "Glow", frame: "#2BF5C8", spoke: "#2BF5C8", glow: 0x12a583, rarity: "rare" },
+  { id: "goldbike", n: "Solid Gold", frame: "#F7C531", spoke: "#FFE27A", disc: "#E0A81A", glow: 0x5a3f00, rarity: "legendary" },
+  { id: "magmabike", n: "Magma", frame: "#FF6A1A", spoke: "#FF8A2A", tyre: "#5A1A0C", pat: "magma", glow: 0x7a2600, rarity: "legendary" },
+  { id: "galaxybike", n: "Galaxy", frame: "#4A2FA0", spoke: "#54E0FF", tyre: "#1B1240", pat: "galaxy", glow: 0x2a1c55, rarity: "legendary" },
 ];
 const BIKE = Object.fromEntries(BIKES.map(b => [b.id, b]));
 GEAR_NEEDS.trike = 3;
+// Chest items: every helmet and bike with a rarity. A rider's own live in "bag" (see the chests section).
+const ITEMS = HELMETS.filter(h => h.rarity).map(h => ({ id: h.id, n: h.n, rarity: h.rarity, only: h.only, kind: "helmet", o: h })).concat(BIKES.filter(b => b.rarity).map(b => ({ id: b.id, n: b.n, rarity: b.rarity, kind: "bike", o: b })));
+const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+// painted patterns, shared by the little pictures and the 3D helmets and bikes (256 x 128, the front of a helmet is at x = 64)
+const PATS = {};
+function patCanvas(id) {
+  if (PATS[id]) return PATS[id];
+  const c = PATS[id] = document.createElement("canvas"), W = c.width = 256, H = c.height = 128, g = c.getContext("2d"), rnd = mulberry32(id.length * 77 + id.charCodeAt(0));
+  const fill = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const poly = (col, pts) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+  if (id === "camo") { fill("#6B7A45", 0, 0, W, H); for (const [col, n] of [["#3C4A28", 16], ["#A59766", 11], ["#23291A", 9]]) for (let i = 0; i < n; i++) { const x = rnd() * W, y = rnd() * H; g.fillStyle = col; for (let j = 0; j < 4; j++) for (const dx of [-W, 0, W]) { g.beginPath(); g.ellipse(x + dx + (j - 1.5) * 9, y + Math.sin(j * 2 + i) * 6, 11 + (i % 4) * 2, 7, i, 0, 7); g.fill(); } } }
+  else if (id === "flames") { fill("#15181B", 0, 0, W, H); for (const [col, k] of [["#D7263D", 1], ["#FF7A1A", 0.74], ["#FFD23A", 0.45]]) { const p = [[0, H]]; for (let i = 0; i <= 8; i++) { const x = i * 32; p.push([x, H - 26 * k]); if (i < 8) { p.push([x + 7, H - 62 * k]); p.push([x + 20, H - (i % 2 ? 92 : 112) * k]); p.push([x + 20, H - 52 * k]); } } p.push([W, H]); poly(col, p); } }
+  else if (id === "checkers") for (let y = 0; y < 6; y++) for (let x = 0; x < 12; x++) fill((x + y) % 2 ? "#15181B" : "#F6F4EE", x * W / 12, y * H / 6, W / 12 + 1, H / 6 + 1);
+  else if (id === "candy") { fill("#FFFFFF", 0, 0, W, H); for (let x = -H; x < W + H; x += 32) { poly("#D7263D", [[x, H], [x + 14, H], [x + 14 + H / 2, 0], [x + H / 2, 0]]); poly("#1F8A4C", [[x + 21, H], [x + 24, H], [x + 24 + H / 2, 0], [x + 21 + H / 2, 0]]); } }
+  else if (id === "tiger") { fill("#F28A1E", 0, 0, W, H); fill("#FFE3B8", 0, H * 0.78, W, H); for (let i = 0; i < 16; i++) { const x = i * 16 + 4, up = i % 2, h = 62 + (i % 3) * 14; poly("#15181B", up ? [[x - 5, 0], [x + 6, 0], [x + 3, h * 0.55], [x + 7, h]] : [[x - 4, H], [x + 6, H], [x + 1, H - h * 0.6], [x - 5, H - h]]); } }
+  else if (id === "shark") { fill("#5D7F95", 0, 0, W, H); fill("#48677B", 0, 0, W, 34); fill("#FFFFFF", 0, 80, W, 48); fill("#8E1F2B", 0, 74, W, 15); for (let x = 0; x < W; x += 16) { poly("#FFFFFF", [[x, 73], [x + 16, 73], [x + 8, 85]]); poly("#FFFFFF", [[x + 8, 91], [x + 24, 91], [x + 16, 79]]); } for (const x of [30, 98]) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, 54, 8, 0, 7); g.fill(); g.fillStyle = "#0B0D0F"; g.beginPath(); g.arc(x, 54, 5, 0, 7); g.fill(); } }
+  else if (id === "galaxy") { const r = g.createLinearGradient(0, 0, W, H); [["#120A33", 0], ["#4A1F8F", 0.35], ["#C13C9E", 0.55], ["#2A4BC0", 0.75], ["#120A33", 1]].forEach(([k, a]) => r.addColorStop(a, k)); g.fillStyle = r; g.fillRect(0, 0, W, H); for (let i = 0; i < 90; i++) { g.fillStyle = i % 5 ? "#fff" : "#54E0FF"; g.beginPath(); g.arc(rnd() * W, rnd() * H, 0.6 + rnd() * 1.6, 0, 7); g.fill(); } }
+  else if (id === "magma") { fill("#1E1210", 0, 0, W, H); g.lineCap = "round"; for (const [col, w] of [["#FF4A12", 9], ["#FFC23A", 3.5]]) { const q = mulberry32(5); g.strokeStyle = col; g.lineWidth = w; for (let i = 0; i < 30; i++) { let x = q() * W, y = q() * H; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (q() - 0.5) * 70; y += (q() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); } } }
+  else if (id === "dummy") { fill("#F2D23A", 0, 0, W, H); fill("#141414", 0, 66, W, 9); for (const x of [0, 128, 192, 256]) { const y = 40; g.fillStyle = "#F2D23A"; g.beginPath(); g.arc(x, y, 21, 0, 7); g.fill(); g.fillStyle = "#141414"; for (const a of [Math.PI, 0]) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, 21, a, a + Math.PI / 2); g.closePath(); g.fill(); } g.strokeStyle = "#141414"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 21, 0, 7); g.stroke(); } }
+  return c;
+}
+const PAT_TEX = {};
+const patTex = id => { if (!PAT_TEX[id]) { const t = PAT_TEX[id] = new THREE.CanvasTexture(patCanvas(id)); t.wrapS = t.wrapT = THREE.RepeatWrapping; } return PAT_TEX[id]; };
 // a small side view of a bike for the picker
 function drawBike(g, cx, cy, r, B) {
   const wr = r * 0.42, fx = cx + r * 0.62, bx = cx - r * 0.62, wy = cy + r * 0.2;
   const wheel = (x, y, rr, back) => {
     g.save(); if (back) g.globalAlpha = 0.55;
     if (B.disc) { g.fillStyle = B.disc; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
-    g.strokeStyle = "#111"; g.lineWidth = rr * 0.22; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = B.tyre || "#111"; g.lineWidth = rr * 0.22; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke();
     if (!B.disc) { g.strokeStyle = B.spoke || "#9AA3A8"; g.lineWidth = Math.max(1, rr * 0.07); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(x - Math.cos(a) * rr * 0.85, y - Math.sin(a) * rr * 0.85); g.lineTo(x + Math.cos(a) * rr * 0.85, y + Math.sin(a) * rr * 0.85); g.stroke(); } }
     g.restore();
   };
   if (B.trike) wheel(bx - r * 0.1, wy - r * 0.08, wr, true);
   wheel(bx, wy, wr); wheel(fx, wy, wr);
   const bb = [cx - r * 0.05, wy], seat = [cx - r * 0.3, cy - r * 0.32], head = [cx + r * 0.42, cy - r * 0.38];
-  g.strokeStyle = B.frame; g.lineWidth = Math.max(2, r * 0.13); g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = B.frame;
+  if (B.pat) { const k = r / 150, pt = g.createPattern(patCanvas(B.pat), "repeat"); if (pt && pt.setTransform) pt.setTransform(new DOMMatrix([k * 1.6, 0, 0, k * 1.6, 0, 0])); g.strokeStyle = pt || B.frame; }
+  g.lineWidth = Math.max(2, r * (B.pat ? 0.17 : 0.13)); g.lineCap = "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(bx, wy); g.lineTo(...bb); g.lineTo(...head); g.lineTo(...seat); g.lineTo(bx, wy); g.moveTo(...seat); g.lineTo(...bb); g.stroke();
   g.strokeStyle = "#222629"; g.lineWidth = Math.max(1.5, r * 0.08);
   g.beginPath(); g.moveTo(...head); g.lineTo(fx, wy); g.moveTo(head[0] - r * 0.05, head[1] - r * 0.22); g.lineTo(head[0] + r * 0.12, head[1] - r * 0.22); g.moveTo(...head); g.lineTo(head[0] + r * 0.03, head[1] - r * 0.22); g.stroke();
@@ -1806,9 +1987,24 @@ const helmetColours = (H, K) => H && H.c ? { c: H.c, s: H.s } : { c: K.h, s: K.t
 function drawHelmet(g, cx, cy, r, H, K) {
   const col = helmetColours(H, K);
   g.save();
-  g.fillStyle = col.c; g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.lineTo(cx + r, cy + r * 0.35); g.lineTo(cx - r * 0.2, cy + r * 0.35); g.closePath(); g.fill();
-  g.fillStyle = col.s; g.fillRect(cx - r * 0.95, cy - r * 0.42, r * 1.9, r * 0.2);
+  const X = H && H.extra, tri = (c, p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(cx + x * r, cy + y * r) : g.moveTo(cx + x * r, cy + y * r)); g.closePath(); g.fill(); };
+  if (X === "fin") tri("#48677B", [[-0.55, -0.7], [0.3, -0.85], [-0.45, -1.6]]);
+  if (X === "mohawk") for (let k = 0; k < 7; k++) { const a = Math.PI * (1.12 + k * 0.115), c = Math.cos(a), d = Math.sin(a), l = 1.62 - Math.abs(k - 3) * 0.07; tri(k % 2 ? "#FF2FA0" : "#B6FF2E", [[c * 0.95 - d * 0.17, d * 0.95 + c * 0.17], [c * 0.95 + d * 0.17, d * 0.95 - c * 0.17], [c * l, d * l]]); }
+  if (X === "santa") { g.fillStyle = "#D7263D"; g.beginPath(); g.moveTo(cx - r * 0.95, cy - r * 0.35); g.quadraticCurveTo(cx - r * 0.5, cy - r * 1.7, cx - r * 1.45, cy - r * 1.05); g.quadraticCurveTo(cx - r * 0.4, cy - r * 2.1, cx + r * 0.95, cy - r * 0.35); g.closePath(); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(cx - r * 1.4, cy - r * 0.95, r * 0.22, 0, 7); g.fill(); }
+  g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.lineTo(cx + r, cy + r * 0.35); g.lineTo(cx - r * 0.2, cy + r * 0.35); g.closePath();
+  if (H && H.pat) { g.save(); g.clip(); g.drawImage(patCanvas(H.pat), 0, 0, H.pat === "shark" ? 118 : 160, 128, cx - r, cy - r, r * 2, r * 1.4); g.restore(); }
+  else { g.fillStyle = col.c; g.fill(); }
+  if (X === "horns") { for (const sd of [-1, 1]) { g.fillStyle = "#F3E8CC"; g.beginPath(); g.moveTo(cx + sd * r * 0.6, cy - r * 0.95); g.quadraticCurveTo(cx + sd * r * 1.55, cy - r * 0.75, cx + sd * r * 1.35, cy - r * 1.75); g.quadraticCurveTo(cx + sd * r * 1.1, cy - r * 1.2, cx + sd * r * 0.5, cy - r * 0.7); g.closePath(); g.fill(); g.strokeStyle = "#8A7440"; g.lineWidth = Math.max(1, r * 0.04); g.stroke(); } }
+  if (X === "ring") { g.strokeStyle = "#54E0FF"; g.lineWidth = Math.max(1.5, r * 0.1); g.beginPath(); g.ellipse(cx, cy - r * 0.35, r * 1.45, r * 0.32, -0.25, 0.25, Math.PI - 0.25); g.stroke(); }
+  if (X === "santa") { g.fillStyle = "#fff"; g.beginPath(); g.ellipse(cx, cy - r * 0.3, r * 1.08, r * 0.2, 0, 0, 7); g.fill(); }
+  else if (!(H && H.pat)) { g.fillStyle = col.s; g.fillRect(cx - r * 0.95, cy - r * 0.42, r * 1.9, r * 0.2); }
   g.fillStyle = "#15191c"; g.fillRect(cx + r * 0.25, cy - r * 0.05, r * 0.85, r * 0.32);
+  if (H && H.dummy) { // crash test dummy target: black and yellow quarters
+    const x = cx - r * 0.25, y = cy - r * 0.62, q = r * 0.28;
+    g.fillStyle = "#141414"; g.beginPath(); g.moveTo(x, y); g.arc(x, y, q, Math.PI, Math.PI * 1.5); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(x, y); g.arc(x, y, q, 0, Math.PI * 0.5); g.closePath(); g.fill();
+    g.strokeStyle = "#141414"; g.lineWidth = Math.max(1, r * 0.05); g.beginPath(); g.arc(x, y, q, 0, Math.PI * 2); g.stroke();
+  }
   if (H && H.crown) {
     g.fillStyle = "#F7C948"; g.strokeStyle = "#8A5A00"; g.lineWidth = Math.max(1, r * 0.06);
     const b = cy - r * 0.78, w = r * 1.3, x0 = cx - w / 2;
@@ -1966,19 +2162,36 @@ function makeRider() {
     mainM.color.set(K.m); jersey.color.set(K.s);
     setHelmet(curHelmet, K);
   }
-  let curHelmet = null, curKit = null;
+  let curHelmet = null, curKit = null, extra = null;
+  // a painted pattern and glow on a material (null pattern: back to plain colour)
+  const skin = (m, o) => { const pn = o && (o.pat3 || o.pat), t = pn ? patTex(pn) : null; if (m.map !== t) { m.map = t; m.needsUpdate = true; } if (t) m.color.set(0xffffff); m.emissive.set(o && o.glow || 0); };
+  // horns, fins, mohawks and hats that chest helmets carry
+  const extras = {};
+  function mkExtra(k) {
+    const e = new THREE.Group(), add = (geo, col, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, lam(col)); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); e.add(m); return m; };
+    if (k === "horns") for (const sd of [-1, 1]) { const M = lam(0xf3e8cc); add(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), 0xc79a3a, sd * 0.15, 1.45, 0.25, 0, 0, sd * 1.2); tube([sd * 0.15, 1.45, 0.25], [sd * 0.25, 1.49, 0.26], 0.038, M, e); tube([sd * 0.245, 1.485, 0.26], [sd * 0.3, 1.58, 0.29], 0.03, M, e); const t = add(new THREE.ConeGeometry(0.029, 0.14, 8), 0xffffff, sd * 0.305, 1.64, 0.31, 0.25, 0, sd * 0.05); t.material = M; }
+    if (k === "horns") { const b = add(new THREE.TorusGeometry(0.162, 0.016, 6, 20), 0xc79a3a, 0, 1.42, 0.26, Math.PI / 2); b.scale.z = 1.4; }
+    if (k === "fin") { const f = add(new THREE.ConeGeometry(0.12, 0.24, 4), 0x48677b, 0, 1.61, 0.18, -0.5, Math.PI / 4, 0); f.rotation.set(-0.55, 0, 0); f.geometry.rotateY(Math.PI / 4); f.scale.set(0.22, 1, 1); }
+    if (k === "mohawk") for (let j = 0; j < 8; j++) { const a = -1.15 + j * 0.3, m = add(new THREE.ConeGeometry(0.045, 0.17, 5), j % 2 ? 0xff2fa0 : 0xb6ff2e, 0, 1.4 + Math.cos(a) * 0.225, 0.26 + Math.sin(a) * -0.225, -a, 0, 0); m.scale.x = 0.5; m.material.emissive.set(j % 2 ? 0x55082e : 0x334d00); }
+    if (k === "santa") { add(new THREE.TorusGeometry(0.15, 0.036, 7, 18), 0xffffff, 0, 1.47, 0.25, Math.PI / 2 - 0.12); add(new THREE.ConeGeometry(0.145, 0.22, 14), 0xd7263d, 0, 1.58, 0.225, -0.35); add(new THREE.ConeGeometry(0.075, 0.2, 10), 0xd7263d, 0, 1.64, 0.1, -1.7); add(new THREE.SphereGeometry(0.046, 10, 8), 0xffffff, 0, 1.6, 0.0); }
+    if (k === "ring") { const r = add(new THREE.TorusGeometry(0.25, 0.013, 5, 30), 0x54e0ff, 0, 1.43, 0.26, Math.PI / 2 - 0.25, 0.2); r.material.emissive.set(0x2fa8d0); }
+    headG.add(e); return e;
+  }
   function setBike(B) {
     B = B || BIKES[0];
-    frameM.color.set(B.frame); spokeM.color.set(B.spoke || "#9AA3A8"); discM.color.set(B.disc || "#1C2024");
+    skin(frameM, B); if (!B.pat) frameM.color.set(B.frame);
+    spokeM.color.set(B.spoke || "#9AA3A8"); spokeM.emissive.set(B.glow || 0); discM.color.set(B.disc || "#1C2024"); discM.emissive.set(B.disc && B.glow ? B.glow : 0); tire.color.set(B.tyre || "#1A1A1A");
     const show = (list, on) => { for (const m of list) m.visible = on && (discs.includes(m) ? !!B.disc : m.userData.spoke ? !B.disc : true); };
     show(mainWheel[0], true); show(mainWheel[1], !B.trike); show(trikeParts, !!B.trike);
   }
   function setHelmet(H, K) {
     curHelmet = H || null; if (K) curKit = K; K = curKit || DEFAULT_KIT;
     const col = helmetColours(curHelmet, K);
-    helmet.color.set(col.c); stripe.color.set(col.s);
-    helmet.emissive && helmet.emissive.set(curHelmet && curHelmet.id === "chrome" ? 0x2a3036 : 0x000000);
-    crown.visible = !!(curHelmet && curHelmet.crown); hs.visible = !crown.visible;
+    helmet.color.set(col.c); stripe.color.set(col.s); skin(helmet, curHelmet);
+    if (curHelmet && curHelmet.id === "chrome") helmet.emissive.set(0x2a3036);
+    if (extra) extra.visible = false; extra = null;
+    const xk = curHelmet && curHelmet.extra; if (xk) { extra = extras[xk] || (extras[xk] = mkExtra(xk)); extra.visible = true; }
+    crown.visible = !!(curHelmet && curHelmet.crown); hs.visible = !crown.visible && !xk && !(curHelmet && (curHelmet.pat || curHelmet.pat3));
   }
   setKit(DEFAULT_KIT);
   pose(Math.PI, 0);
@@ -2024,8 +2237,201 @@ const dust = (() => {
   return { burst, update };
 })();
 
+// ---------- scenery for the shaped tracks: Christmas, jungle, volcano, moon ----------
+let sceneTick = null; // moving scenery (snow, embers, twinkling lights), run once a frame
+if (["xmas", "jungle", "volcano", "moon"].includes(THEME_KEY)) {
+  const rnd = mulberry32(42), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const TP = []; for (let i = 0; i < T.N; i += 8) TP.push([T.X[i], T.Z[i]]);
+  const away = (x, z) => { let d = 1e9; for (const p of TP) d = Math.min(d, Math.hypot(p[0] - x, p[1] - z)); return d; };
+  // each item: [x, y, z, scaleX, scaleY, scaleZ, colour, rotY, rotX, rotZ]
+  const inst = (geo, mat, list, parent) => { const im = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach(([x, y, z, sx, sy, sz, c, ry, rx, rz], i) => { q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0, "YXZ")); im.setMatrixAt(i, m4.compose(v.set(x, y, z), q, sc.set(sx, sy, sz))); if (c != null) im.setColorAt(i, col.set(c)); });
+    (parent || scene).add(im); return im; };
+  const glow = c => new THREE.MeshBasicMaterial({ color: c });
+  const scatter = (want, near, pad) => { const out = []; for (let n = 0; n < want * 12 && out.length < want; n++) { const x = minX - pad + rnd() * (maxX - minX + 2 * pad), z = minZ - pad + rnd() * (maxZ - minZ + 2 * pad); if (away(x, z) > near) out.push([x, z, 0.8 + rnd() * 0.7]); } return out; };
+  const ring = (n, dMin, dMax, f) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rnd() * 0.3, d = dMin + rnd() * (dMax - dMin); f(CX + Math.cos(a) * d, CZ + Math.sin(a) * d, i); } };
+  // the clearest open spot inside the track's bounds (for the big centrepiece)
+  const openSpot = () => { let b = [CX, CZ, 0]; for (let x = minX; x <= maxX; x += 4) for (let z = minZ; z <= maxZ; z += 4) { const d = Math.min(away(x, z), x - minX + 6, maxX - x + 6, z - minZ + 6, maxZ - z + 6); if (d > b[2]) b = [x, z, d]; } return b; };
+  // bits floating in the air round the camera: snow falls, embers rise
+  const flakes = (n, colour, size, fall, sway) => {
+    const R = 28, HT = 22, pos = new Float32Array(n * 3), sp = new Float32Array(n), ph = new Float32Array(n);
+    for (let i = 0; i < n; i++) { pos[i * 3] = (rnd() - 0.5) * 2 * R; pos[i * 3 + 1] = rnd() * HT; pos[i * 3 + 2] = (rnd() - 0.5) * 2 * R; sp[i] = 0.6 + rnd() * 0.8; ph[i] = rnd() * 6.3; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const dot = textTex(32, 32, (c, W) => { const r = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.45, "rgba(255,255,255,.85)"); r.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = r; c.fillRect(0, 0, W, W); });
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: colour, size, map: dot, transparent: true, depthWrite: false, fog: false })); p.frustumCulled = false; scene.add(p);
+    const wrap = (a, c, h) => { while (a < c - h) a += 2 * h; while (a > c + h) a -= 2 * h; return a; };
+    let t = 0;
+    return dt => { t += dt; const c = camera.position, y0 = c.y - 9; for (let i = 0; i < n; i++) { const o = i * 3;
+      pos[o] = wrap(pos[o] + Math.sin(t * 0.9 + ph[i]) * sway * dt, c.x, R); pos[o + 2] = wrap(pos[o + 2] + Math.cos(t * 0.7 + ph[i]) * sway * dt, c.z, R);
+      let y = pos[o + 1] - fall * sp[i] * dt; while (y < y0) y += HT; while (y > y0 + HT) y -= HT; pos[o + 1] = y; }
+      g.attributes.position.needsUpdate = true; };
+  };
+  // joins a group's meshes into one per material, so big models stay cheap to draw on phones
+  const merge = g => { g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), by = new Map(), one = [];
+    g.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === g) return; one.push(o); const k = o.material.uuid; if (!by.has(k)) by.set(k, [o.material, []]); by.get(k)[1].push(o); });
+    for (const o of one) { const G2 = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); G2.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); o.userData.g = G2; }
+    for (const [mat, list] of by.values()) { const n = list.reduce((a, o) => a + o.userData.g.attributes.position.count, 0), out = new THREE.BufferGeometry();
+      for (const [name, w] of [["position", 3], ["normal", 3], ["uv", 2]]) { const arr = new Float32Array(n * w); let o2 = 0; for (const o of list) { const A = o.userData.g.attributes[name]; if (A) arr.set(A.array, o2); o2 += o.userData.g.attributes.position.count * w; } out.setAttribute(name, new THREE.BufferAttribute(arr, w)); }
+      const m = new THREE.Mesh(out, mat); for (const o of list) { o.parent.remove(o); o.geometry.dispose(); } g.add(m); } };
+  const LC = {}, lamC = c => LC[c] || (LC[c] = lam(c));
+  const at = (s, u) => { const f = T.frame(s); return [f.x + f.fz * u, f.z - f.fx * u, Math.atan2(f.fx, f.fz)]; };
+
+  if (THEME_KEY === "xmas") {
+    const RED = 0xd7263d, WHITE = 0xffffff, GOLD = 0xf2c230, LIGHTS = [0xff4b4b, 0x53e06c, 0xffd34d, 0x5ab8ff, 0xff8ad8];
+    // snowy pines and hills
+    const pines = scatter(150, 15, 75), [tx, tz] = openSpot(), pine = pines.filter(p => Math.hypot(p[0] - tx, p[1] - tz) > 24);
+    inst(new THREE.ConeGeometry(1.7, 4.6, 7), flat(0xffffff), pine.map(([x, z, k], i) => [x, 3.5 * k, z, k, k, k, i % 3 ? 0x1f4a3a : 0x2a5b47]));
+    inst(new THREE.ConeGeometry(1.15, 2.2, 7), flat(0xf4f8ff), pine.map(([x, z, k]) => [x, 4.95 * k, z, k, k, k]));
+    inst(new THREE.CylinderGeometry(0.22, 0.28, 1.3, 6), flat(0x5a4330), pine.map(([x, z, k]) => [x, 0.6 * k, z, k, k, k]));
+    ring(12, 280, 430, (x, z, i) => { const r = 70 + rnd() * 70; const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), flat([0xc9d6ea, 0xb6c6de, 0xd9e3f2][i % 3])); h.position.set(x, -r * 0.08, z); h.scale.set(r, r * (0.3 + rnd() * 0.18), r); scene.add(h); });
+    // the giant tree the track winds in to
+    const tree = new THREE.Group(); tree.position.set(tx, 0, tz); scene.add(tree);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2, 5, 9), flat(0x5a3b22)); trunk.position.y = 2.5; tree.add(trunk);
+    const TIERS = 7, balls = [], bulbs = [], caps = [];
+    for (let k = 0; k < TIERS; k++) {
+      const r = 12.5 - k * 1.65, h = 7.2 - k * 0.45, y = 4 + k * 4.05, c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14), flat(k % 2 ? 0x1c6a3a : 0x17592f)); c.position.y = y + h / 2; tree.add(c);
+      caps.push([0, y + 0.12, 0, r * 1.005, 1, r * 1.005]);
+      const nb = Math.round(r * 1.5), nl = Math.round(r * 3.4);
+      for (let j = 0; j < nb; j++) { const a = j / nb * 6.283 + k, f = 0.94; balls.push([Math.cos(a) * r * f, y + h * (1 - f) + 0.1, Math.sin(a) * r * f, 0.55, 0.55, 0.55, [RED, GOLD, 0x3b7dd8, 0xe8e8f0][(j + k) % 4]]); }
+      for (let j = 0; j < nl; j++) { const a = j / nl * 6.283, f = 0.5 + 0.38 * ((j % 7) / 6); bulbs.push([Math.cos(a) * r * f * 1.02, y + h * (1 - f), Math.sin(a) * r * f * 1.02, 0.2, 0.2, 0.2, LIGHTS[(j + k) % 5]]); }
+    }
+    inst(new THREE.TorusGeometry(0.985, 0.03, 5, 28), flat(0xf4f8ff), caps.map(([x, y, z, sx, , sz]) => [x, y, z, sx, sz, 9, null, 0, Math.PI / 2]), tree);
+    inst(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 90 }), balls, tree);
+    const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832 + Math.PI / 2, r = i % 2 ? 1.05 : 2.5; starShape[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
+    const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth: 0.6, bevelEnabled: false }), glow(0xffe37a)); star.position.set(0, 35.4, -0.3); tree.add(star);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(128, 128, (g, W) => { const r = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, "rgba(255,232,150,.75)"); r.addColorStop(1, "rgba(255,232,150,0)"); g.fillStyle = r; g.fillRect(0, 0, W, W); }), transparent: true, depthWrite: false, fog: false })); halo.position.set(0, 35.4, 0); halo.scale.set(16, 16, 1); tree.add(halo);
+    // presents under the tree and beside the PRESENT STACK
+    const gifts = []; for (let i = 0; i < 34; i++) { const a = rnd() * 6.283, d = 8 + rnd() * 8, k = 1.1 + rnd() * 1.6; gifts.push([tx + Math.cos(a) * d, tz + Math.sin(a) * d, k, rnd() * 3]); }
+    const ps = T.feats.find(f => f.label === "PRESENT STACK"); if (ps) for (const sd of [1, -1]) for (let i = 0; i < 6; i++) { const [x, z, y] = at(ps.s0 + 3 + i * 3, sd * (hw + 4.6 + rnd() * 1.6)); gifts.push([x, z, 0.8 + rnd() * 0.9, y + rnd()]); }
+    const GC = [RED, 0x1f8a4c, 0x3b7dd8, GOLD, 0x8e44ad, WHITE];
+    inst(new THREE.BoxGeometry(1, 0.85, 1), flat(0xffffff), gifts.map(([x, z, k, r], i) => [x, 0.42 * k, z, k, k, k, GC[i % 6], r]));
+    inst(new THREE.BoxGeometry(1.03, 0.88, 0.2), flat(0xffffff), gifts.map(([x, z, k, r], i) => [x, 0.42 * k, z, k, k, k, GC[(i + 3) % 6], r]));
+    inst(new THREE.BoxGeometry(0.2, 0.88, 1.03), flat(0xffffff), gifts.map(([x, z, k, r], i) => [x, 0.42 * k, z, k, k, k, GC[(i + 3) % 6], r]));
+    // candy canes with strings of lights along both sides
+    const stripe = textTex(64, 128, (g, W, H) => { g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#d7263d"; for (let y = -W; y < H + W; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y - 32); g.lineTo(W, y - 16); g.lineTo(0, y + 16); g.fill(); } }); stripe.wrapS = stripe.wrapT = THREE.RepeatWrapping; stripe.repeat.set(1, 2);
+    const caneM = new THREE.MeshLambertMaterial({ map: stripe }), poles = [], hooks = [], line = [], wire = [];
+    for (const sd of [1, -1]) { let last = null; for (let s = T.hillEnd - 6; s < T.finishS + 4; s += 13) {
+      const u = sd * (hw + 1.5 + Math.max(0, T.H(s, sd * hw)) * 1.25), [x, z, yaw] = at(s, u); if (away(x, z) < hw + 0.7) { last = null; continue; }
+      poles.push([x, 1.7, z, 1, 1, 1, null, yaw]); const [hx, hz] = at(s, u - sd * 0.45); hooks.push([hx, 3.4, hz, 1, 1, 1, null, yaw]);
+      const tip = [x, 3.75, z]; if (last) for (let j = 1; j < 9; j++) { const t = j / 9, sag = 0.9 * 4 * t * (1 - t); line.push([last[0] + (x - last[0]) * t, 3.75 - sag, last[2] + (z - last[2]) * t, 0.11, 0.14, 0.11, LIGHTS[line.length % 5]]); }
+      if (last) for (let j = 0; j < 9; j++) for (const t of [j / 9, (j + 1) / 9]) wire.push(last[0] + (x - last[0]) * t, 3.86 - 3.6 * t * (1 - t), last[2] + (z - last[2]) * t); last = tip; } }
+    { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(wire, 3)); scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d3b2a }))); }
+    inst(new THREE.CylinderGeometry(0.13, 0.13, 3.4, 8), caneM, poles); inst(new THREE.TorusGeometry(0.45, 0.13, 7, 12, Math.PI), caneM, hooks);
+    const lamps = inst(new THREE.SphereGeometry(1, 6, 5), glow(0xffffff), line), treeLamps = inst(new THREE.SphereGeometry(1, 6, 5), glow(0xffffff), bulbs, tree);
+    // snowmen
+    const men = []; for (let n = 0; n < 400 && men.length < 12; n++) { const [x, z, yaw] = at(30 + rnd() * (T.finishS - 30), (rnd() < 0.5 ? 1 : -1) * (hw + 7 + rnd() * 3)); if (away(x, z) > hw + 5.5 && !men.some(m => Math.hypot(m[0] - x, m[1] - z) < 14)) { let b = null, bd = 1e9; for (const p of TP) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; b = p; } } men.push([x, z, Math.atan2(b[0] - x, b[1] - z)]); } }
+    const off = (m, y, f, s) => [m[0] + Math.sin(m[2]) * f + Math.cos(m[2]) * s, y, m[1] + Math.cos(m[2]) * f - Math.sin(m[2]) * s];
+    inst(new THREE.SphereGeometry(1, 12, 9), lam(0xf8fbff), men.flatMap(m => [[m[0], 0.75, m[1], 0.9, 0.85, 0.9], [m[0], 1.95, m[1], 0.65, 0.62, 0.65], [m[0], 2.85, m[1], 0.45, 0.45, 0.45]]));
+    inst(new THREE.SphereGeometry(1, 6, 5), lam(0x15181b), men.flatMap(m => [[...off(m, 2.95, 0.41, 0.15), 0.06, 0.06, 0.06], [...off(m, 2.95, 0.41, -0.15), 0.06, 0.06, 0.06], [...off(m, 2.1, 0.63, 0), 0.07, 0.07, 0.07], [...off(m, 1.8, 0.64, 0), 0.07, 0.07, 0.07]]));
+    inst(new THREE.ConeGeometry(0.09, 0.55, 7), lam(0xf08a24), men.map(m => [...off(m, 2.84, 0.68, 0), 1, 1, 1, null, m[2], Math.PI / 2]));
+    inst(new THREE.CylinderGeometry(0.33, 0.33, 0.5, 12), lam(0x1b1e22), men.map(m => [m[0], 3.5, m[1], 1, 1, 1])); inst(new THREE.CylinderGeometry(0.55, 0.55, 0.07, 12), lam(0x1b1e22), men.map(m => [m[0], 3.25, m[1], 1, 1, 1]));
+    inst(new THREE.TorusGeometry(0.46, 0.12, 6, 14), lam(RED), men.map(m => [m[0], 2.45, m[1], 1, 1, 1, null, 0, Math.PI / 2]));
+    // Santa's sleigh and reindeer parked across the first jump's gap: you fly over it
+    const pit = T.pits[0]; if (pit) {
+      const mid = (pit[0] + pit[1]) / 2, f = T.frame(mid), g = new THREE.Group(); g.position.set(f.x, 0.05, f.z); g.rotation.y = Math.atan2(f.fx, f.fz) - Math.PI / 2; scene.add(g); // the sleigh's nose points across the track (+z = forward)
+      const add = (geo, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); g.add(o); return o; };
+      const red = lam(0xc8202f), gold = new THREE.MeshPhongMaterial({ color: 0xf2c230, shininess: 80 }), white = lam(0xffffff), brown = lam(0x7a5233), dark = lam(0x2c2019), skin = lam(0xf1c9a5), blk = lam(0x15181b), nose = glow(0xff3030);
+      const side = new THREE.Shape(); side.moveTo(-1.7, 0.45); side.lineTo(1.3, 0.45); side.quadraticCurveTo(2.0, 0.6, 1.95, 1.35); side.quadraticCurveTo(1.6, 0.95, 0.9, 0.95); side.lineTo(-0.4, 0.95); side.quadraticCurveTo(-1.2, 1.05, -1.55, 1.75); side.quadraticCurveTo(-2.05, 1.2, -1.7, 0.45);
+      const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(side, { depth: 1.5, bevelEnabled: false }), red); hull.rotation.y = -Math.PI / 2; hull.position.set(0.75, 0, 0); g.add(hull);
+      for (const sx of [-0.62, 0.62]) { tube([sx, 0.1, -1.7], [sx, 0.1, 1.7], 0.06, gold, g); tube([sx, 0.1, 1.7], [sx, 0.62, 2.35], 0.06, gold, g); tube([sx, 0.62, 2.35], [sx, 0.95, 2.1], 0.06, gold, g); for (const z of [-1, 0.9]) tube([sx, 0.1, z], [sx, 0.5, z], 0.05, gold, g); }
+      add(new THREE.SphereGeometry(0.62, 10, 8), brown, 0, 1.25, -0.95); // the sack
+      [[0.25, 1.75, -0.9, 0x1f8a4c], [-0.25, 1.72, -1.05, 0x3b7dd8], [0, 1.85, -0.75, 0xf2c230]].forEach(([x, y, z, c], i) => add(new THREE.BoxGeometry(0.34, 0.34, 0.34), lamC(c), x, y, z, 0.3 * i, 0.5 + i, 0.2));
+      add(new THREE.SphereGeometry(0.42, 12, 9), red, 0, 1.25, 0.3).scale.set(1, 1.05, 0.9); add(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 14), blk, 0, 1.18, 0.3); add(new THREE.BoxGeometry(0.16, 0.14, 0.06), gold, 0, 1.18, 0.72);
+      add(new THREE.SphereGeometry(0.22, 12, 9), skin, 0, 1.78, 0.34); add(new THREE.SphereGeometry(0.21, 10, 8), white, 0, 1.66, 0.45).scale.set(1, 1.1, 0.8);
+      add(new THREE.ConeGeometry(0.21, 0.42, 10), red, 0, 2.08, 0.3, -0.3); add(new THREE.TorusGeometry(0.2, 0.06, 6, 14), white, 0, 1.92, 0.33, Math.PI / 2); add(new THREE.SphereGeometry(0.07, 8, 6), white, 0, 2.26, 0.22);
+      for (const sx of [-1, 1]) { tube([sx * 0.36, 1.5, 0.35], [sx * 0.3, 1.25, 0.95], 0.1, red, g); add(new THREE.SphereGeometry(0.1, 8, 6), white, sx * 0.3, 1.24, 0.98); }
+      // four pairs of reindeer, the last pair with red noses
+      for (let k = 0; k < 4; k++) for (const sx of [-0.55, 0.55]) { const z = 3.3 + k * 2, y0 = 0; // legs, body, neck, head, antlers, collar
+        const b = add(new THREE.CylinderGeometry(0.24, 0.27, 1.05, 8), brown, sx, y0 + 0.95, z, Math.PI / 2); b.castShadow = false;
+        for (const lx of [-0.13, 0.13]) for (const lz of [-0.4, 0.4]) tube([sx + lx, y0 + 0.9, z + lz], [sx + lx, y0, z + lz + (lz > 0 ? 0.12 : -0.08)], 0.05, brown, g);
+        tube([sx, y0 + 1.05, z + 0.45], [sx, y0 + 1.5, z + 0.72], 0.12, brown, g); add(new THREE.SphereGeometry(0.17, 8, 7), brown, sx, y0 + 1.58, z + 0.82).scale.set(0.85, 0.85, 1.35);
+        add(new THREE.SphereGeometry(0.06, 8, 6), k === 3 ? nose : blk, sx, y0 + 1.57, z + 1.05); add(new THREE.SphereGeometry(0.09, 6, 5), white, sx, y0 + 1.1, z - 0.55);
+        for (const ax of [-1, 1]) { tube([sx + ax * 0.06, y0 + 1.7, z + 0.75], [sx + ax * 0.24, y0 + 2.05, z + 0.65], 0.025, dark, g); tube([sx + ax * 0.16, y0 + 1.9, z + 0.7], [sx + ax * 0.32, y0 + 1.92, z + 0.85], 0.02, dark, g); }
+        const c = add(new THREE.TorusGeometry(0.15, 0.04, 6, 12), red, sx, y0 + 1.28, z + 0.6, 0.5); c.scale.set(1, 1, 1); }
+      tube([0, 0.85, 1.9], [0, 0.95, 9.3], 0.025, dark, g); // the reins' pole
+      merge(g);
+    }
+    const fall = flakes(2600, 0xffffff, 0.3, 2.6, 1.1), base = [...line.map(l => l[6])], tbase = bulbs.map(b => b[6]); let tw = 0, ph = 0;
+    const twinkle = (im, cs) => { for (let i = 0; i < cs.length; i++) { col.set(cs[i]); if ((i + ph) % 3 === 0) col.multiplyScalar(0.6); im.setColorAt(i, col); } im.instanceColor.needsUpdate = true; };
+    sceneTick = dt => { fall(dt); tw += dt; if (tw > 0.45) { tw = 0; ph++; twinkle(lamps, base); twinkle(treeLamps, tbase); } star.rotation.y += dt * 0.6; };
+  }
+
+  if (THEME_KEY === "jungle") {
+    const big = scatter(230, 13, 70), palms = scatter(70, 12, 45);
+    inst(new THREE.CylinderGeometry(0.28, 0.5, 1, 7), flat(0x5b4330), big.map(([x, z, k]) => [x, 4.2 * k, z, k, 8.4 * k, k]));
+    inst(new THREE.IcosahedronGeometry(1, 0), flat(0xffffff), big.flatMap(([x, z, k], i) => [[x, 8.6 * k, z, 3.6 * k, 1.6 * k, 3.6 * k, [0x1f6b34, 0x2b7d3a, 0x195a2e][i % 3], i], [x + 1.5 * k, 7.2 * k, z - 1.1 * k, 2.2 * k, 1.1 * k, 2.2 * k, [0x2f8a40, 0x24723a, 0x3a9448][i % 3], i * 2]]));
+    inst(new THREE.CylinderGeometry(0.16, 0.26, 1, 6), flat(0x86684a), palms.map(([x, z, k]) => [x, 3 * k, z, k, 6 * k, k]));
+    inst(new THREE.ConeGeometry(0.42, 3.4, 4), flat(0xffffff), palms.flatMap(([x, z, k], i) => Array.from({ length: 7 }, (_, j) => { const a = j / 7 * 6.283 + i; return [x + Math.sin(a) * 1.35 * k, 5.75 * k, z + Math.cos(a) * 1.35 * k, k, k, 0.28 * k, j % 2 ? 0x3f9a3c : 0x54ad45, a, 1.95]; })));
+    const ferns = []; for (let n = 0; n < 900 && ferns.length < 190; n++) { const [x, z] = at(26 + rnd() * (T.total - 28), (rnd() < 0.5 ? 1 : -1) * (hw + 4.5 + rnd() * 7)); if (away(x, z) > hw + 3.6) ferns.push([x, z, 0.7 + rnd() * 0.8]); }
+    inst(new THREE.ConeGeometry(0.22, 1.7, 4), flat(0xffffff), ferns.flatMap(([x, z, k], i) => Array.from({ length: 5 }, (_, j) => { const a = j / 5 * 6.283 + i; return [x + Math.sin(a) * 0.5 * k, 0.55 * k, z + Math.cos(a) * 0.5 * k, k, k, 0.35 * k, [0x2f9a3a, 0x45b04a, 0x1f7a34][(i + j) % 3], a, 0.85]; })));
+    inst(new THREE.SphereGeometry(0.22, 7, 6), flat(0xffffff), ferns.filter((_, i) => i % 4 === 0).map(([x, z, k], i) => [x, 1.3 * k, z, k, k, k, [0xff4f7b, 0xffb52e, 0xb56bff][i % 3]]));
+    // the giant snake: coils rising out of the ground beside the track, then its head
+    const spot = (r, tries) => { let best = null; for (let n = 0; n < tries; n++) { const x = minX - 25 + rnd() * (maxX - minX + 50), z = minZ - 25 + rnd() * (maxZ - minZ + 50), d = away(x, z); if (d > r && (!best || d < best[2])) best = [x, z, d]; } return best; };
+    const sn = spot(19, 900); if (sn) { const g = new THREE.Group(); g.position.set(sn[0], 0, sn[1]); let b = TP[0], bd = 1e9; for (const p of TP) { const d = Math.hypot(p[0] - sn[0], p[1] - sn[1]); if (d < bd) { bd = d; b = p; } } g.rotation.y = Math.atan2(b[0] - sn[0], b[1] - sn[1]) + Math.PI / 2; scene.add(g);
+      const skinT = textTex(128, 32, (c, W, H) => { c.fillStyle = "#3aa84a"; c.fillRect(0, 0, W, H); c.fillStyle = "#e8d24a"; for (let x = 0; x < W; x += 32) { c.beginPath(); c.moveTo(x + 16, 2); c.lineTo(x + 30, 16); c.lineTo(x + 16, 30); c.lineTo(x + 2, 16); c.fill(); } }); skinT.wrapS = skinT.wrapT = THREE.RepeatWrapping; skinT.repeat.set(5, 2);
+      const sk = new THREE.MeshLambertMaterial({ map: skinT }), grn = lam(0x3aa84a), eyeM = glow(0xffd23a);
+      [[-13, 3.2, 0.8], [-5.5, 4, 1.05], [3.2, 4.8, 1.25]].forEach(([x, r, t]) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 9, 22, Math.PI), sk); m.position.set(x, 0, 0); g.add(m); });
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 6.5, 10), sk); neck.position.set(10.6, 3, 0); neck.rotation.z = -0.25; g.add(neck);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(1.9, 14, 10), grn); hd.scale.set(1.35, 0.8, 1.05); hd.position.set(12.4, 6.6, 0); g.add(hd);
+      for (const s of [-1, 1]) { const ey = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), eyeM); ey.position.set(13.4, 7.5, s * 1.1); g.add(ey); const pu = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), lamC(0x101010)); pu.position.set(13.75, 7.58, s * 1.2); g.add(pu); const fa = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1, 7), lamC(0xfaf6ea)); fa.position.set(14.3, 5.3, s * 0.6); fa.rotation.x = Math.PI; g.add(fa); tube([14.8, 6, 0], [16.4, 5.7, s * 0.45], 0.07, lamC(0xe0304a), g); }
+      merge(g); }
+    // an old stepped temple in the trees
+    const tp = spot(34, 1200); if (tp) for (let k = 0; k < 6; k++) { const w = 24 - k * 3.8, m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.6, w), flat(k % 2 ? 0x8d8f78 : 0x7c7f68)); m.position.set(tp[0], 1.3 + k * 2.6, tp[1]); scene.add(m); }
+    ring(12, 260, 400, (x, z, i) => { const r = 70 + rnd() * 70; const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), flat([0x2c6b3c, 0x24593a, 0x357a45][i % 3])); h.position.set(x, -r * 0.08, z); h.scale.set(r, r * (0.42 + rnd() * 0.3), r); scene.add(h); });
+    sceneTick = flakes(160, 0xeaffa8, 0.13, 0.12, 0.8); // drifting pollen
+  }
+
+  if (THEME_KEY === "volcano") {
+    const LAVA = 0xff6a1a, [vx, vz, vd] = openSpot(), vy = groundY(vx, vz), R0 = Math.min(30, vd - 11), H1 = R0 * 1.15, R1 = R0 * 0.26;
+    const rocks = scatter(170, 12, 70);
+    inst(new THREE.DodecahedronGeometry(1, 0), flat(0xffffff), rocks.map(([x, z, k], i) => [x, groundY(x, z) + 0.3, z, 1.3 * k, (0.8 + (i % 4) * 0.35) * k, 1.2 * k, [0x3a3230, 0x2b2625, 0x4a3c38][i % 3], i]));
+    // the volcano itself, with lava running down it
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(R1, R0, H1, 18, 5, true), flat(0x3b2f2c)); cone.position.set(vx, vy + H1 / 2 - 1, vz); { const p = cone.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (Math.abs(y) < H1 / 2 - 0.1) { const k = 0.93 + 0.14 * Math.abs(Math.sin(i * 12.9)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } } cone.geometry.computeVertexNormals(); } scene.add(cone);
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(R1 * 0.98, 18), glow(0xffa032)); lake.rotation.x = -Math.PI / 2; lake.position.set(vx, vy + H1 - 1.6, vz); scene.add(lake);
+    const runs = []; for (let k = 0; k < 7; k++) { const a0 = k / 7 * 6.283 + rnd() * 0.5; let a = a0, L = null; for (let j = 0; j <= 14; j++) { const t = j / 14, r = R1 + (R0 - R1) * t, y = vy + H1 - 1 - H1 * t; a += (rnd() - 0.5) * 0.09; const P = [vx + Math.cos(a) * (r + 0.55), y + 0.35, vz + Math.sin(a) * (r + 0.55)]; if (L && !(j > 8 + (k % 4) * 2)) runs.push([L, P, 0.5 + 0.55 * (1 - t)]); L = P; } }
+    { const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), glow(LAVA), runs.length), d = new THREE.Vector3(); runs.forEach(([a, b, r], i) => { d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = d.length(); q.setFromUnitVectors(UP, d.normalize()); im.setMatrixAt(i, m4.compose(v.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, sc.set(r, len * 1.08, r))); }); scene.add(im); }
+    // lava pools with dark rims
+    const pools = []; for (let n = 0; n < 900 && pools.length < 16; n++) { const x = minX - 40 + rnd() * (maxX - minX + 80), z = minZ - 40 + rnd() * (maxZ - minZ + 80), r = 2.5 + rnd() * 3.5; if (away(x, z) > hw + 6 + r && Math.hypot(x - vx, z - vz) > R0 + r + 1 && !pools.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + r + 3)) pools.push([x, z, r]); }
+    inst(new THREE.CylinderGeometry(1, 1.12, 1, 14), flat(0x2a2221), pools.map(([x, z, r]) => [x, groundY(x, z) + 0.05, z, r * 1.12, 1.1, r * 1.12])); inst(new THREE.CylinderGeometry(1, 1, 1, 14), glow(LAVA), pools.map(([x, z, r]) => [x, groundY(x, z) + 0.13, z, r * 0.92, 1.12, r * 0.92]));
+    // burnt trees
+    const dead = scatter(46, 14, 40).filter(p => Math.hypot(p[0] - vx, p[1] - vz) > R0 + 2);
+    inst(new THREE.CylinderGeometry(0.1, 0.24, 1, 5), flat(0x1b1615), dead.flatMap(([x, z, k], i) => { const y = groundY(x, z); return [[x, y + 2.2 * k, z, k, 4.6 * k, k], [x + 0.55 * k, y + 3.3 * k, z, 0.7 * k, 1.8 * k, 0.7 * k, null, i, 0, -0.8], [x - 0.45 * k, y + 2.7 * k, z, 0.6 * k, 1.5 * k, 0.6 * k, null, i, 0, 0.8]]; }));
+    ring(12, 290, 430, (x, z, i) => { const r = 60 + rnd() * 70, h = 60 + rnd() * 80; const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), flat([0x3a2a28, 0x2c2020, 0x463230][i % 3])); m.position.set(x, h / 2 - 8 + groundY(x, z), z); scene.add(m); });
+    // smoke over the crater
+    const puffT = textTex(64, 64, (g, W) => { const r = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); r.addColorStop(0, "rgba(90,70,66,.65)"); r.addColorStop(1, "rgba(60,46,44,0)"); g.fillStyle = r; g.fillRect(0, 0, W, W); }), puffs = [];
+    for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false })); s.userData.t = i / 9; scene.add(s); puffs.push(s); }
+    const rise = flakes(420, 0xff9a3c, 0.13, -1.5, 1.4);
+    sceneTick = dt => { rise(dt); for (const s of puffs) { const t = s.userData.t = (s.userData.t + dt * 0.06) % 1; s.position.set(vx + Math.sin(t * 5) * 3 + t * 14, vy + H1 + t * 34, vz + t * 6); const k = 9 + t * 26; s.scale.set(k, k, 1); s.material.opacity = Math.min(1, t * 6) * (1 - t); } };
+  }
+
+  if (THEME_KEY === "moon") {
+    // stars, and the Earth hanging in the sky
+    { const n = 1100, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, y = 0.03 + rnd() * 0.97, r = Math.sqrt(1 - y * y); p[i * 3] = Math.cos(a) * r * 700; p[i * 3 + 1] = y * 700; p[i * 3 + 2] = Math.sin(a) * r * 700; }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); const st = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, depthWrite: false })); st.frustumCulled = false; st.renderOrder = -1; scene.add(st); sky.add(st); }
+    const et = textTex(512, 256, (g, W, H) => { g.fillStyle = "#1c5fb0"; g.fillRect(0, 0, W, H); const blob = (n, c, a, b) => { g.fillStyle = c; for (let i = 0; i < n; i++) { const x = rnd() * W, y = H * 0.12 + rnd() * H * 0.76; for (let j = 0; j < 7; j++) { g.beginPath(); g.ellipse(x + (rnd() - 0.5) * a, y + (rnd() - 0.5) * a * 0.6, 8 + rnd() * b, 6 + rnd() * b * 0.6, rnd() * 3, 0, 7); g.fill(); } } }; blob(9, "#3f8a45", 60, 24); blob(4, "#b79a5a", 36, 12); blob(16, "rgba(255,255,255,.75)", 90, 14); g.fillStyle = "#f2f6fa"; g.fillRect(0, 0, W, 16); g.fillRect(0, H - 16, W, 16); });
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(62, 32, 20), new THREE.MeshLambertMaterial({ map: et, fog: false, emissive: 0x16324f })); { const f = T.frame(0); earth.position.set(CX + f.fx * 430 + f.fz * 130, 72, CZ + f.fz * 430 - f.fx * 130); } scene.add(earth);
+    // craters and rocks
+    const cr = []; for (let n = 0; n < 2500 && cr.length < 46; n++) { const x = minX - 80 + rnd() * (maxX - minX + 160), z = minZ - 80 + rnd() * (maxZ - minZ + 160), r = 2 + rnd() * rnd() * 11; if (away(x, z) > hw + 5 + r * 1.3 && Math.hypot(x - CX, z - CZ) > 24 + r && !cr.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + r + 2)) cr.push([x, z, r]); }
+    inst(new THREE.TorusGeometry(1, 0.2, 6, 20), flat(0xffffff), cr.map(([x, z, r], i) => [x, 0, z, r, r, r * 0.9, i % 2 ? 0x9a9aa0 : 0x8b8b92, 0, Math.PI / 2])); inst(new THREE.CircleGeometry(1, 20), lam(0x55555c), cr.map(([x, z, r]) => [x, 0.02, z, r * 0.95, r * 0.95, 1, null, 0, -Math.PI / 2]));
+    inst(new THREE.DodecahedronGeometry(1, 0), flat(0xffffff), scatter(120, 11, 70).filter(p => Math.hypot(p[0] - CX, p[1] - CZ) > 24).map(([x, z, k], i) => [x, 0.2, z, 0.9 * k, 0.6 * k, 0.8 * k, [0x7d7d84, 0x92929a, 0x6c6c73][i % 3], i]));
+    ring(14, 250, 400, (x, z, i) => { const r = 60 + rnd() * 70; const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), flat([0x77777e, 0x68686f, 0x86868d][i % 3])); h.position.set(x, -r * 0.08, z); h.scale.set(r, r * (0.25 + rnd() * 0.2), r); scene.add(h); });
+    // the base in the middle of the star: domes, tunnels, a rocket and a flag
+    let bx = 0, bz = 0; { const o = openSpot(); bx = o[0]; bz = o[1]; }
+    const base = new THREE.Group(); base.position.set(bx, 0, bz); scene.add(base);
+    const shell = new THREE.MeshPhongMaterial({ color: 0xe6e9ee, shininess: 40 }), glass = new THREE.MeshPhongMaterial({ color: 0x7fd4ff, emissive: 0x1d5c86, transparent: true, opacity: 0.75, shininess: 120 }), cyan = glow(0x54e0ff), org = lam(0xe8603c);
+    const dome = (x, z, r, m) => { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 9, 0, 6.2832, 0, Math.PI / 2), m); d.position.set(x, 0.6, z); base.add(d); const k = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.04, r * 1.08, 0.8, 18), shell); k.position.set(x, 0.4, z); base.add(k); const l = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, 0.09, 5, 28), cyan); l.rotation.x = Math.PI / 2; l.position.set(x, 0.85, z); base.add(l); };
+    dome(0, 0, 6.5, glass); for (let k = 0; k < 4; k++) { const a = k / 5 * 6.283 + 0.4, x = Math.cos(a) * 13, z = Math.sin(a) * 13; dome(x, z, 3.4, k % 2 ? glass : shell); tube([Math.cos(a) * 6, 1.1, Math.sin(a) * 6], [Math.cos(a) * 10, 1.1, Math.sin(a) * 10], 1, shell, base); }
+    { const a = 4 / 5 * 6.283 + 0.4, g = new THREE.Group(); g.position.set(Math.cos(a) * 14, 0, Math.sin(a) * 14); base.add(g); const cy = (r1, r2, h, y, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 14), m); o.position.y = y; g.add(o); }; cy(1.7, 1.7, 13, 9, shell); cy(0, 1.7, 4.5, 17.75, org); cy(1.72, 1.72, 1, 12.5, org); cy(1.1, 1.7, 1.4, 1.9, lam(0x3a3f47)); for (let k = 0; k < 4; k++) { const b = k / 4 * 6.283, f = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.5, 2.4), org); f.position.set(Math.sin(b) * 2.3, 3.4, Math.cos(b) * 2.3); f.rotation.y = b; g.add(f); } const w = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 8), cyan); w.position.set(0, 14.5, 1.3); w.scale.z = 0.5; g.add(w); }
+    merge(base);
+    // glowing marker posts so the track shows up in the dark
+    const pl = []; for (let s = 6; s < T.total - 3; s += 10) for (const sd of [1, -1]) { const u = sd * (hw + 1.4 + Math.max(0, T.H(s, sd * hw)) * 1.25), [x, z] = at(s, u); if (away(x, z) > hw + 0.6) pl.push([x, 0.8, z, 1, 1, 1, sd > 0 ? 0x54e0ff : 0xff7bd5]); }
+    inst(new THREE.CylinderGeometry(0.07, 0.07, 1.6, 6), glow(0xffffff), pl);
+    sceneTick = dt => { earth.rotation.y += dt * 0.03; };
+  }
+}
+
 // ---------- HUD ----------
-const toastEl = $("toast"), timerEl = $("timer"), spdEl = $("spd"), segEls = [...$("segs").children];
+const toastEl = $("toast"), timerEl = $("timer"), spdEl = $("spd"), segEls = (() => { const box = $("segs"), n = T.def.straights.length; while (box.children.length < n) box.appendChild(document.createElement("i")); return [...box.children]; })();
 function toast(text, color = "#fdf3e1") {
   toastEl.textContent = text; toastEl.style.color = color;
   toastEl.classList.remove("show"); void toastEl.offsetWidth; toastEl.classList.add("show");
@@ -2310,17 +2716,17 @@ function showStreakPop(kind, n) {
   const box = $("streakPop"), card = box.querySelector(".spop"), today = brisbaneDay();
   card.classList.toggle("lost", kind === "lost");
   const cur = readStreak(), last = kind === "lost" ? -99 : (cur ? cur.d : today), from = last - (kind === "lost" ? 0 : n) + 1;
-  // the row starts on the first day of this 7-day streak run (weekday initials), with a chest on day 7
+  // the row starts on the first day of this 7-day streak run (weekday initials), with a chest on day 7, then on every 3rd day
   let done = kind === "lost" ? 0 : n % 7 === 0 && n > 0 ? 7 : n % 7;
   if (kind !== "lost" && done === 7 && last < today) done = 0; // last run finished yesterday: a fresh run starts today
-  const start = kind === "lost" || done === 0 ? today : last - done + 1;
+  const start = kind === "lost" || done === 0 ? today : last - done + 1, base = kind === "lost" ? 0 : n - done, more = itemsLeft(); // base: streak days before this row
   const DOW = ["S", "M", "T", "W", "T", "F", "S"];
   let w = "";
   for (let k = 1; k <= 7; k++) {
-    const d = start + k - 1, on = k <= done, chest = k === 7, dow = DOW[new Date(d * 86400000).getUTCDay()];
+    const d = start + k - 1, on = k <= done, chest = more && isChestDay(base + k), dow = DOW[new Date(d * 86400000).getUTCDay()];
     w += `<div class="${on ? "on" : ""}${chest ? " chest" : ""}${d === today ? " now" : ""}"><i>${chest ? "🎁" : on ? "🔥" : ""}</i>${dow}</div>`;
   }
-  $("spChest").textContent = kind === "lost" ? "" : done === 7 ? "🎁 CHEST EARNED · OPENING SOON" : `🎁 ${7 - done} MORE DAY${7 - done === 1 ? "" : "S"} TO A CHEST`;
+  $("spChest").textContent = kind === "lost" ? "🎁 CHEST ON DAY 7" : !more ? "🏆 YOU'VE WON EVERY ITEM!" : isChestDay(n) && last === today ? `🎁 DAY ${n} · CHEST EARNED!` : `🎁 ${nextChestDay(n) - n} MORE DAY${nextChestDay(n) - n === 1 ? "" : "S"} TO A CHEST`;
   $("spWeek").innerHTML = w;
   const num = $("spN");
   if (kind === "grew" && n > 1) { num.textContent = String(n - 1); num.classList.remove("pop"); setTimeout(() => { num.textContent = String(n); num.classList.add("pop"); beep(1318, 0.12, 0.07, "triangle"); }, 700); }
@@ -2331,10 +2737,98 @@ function showStreakPop(kind, n) {
     : kind === "grew" ? (n === 1 ? "Streak started! Come back tomorrow to keep it going." : `Streak extended! Come back tomorrow to make it ${n + 1}.`)
     : cur && cur.d === today ? `You've raced today. Come back tomorrow to make it ${n + 1}.`
     : `Finish a full run today to make it ${n + 1}, or your streak ends at midnight.`;
-  $("spGo").textContent = kind === "open" && !(cur && cur.d === today) ? "LET'S RACE" : "CONTINUE";
+  $("spGo").textContent = streakChests().length ? "OPEN YOUR CHEST" : kind === "open" && !(cur && cur.d === today) ? "LET'S RACE" : "CONTINUE";
   box.hidden = false;
 }
-$("spGo").addEventListener("click", () => { $("streakPop").hidden = true; });
+$("spGo").addEventListener("click", () => { $("streakPop").hidden = true; chestTick(); });
+// ---------- chests: common / rare / legendary ----------
+// bag.it = the items this rider owns, bag.ch = the chests already opened (both id -> time). Kept on the phone, and in
+// their own field of the rider profile for signed-in riders, so an item can't be lost by an older version of the game.
+const BAG_KEY = "bmxel:bag", CHEST_ODDS = [["common", 60], ["rare", 30], ["legendary", 10]];
+function bagClean(v) {
+  const o = { it: {}, ch: {} }; if (!v || typeof v !== "object") return o;
+  if (v.it && typeof v.it === "object") for (const k in v.it) if (ITEM[k] && typeof v.it[k] === "number") o.it[k] = v.it[k];
+  if (v.ch && typeof v.ch === "object") for (const k of Object.keys(v.ch).slice(-300)) if (/^[a-z0-9-]{1,24}$/.test(k) && typeof v.ch[k] === "number") o.ch[k] = v.ch[k];
+  return o;
+}
+let bag = { it: {}, ch: {} }; try { bag = bagClean(JSON.parse(localStorage.getItem(BAG_KEY) || "null")); } catch (e) {}
+function bagSave(toAccount) {
+  try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch (e) {}
+  if (toAccount && online.uid && online.db) saveProfile({ bag });
+}
+// After sign-in: the phone's items and the account's items join together.
+function syncBag() {
+  const acc = bagClean(online.profile && online.profile.bag), m = { it: Object.assign({}, bag.it, acc.it), ch: Object.assign({}, bag.ch, acc.ch) };
+  const size = b => Object.keys(b.it).length + Object.keys(b.ch).length, more = size(m) > size(acc);
+  bag = m; bagSave(more); setCountry(riderCountry);
+}
+// Streak chests: the first on day 7, then one every 3 days (10, 13, 16...) while the streak lasts. A lost streak starts again at 7.
+// Each is named after the day the streak began and its own streak day, so it can only be opened once.
+const isChestDay = n => n >= 7 && (n - 7) % 3 === 0, nextChestDay = n => { do n++; while (!isChestDay(n)); return n; };
+const itemsLeft = () => ITEMS.some(i => !i.only && !bag.it[i.id]);
+function streakChests() {
+  const cur = readStreak(), out = []; if (!cur || !itemsLeft()) return out;
+  const start = cur.d - cur.n + 1; for (let n = 7; n <= cur.n && n <= 400; n += 3) { const id = "st" + start + "-" + n; if (!bag.ch[id]) out.push(id); }
+  return out;
+}
+// what comes out: rarity by the odds, then something the rider hasn't got yet (the next rarity along if they have them all)
+function pickItem(rarity) {
+  if (!rarity) { let r = Math.random() * 100; rarity = CHEST_ODDS.find(([, n]) => (r -= n) < 0) || CHEST_ODDS[0]; rarity = rarity[0]; }
+  const free = q => ITEMS.filter(i => i.rarity === q && !i.only && !bag.it[i.id]);
+  for (const q of [rarity, "rare", "common", "legendary"]) { const f = free(q); if (f.length) return f[Math.floor(Math.random() * f.length)]; }
+  return null;
+}
+function giveChest(chestId, title, item, msg, secret) {
+  bag.it[item.id] = bag.it[item.id] || Date.now(); if (chestId) bag.ch[chestId] = Date.now(); bagSave(true); // it's theirs before the lid moves, so closing the game can't lose it
+  showChest(title, item, msg, secret);
+}
+const chestBuzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function showChest(title, item, msg, secret) { // secret: the chest looks the same whatever is inside, its colour bursts out with the item
+  const card = $("cpCard"), go = $("cpGo"), keep = $("cpKeep"); card.className = "cpop " + (secret ? "mystery" : item.rarity); void card.offsetWidth;
+  $("cpTitle").textContent = title; $("cpRar").textContent = item.rarity.toUpperCase(); $("cpName").textContent = item.n.toUpperCase() + (item.kind === "bike" ? " BIKE" : / helmet$/i.test(item.n) ? "" : " HELMET"); $("cpMsg").textContent = msg;
+  const cv = $("cpItem"), g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(3, 0, 0, 3, 0, 0);
+  if (item.kind === "bike") drawBike(g, 150, 118, 112, item.o); else drawHelmet(g, 150, 142, item.o.extra ? 64 : 78, item.o, kitOf(riderCountry || "AUS"));
+  $("cpSparks").innerHTML = Array.from({ length: item.rarity === "legendary" ? 26 : item.rarity === "rare" ? 16 : 8 }, (_, i, a) => { const t = (i / 26 + Math.random() * 0.1) * 6.283 * (26 / (item.rarity === "legendary" ? 26 : item.rarity === "rare" ? 16 : 8)), d = 90 + Math.random() * 80; return `<i style="--x:${(Math.cos(t) * d).toFixed(0)}px;--y:${(Math.sin(t) * d - 30).toFixed(0)}px"></i>`; }).join("");
+  go.textContent = "TAP TO OPEN"; go.disabled = false; keep.hidden = true; $("chestPop").hidden = false; beep(523, 0.12, 0.06, "triangle");
+  let step = 0; const close = () => { $("chestPop").hidden = true; card.className = "cpop"; setTimeout(chestTick, 500); };
+  const open = () => {
+    if (step) return; step = 1; go.disabled = true;
+    const r = item.rarity, shake = r === "legendary" ? 1700 : r === "rare" ? 600 : 0, dark = r === "legendary" ? 900 : 0; // ms of shaking, ms of black screen
+    if (shake) { card.style.setProperty("--sh", shake + "ms"); card.classList.add("shake"); const n = Math.round(shake / 170); for (let k = 0; k < n; k++) setTimeout(() => { beep(150 + k * 26, 0.05, 0.07, "square"); chestBuzz(dark ? 25 + k * 6 : 20); }, k * 170); }
+    if (dark) setTimeout(() => { card.classList.add(r, "dark"); beep(55, 0.7, 0.12, "sine"); }, shake);
+    setTimeout(() => {
+      card.classList.add(r, "open"); chestBuzz(r === "legendary" ? [90, 50, 200] : 60);
+      (r === "legendary" ? [523, 659, 784, 1046, 1318, 1568] : r === "rare" ? [784, 1046, 1318] : [784, 1046]).forEach((f, k) => setTimeout(() => beep(f, r === "legendary" ? 0.32 : 0.18, 0.08, "triangle"), k * 110));
+    }, shake + dark);
+    setTimeout(() => { go.disabled = false; go.textContent = item.kind === "bike" ? "RIDE IT NOW" : "WEAR IT NOW"; keep.hidden = false; step = 2; }, shake + dark + (r === "legendary" ? 1500 : r === "rare" ? 800 : 350));
+  };
+  $("cpChest").onclick = open;
+  go.onclick = () => { if (step === 0) open(); else if (step === 2) { setGear(riderJersey, item.kind === "helmet" ? item.id : riderHelmet, item.kind === "bike" ? item.id : ""); setCountry(riderCountry); close(); } };
+  keep.onclick = close;
+}
+// The Beta chest: every rider ACCOUNT that raced BETA SX (18-20 Dec 2026), finished or not, gets the RARE Beta Helmet the next time
+// it is signed in. Guests don't count. BETA_RIDERS is a scrambled list (32-bit FNV-1a) of those accounts: the race is over, so it never changes.
+// Everyone else who opens the game on Thursday 24 Dec (Brisbane time) gets a COMMON Teal helmet.
+const BETA_RIDERS = "W3z+AGiy3gHhov0BYt0KAhLZZgs3EOkLFFA5DYjmfg21574PZqr1EGVpHRJghqMTHYLMFKK2fhXIUV4WhmLdFtwUTyFMSfgh27v0Ik2rJCPt03sjl5DIJGt9kCbyBDon2ZDwKF8CfSnL20krPBV/Kw0emiuj9pQs5BG7Mhpn8jJsZkw0UACjNflItDdVJNk4vg/hOFKx8Tg4mjw5lP9jObkkvDl2jKM7G2P6PMC8LT148Fk/SAPhQBV7oEJafBdIkLAETLW7Fk4RXptOtA9ZT1opuU+bEgZQds0mUQkWt1HGwI1TytoBVh2SP1iTcolZPoGFW5cLIly1PWlcMyubXX1KzV5/LU5fcCRkYUeZzmE6adRkhFKeZQQ1H2fGUWRncxyaZ7A0oGe4/+tnrMpfanxhrm0B6gRwScJJcnFWg3KINSZ1eTTddoAW+nZ9ruR4wHJaeXMYhHm8fzB8EvOTfLAvPn8p60t/lSdtf/nksH8PV2GAd4dbgTqi/YInDnGD3WNyg7GvV4TwVdmEGFy2hWpy6oiVemKLDoBfjugEzo7yDFSU5ktjlmZmopdq19GXuAvOmHk2TJrZWTicBukPnvgnDp8v+7ifvB69nxrtrqDYXLuh4JInojSLrqIwg7Cj7PKApW/rRKZ74uinLSsSqKMHVKhFgn+pB3eBq+oMnq3PvCawSsyksM1uvbBHNyuyBsCYtKZTDrWnAry1BEcXtsraxLck0TC4LDISu6eALL3w/za9ihUtvryAj77ZBl3Ak0HiwBtetsJCxsnCygBnxJhiscR2yiLFHKpCxsjKnMez6iPIjUNlywND8swIJ1zN336uzW+OPs/POmPSvH3a0hNEytd8MoHY1wo33TZr/d0M4Fnel3DS3qegl+EYyJvhxfWh4XgBKuKl+oXiA2wg41WkeeRb1tHmtL2Q5weZoOdxNdTo9Z957YDgMO8ELGHw1Y9Q9O9aLPa9fQz4RPvN+A4Sy/nKjg/7En7b+40+9/tzZgL8cEEq/CiLd/04VVT/";
+let betaSet = null;
+function racedBeta(id) {
+  if (!id) return false;
+  if (!betaSet) { const b = atob(BETA_RIDERS); betaSet = new Set(); for (let i = 0; i < b.length; i += 4) betaSet.add((b.charCodeAt(i) | b.charCodeAt(i + 1) << 8 | b.charCodeAt(i + 2) << 16 | b.charCodeAt(i + 3) << 24) >>> 0); }
+  let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193) >>> 0;
+  return betaSet.has(h);
+}
+const CHEST_DAY = "20261224";
+const chestT0 = Date.now();
+function chestTick() {
+  if (mode === "race" || mode === "gate" || mode === "replay") return;
+  if ([...document.querySelectorAll(".ov")].some(o => !o.hidden && o.id !== "menu" && o.id !== "finish")) return; // one pop-up at a time
+  if (!online.accReady && (online.uid || Date.now() - chestT0 < 12000)) return; // wait for the account, so a chest opened on another phone stays opened
+  const st = streakChests();
+  if (!bag.ch.beta && racedBeta(online.uid)) return giveChest("beta", "BETA CHEST", ITEM.beta, "You raced BETA SX. Crash test approved.");
+  if (attDay() === CHEST_DAY && !bag.ch.beta && !bag.ch["beta-c"]) return giveChest("beta-c", "THURSDAY CHEST", ITEM.teal, "Thanks for riding BMXle this week.");
+  if (st.length) { const it = pickItem(); if (it) giveChest(st[0], "STREAK CHEST", it, (it.rarity === "legendary" ? "Legendary! Only 1 in 10 chests has one. " : "") + "Keep your streak going for a chest every 3 days.", true); }
+}
+setInterval(chestTick, 5000); // also catches a sign-in, or a phone left open past midnight
 function streakOnOpen() {
   const cur = readStreak();
   if (cur && cur.n >= 1) { showStreakPop("open", cur.n); return; }
@@ -2772,7 +3266,7 @@ const billboard = (() => {
   // straight ahead at the end of straight 1, past the outside of the turn 1 berm
   const arc = T.segs[1], f1 = T.frame(arc.s0 - 1), P = T.frame(arc.s0);
   const out = T.def.turnRadius + hw + 8, bx = P.x + f1.fx * out, bz = P.z + f1.fz * out, bw = 18, bh = 9, lift = 3.6;
-  const grp = new THREE.Group(); grp.position.set(bx, 0, bz); grp.rotation.y = Math.atan2(-f1.fx, -f1.fz);
+  const grp = new THREE.Group(); grp.position.set(bx, groundY(bx, bz), bz); grp.rotation.y = Math.atan2(-f1.fx, -f1.fz);
   const frame = lam(0x2b3238), face = new THREE.MeshBasicMaterial({ map: tex });
   const board = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.3), [frame, frame, frame, frame, face, frame]); board.position.y = lift + bh / 2; grp.add(board);
   for (const sx of [-0.33, 0.33]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, lift + 0.2, 0.35), frame); p.position.set(sx * bw, (lift + 0.2) / 2, -0.1); grp.add(p); }
@@ -2923,14 +3417,14 @@ function toRow(d) {
   if (!x || typeof x.time !== "number" || !isFinite(x.time) || x.time < 5 || x.time > 900) return null;
   return {
     id: d.id, name: cleanName(x.name) || "Rider", time: x.time, date: typeof x.date === "string" ? x.date.slice(0, 40) : "",
-    splits: Array.isArray(x.splits) ? x.splits.filter(v => typeof v === "number" && isFinite(v)).slice(0, 4) : [],
+    splits: Array.isArray(x.splits) ? x.splits.filter(v => typeof v === "number" && isFinite(v)).slice(0, 12) : [],
     stats: x.stats && typeof x.stats === "object" && !Array.isArray(x.stats) ? x.stats : {},
     country: KIT[x.country] ? x.country : "",
     gear: x.gear && typeof x.gear === "object" ? { jersey: x.gear.jersey === "rainbow" ? "rainbow" : "nation", helmet: HELMET[x.gear.helmet] ? x.gear.helmet : "team" } : null,
   };
 }
 async function initOnline() {
-  if (!window.claude || typeof window.claude.use !== "function") { online.state = "off"; renderBoard(); return; }
+  if (!window.claude || typeof window.claude.use !== "function") { online.state = "off"; online.accReady = true; renderBoard(); return; }
   const slow = setTimeout(() => { if (online.state === "connecting") { online.state = "slow"; renderBoard(); } }, 10000);
   window.claude.use("downloads").then(d => { online.dl = d || null; renderBoard(); }).catch(() => {});
   let db = null, user = null;
@@ -2954,8 +3448,9 @@ async function initOnline() {
 async function loadAccount() {
   const db = online.db;
   online.profile = null; online.nameOk = false; online.nameKey = "";
-  if (!db || !online.uid) { renderAccount(); renderChip(); return; }
-    try { const ps = await db.doc("data/users/" + online.uid + "/profile").get(); if (ps.exists) online.profile = Object.assign({}, ps.data()); } catch (e) {}
+  if (!db || !online.uid) { online.accReady = true; renderAccount(); renderChip(); return; }
+    online.accReady = false;
+    try { const ps = await db.doc("data/users/" + online.uid + "/profile").get(); if (ps.exists) online.profile = Object.assign({}, ps.data()); online.accReady = true; } catch (e) {}
     const pn = online.profile && cleanName(online.profile.name);
     if (pn && !riderName) setName(pn);
     const pc = online.profile && online.profile.country;
@@ -2964,7 +3459,7 @@ async function loadAccount() {
       try { const k = nameKey(riderName), ns = await db.doc("names/" + k).get(); if (ns.exists && ns.data().uid === online.uid) { online.nameOk = true; online.nameKey = k; } } catch (e) {}
     }
     if (pn && pn !== riderName) online.nameKey = online.nameKey || nameKey(pn);
-    syncStreak(); syncAch();
+    syncStreak(); syncAch(); syncBag();
     renderAccount();
 }
 // Guests play and keep their best on the phone. CLAIM YOUR TIME signs in with Google and posts the run.
@@ -3316,6 +3811,7 @@ function renderAccount() {
 }
 let pickCountry = "", pickJersey = "nation", pickHelmet = "team", pickBike = "classic";
 function redrawPreview() { drawKitPreview($("kitPrev"), kitFor(pickCountry, pickJersey), cleanName($("aName").value), helmetFor(pickHelmet)); }
+const rarTag = o => { const e = document.createElement("em"); e.textContent = o.rarity.toUpperCase(); e.style.color = { common: "#B8C2C5", rare: "#5AB4FF", legendary: "#FFC23A" }[o.rarity]; return e; };
 function renderGear() {
   const jg = $("jGrid"), hg = $("hGrid"), K = kitOf(pickCountry);
   jg.textContent = ""; hg.textContent = "";
@@ -3329,18 +3825,22 @@ function renderGear() {
     jg.appendChild(b);
   }
   for (const H of HELMETS) {
+    if (H.rarity && !gearOpen(H.id)) continue; // chest items stay secret until the rider gets one
     const b = document.createElement("button"); b.className = "cbtn" + (pickHelmet === H.id ? " on" : ""); b.disabled = !gearOpen(H.id);
-    const cv = document.createElement("canvas"); cv.width = 88; cv.height = 68; drawHelmet(cv.getContext("2d"), 44, 44, 24, H, K);
+    const cv = document.createElement("canvas"); cv.width = 88; cv.height = 68; drawHelmet(cv.getContext("2d"), 44, H.extra ? 48 : 44, H.extra ? 21 : 24, H, K);
     const t = document.createElement("b"); t.textContent = H.n.toUpperCase(); b.append(cv, t);
-    if (GEAR_NEEDS[H.id]) { const e = document.createElement("em"); e.textContent = gearOpen(H.id) ? "5 daily wins" : "🔒 win 5 dailies"; b.appendChild(e); }
+    if (H.rarity) b.appendChild(rarTag(H));
+    else if (GEAR_NEEDS[H.id]) { const e = document.createElement("em"); e.textContent = gearOpen(H.id) ? "5 daily wins" : "🔒 win 5 dailies"; b.appendChild(e); }
     b.addEventListener("click", () => { pickHelmet = H.id; renderGear(); redrawPreview(); });
     hg.appendChild(b);
   }
   const bg = $("bGridBikes"); bg.textContent = "";
   for (const B of BIKES) {
+    if (B.rarity && !gearOpen(B.id)) continue;
     const b = document.createElement("button"); b.className = "cbtn" + (pickBike === B.id ? " on" : ""); b.disabled = !gearOpen(B.id);
     const cv = document.createElement("canvas"); cv.width = 112; cv.height = 76; drawBike(cv.getContext("2d"), 56, 36, 46, B);
     const t = document.createElement("b"); t.textContent = B.n.toUpperCase(); b.append(cv, t);
+    if (B.rarity) b.appendChild(rarTag(B));
     if (GEAR_NEEDS[B.id]) { const e = document.createElement("em"); e.textContent = gearOpen(B.id) ? "3 daily wins" : "🔒 win 3 dailies"; b.appendChild(e); }
     b.addEventListener("click", () => { pickBike = B.id; renderGear(); });
     bg.appendChild(b);
@@ -3417,7 +3917,7 @@ async function loadAllRuns() {
       const x = d.data();
       if (!x || typeof x.time !== "number" || typeof x.replay !== "string") continue;
       out.push({ id: d.id, name: cleanName(x.name) || "Rider", country: KIT[x.country] ? x.country : "", time: x.time, replay: x.replay, gear: x.gear || null,
-        date: typeof x.date === "string" ? x.date.slice(0, 40) : "", splits: Array.isArray(x.splits) ? x.splits.filter(v => typeof v === "number").slice(0, 4) : [],
+        date: typeof x.date === "string" ? x.date.slice(0, 40) : "", splits: Array.isArray(x.splits) ? x.splits.filter(v => typeof v === "number").slice(0, 12) : [],
         stats: x.stats && typeof x.stats === "object" && !Array.isArray(x.stats) ? x.stats : {} });
     }
     if (snap.size < 250) break;
@@ -4064,7 +4564,7 @@ function frame(now) {
   }
   if (mode === "replay" && rp) updateReplay(dt);
   else { updateRiderVisual(dt, false); updateCamera(dt, false); }
-  dust.update(dt);
+  dust.update(dt); if (sceneTick) sceneTick(dt);
   updateHud();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -4075,6 +4575,7 @@ buildMap();
 fillMenu();
 initOnline();
 setTimeout(streakOnOpen, 700);
+setTimeout(chestTick, 1500);
 updateRiderVisual(0, true);
 updateCamera(0, true);
 requestAnimationFrame(frame);
