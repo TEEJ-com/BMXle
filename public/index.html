@@ -2518,7 +2518,7 @@ function msToBrisbaneMidnight() { const day = 86400000, t = Date.now() + 10 * 36
 // ---------- race winners ----------
 // When a race ends its leaderboard is locked (the database rules refuse late posts), and whoever is 1st
 // on it won. Each rider's game counts its own wins from those locked boards, so a win can't be faked.
-let raceWinner = "", winsChecked = 0;
+let raceWinner = "", winsChecked = 0, winsAs = ""; // winsAs: who the last check was for ("guest" = nobody signed in yet)
 const WIN_SEEN_KEY = "bmxel:winSeen";
 // Top-8 plates: riders who placed 1st-8th in the race that just ended carry "(3)" etc. next to their name, for the next race only.
 const PREV_RACE = !ARCHIVE && CUR_RACE.ends > Date.now() ? RACES[RACES.indexOf(CUR_RACE) - 1] || null : null;
@@ -2527,22 +2527,39 @@ const plateOf = id => PLATES[id] ? ` (${PLATES[id]})` : "";
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 // Same time = same place, and the next rider skips: 1, 2, 3, 3, 5. rows must be fastest first.
 const tiePlace = (rows, i) => { while (i > 0 && rows[i - 1].time === rows[i].time) i--; return i + 1; };
+// A finished race never changes, so each phone looks up its winner once and remembers it. The race before this one, the race
+// on screen and anything that closed in the past day are always looked up fresh, in case a time gets removed.
+// If a time is ever removed from an older race, change the number in this name and every phone looks them all up again.
+const ENDED_KEEP = "bmxel:ended:1";
+function endedKept() { // { "best-<track>-<date>": [accounts that finished 1st] }. Saved "in the future" = this phone's clock was wrong then: start again.
+  try { const k = JSON.parse(localStorage.getItem(ENDED_KEEP) || "null"); if (k && k.won && k.at <= Date.now() + 600000) return k.won; } catch (e) {}
+  return {};
+}
 async function checkWins(force) {
   if (!online.db || (!force && Date.now() - winsChecked < 60000)) return;
   winsChecked = Date.now();
-  const ended = RACES.filter(r => r.ends <= Date.now());
-  let wins = [];
-  for (const r of ended) {
+  const uid = online.uid, ended = RACES.filter(r => r.ends <= Date.now()), shown = r => r === PREV_RACE || r === CUR_RACE;
+  const kept = endedKept(), winners = new Map(); let added = false; winsAs = uid || "guest";
+  const look = async r => {
+    const col = `best-${r.track}-${raceEdition(r)}`;
+    if (!shown(r) && Array.isArray(kept[col])) { winners.set(r, kept[col]); return; }
     try {
-      const s = await online.db.collection(`best-${r.track}-${raceEdition(r)}`).orderBy("time", "asc").limit(r === PREV_RACE ? 12 : 3).get();
-      const rs = s.docs.map(x => ({ id: x.id, name: x.data().name, time: x.data().time })); if (!rs.length) continue;
+      const s = await online.db.collection(col).orderBy("time", "asc").limit(r === PREV_RACE ? 12 : 3).get();
+      const rs = s.docs.map(x => ({ id: x.id, name: x.data().name, time: x.data().time })); if (!rs.length) return;
       if (r === PREV_RACE) { const P = {}; rs.forEach((x, i) => { const pl = tiePlace(rs, i); if (pl <= 8) P[x.id] = pl; }); PLATES = P; renderBoard(); billboard.redraw(); }
       const won = rs.filter((x, i) => tiePlace(rs, i) === 1); // a tie for 1st: everyone on that time won
       if (r === CUR_RACE) raceWinner = won.map(x => cleanName(x.name)).filter(Boolean).join(" & ");
-      if (online.uid && won.some(x => x.id === online.uid)) wins.push(r);
+      winners.set(r, won.map(x => x.id));
+      if (!shown(r) && Date.now() - r.ends > 86400e3 && !s.metadata.fromCache) { kept[col] = winners.get(r); added = true; } // never save an offline answer
     } catch (e) {}
-  }
-  if (!online.uid) return;
+  };
+  await Promise.all(ended.filter(shown).map(look)); // the plates and the last winner come first
+  if (!uid) return; // guests can't have won a race, so the older ones aren't looked up until they sign in
+  const older = ended.filter(r => !shown(r));
+  for (let i = 0; i < older.length; i += 10) await Promise.all(older.slice(i, i + 10).map(look));
+  if (added) { try { localStorage.setItem(ENDED_KEEP, JSON.stringify({ at: Date.now(), won: kept })); } catch (e) {} }
+  if (uid !== online.uid) return; // signed in or out while this was loading: that starts its own check
+  const wins = ended.filter(r => (winners.get(r) || []).includes(uid));
   winsCount = wins.length;
   achCounts(); achSave(true);
   // pop-ups already shown: kept on this device and on the account, so each one shows once on any device
@@ -3510,6 +3527,7 @@ async function initOnline() {
   loadAttempts(true);
   setTimeout(() => checkWins(true), 2500);
   try { online.uid = user ? await user.id() : null; } catch (e) {}
+  if (online.uid && winsAs === "guest") checkWins(true); // a slow phone checked before it knew who was signed in: check again as this rider
   try { online.canWrite = user ? await user.can("data.write") : null; } catch (e) {}
   try { online.isOwner = user ? !!(await user.isOwner()) : false; } catch (e) {}
   online.user = user;
