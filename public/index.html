@@ -592,7 +592,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.40";</script>
+<script>window.BMXEL_VERSION = "1.41";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -2814,7 +2814,6 @@ function showChest(title, item, msg, look) { // look: "mystery" = the same chest
 }
 // The Beta chest: every rider ACCOUNT that raced BETA SX (18-20 Dec 2026), finished or not, gets the RARE Beta Helmet the next time
 // it is signed in. Guests don't count. BETA_RIDERS is a scrambled list (32-bit FNV-1a) of those accounts: the race is over, so it never changes.
-// Everyone else who opens the game on Thursday 24 Dec (Brisbane time) gets a COMMON Teal helmet.
 const BETA_RIDERS = "W3z+AGiy3gHhov0BYt0KAhLZZgs3EOkLFFA5DYjmfg21574PZqr1EGVpHRJghqMTHYLMFKK2fhXIUV4WhmLdFtwUTyFMSfgh27v0Ik2rJCPt03sjl5DIJGt9kCbyBDon2ZDwKF8CfSnL20krPBV/Kw0emiuj9pQs5BG7Mhpn8jJsZkw0UACjNflItDdVJNk4vg/hOFKx8Tg4mjw5lP9jObkkvDl2jKM7G2P6PMC8LT148Fk/SAPhQBV7oEJafBdIkLAETLW7Fk4RXptOtA9ZT1opuU+bEgZQds0mUQkWt1HGwI1TytoBVh2SP1iTcolZPoGFW5cLIly1PWlcMyubXX1KzV5/LU5fcCRkYUeZzmE6adRkhFKeZQQ1H2fGUWRncxyaZ7A0oGe4/+tnrMpfanxhrm0B6gRwScJJcnFWg3KINSZ1eTTddoAW+nZ9ruR4wHJaeXMYhHm8fzB8EvOTfLAvPn8p60t/lSdtf/nksH8PV2GAd4dbgTqi/YInDnGD3WNyg7GvV4TwVdmEGFy2hWpy6oiVemKLDoBfjugEzo7yDFSU5ktjlmZmopdq19GXuAvOmHk2TJrZWTicBukPnvgnDp8v+7ifvB69nxrtrqDYXLuh4JInojSLrqIwg7Cj7PKApW/rRKZ74uinLSsSqKMHVKhFgn+pB3eBq+oMnq3PvCawSsyksM1uvbBHNyuyBsCYtKZTDrWnAry1BEcXtsraxLck0TC4LDISu6eALL3w/za9ihUtvryAj77ZBl3Ak0HiwBtetsJCxsnCygBnxJhiscR2yiLFHKpCxsjKnMez6iPIjUNlywND8swIJ1zN336uzW+OPs/POmPSvH3a0hNEytd8MoHY1wo33TZr/d0M4Fnel3DS3qegl+EYyJvhxfWh4XgBKuKl+oXiA2wg41WkeeRb1tHmtL2Q5weZoOdxNdTo9Z957YDgMO8ELGHw1Y9Q9O9aLPa9fQz4RPvN+A4Sy/nKjg/7En7b+40+9/tzZgL8cEEq/CiLd/04VVT/";
 let betaSet = null;
 function racedBeta(id) {
@@ -2823,7 +2822,6 @@ function racedBeta(id) {
   let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193) >>> 0;
   return betaSet.has(h);
 }
-const CHEST_DAY = "20261224";
 const chestT0 = Date.now();
 function chestTick() {
   if (mode === "race" || mode === "gate" || mode === "replay") return;
@@ -2831,7 +2829,6 @@ function chestTick() {
   if (!online.accReady && (online.uid || Date.now() - chestT0 < 12000)) return; // wait for the account, so a chest opened on another phone stays opened
   const st = streakChests();
   if (!bag.ch.beta && racedBeta(online.uid)) return giveChest("beta", "BETA CHEST", ITEM.beta, "You raced BETA SX. Crash test approved.");
-  if (attDay() === CHEST_DAY && !bag.ch.beta && !bag.ch["beta-c"]) return giveChest("beta-c", "THURSDAY CHEST", ITEM.teal, "Thanks for riding BMXle this week.");
   // Santa's present: one for every rider account that is signed in while the Christmas track is on. Guests get it as soon as they sign in that day.
   if (online.uid && LIVE_RACE.track === "xmas" && Date.now() < LIVE_RACE.ends && !bag.ch.xmas26) return giveChest("xmas26", "SANTA'S PRESENT", ITEM.santa, "Merry Christmas from BMXle! Only given out on Christmas Day.", "present");
   if (st.length) { const it = pickItem(); if (it) giveChest(st[0], "STREAK CHEST", it, (it.rarity === "legendary" ? "Legendary! Only 1 in 10 chests has one. " : "") + "Keep your streak going for a chest every 3 days.", "mystery"); }
