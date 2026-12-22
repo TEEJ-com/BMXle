@@ -271,7 +271,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .wjer{width:120px;height:64px;margin:12px auto 4px;background:#fff;border-radius:10px 10px 6px 6px;display:flex;flex-direction:column;justify-content:center;padding:14px 0;box-sizing:border-box}
 .wjer i{display:block;height:6px}
 .wpop .btn{margin-top:8px}
-.spop{position:relative;overflow:hidden;padding:26px 20px 18px;background:radial-gradient(120% 70% at 50% 0%,rgba(232,96,60,.38),rgba(16,28,33,.97) 62%);border-color:#e8603c}
+.spop{position:relative;overflow:hidden auto;padding:26px 20px 18px;background:radial-gradient(120% 70% at 50% 0%,rgba(232,96,60,.38),rgba(16,28,33,.97) 62%);border-color:#e8603c}
 .flame{font-size:96px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,140,40,.85)) drop-shadow(0 0 40px rgba(232,96,60,.6));animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
 .spop.lost .flame{filter:grayscale(1) brightness(.7);animation:none}
 @keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}25%{transform:scale(1.06,1.1) rotate(2deg)}50%{transform:scale(.97,1.03) rotate(-1deg)}75%{transform:scale(1.04,1.07) rotate(1.5deg)}}
@@ -291,6 +291,10 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .week .now i{box-shadow:0 0 0 3px rgba(255,209,102,.55)}
 .week .on{color:#ffb347}
 .smsg{font-size:15px;line-height:1.45;color:#e3e8e9;margin:10px 4px 4px}
+@media (max-width:350px){.week{gap:2px}.week i{width:28px;height:28px}}
+/* phone turned sideways: the flame or trophy on the left, everything else on the right, so the buttons always fit */
+@media (max-height:480px) and (min-width:560px){#streakPop .spop{width:min(100%,640px);display:grid;grid-template-columns:150px 1fr;column-gap:20px;align-items:center;padding:12px 20px}#streakPop .spop>*{grid-column:2}#streakPop .spop .flame{grid-area:1/1/3/2;font-size:72px}#streakPop .spop .sn{grid-area:3/1/4/2;font-size:60px;margin:0}#streakPop .spop .sl{grid-area:4/1/5/2;font-size:19px;letter-spacing:2px}#streakPop .spop .week{margin:0 0 6px}#streakPop .spop .smsg{margin:4px 0;font-size:14px}#streakPop .spop .btn{margin-top:6px}
+.wpop{width:min(100%,640px);display:grid;grid-template-columns:130px 1fr;column-gap:20px;align-items:center;padding:12px 20px}.wpop>*{grid-column:2}.wpop .flame{grid-area:1/1/7/2;font-size:88px}.wpop .sn{font-size:56px;margin:0}.wpop .sl{font-size:22px;letter-spacing:2px}.wpop .wjer{margin:6px auto 2px}.wpop .smsg{margin:6px 0;font-size:14px}.wpop .btn{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){.flame,.sn.pop{animation:none}}
 #achDrop{position:fixed;left:50%;top:0;z-index:20;display:flex;align-items:center;gap:12px;width:min(92vw,360px);box-sizing:border-box;padding:12px 16px;margin-top:calc(env(safe-area-inset-top) + 10px);border-radius:16px;background:#1d3d39;border:2px solid #ffd166;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translate(-50%,-160%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
 #achDrop.show{transform:translate(-50%,0)}
@@ -403,6 +407,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="schest" id="spChest"></div>
     <p class="smsg" id="spMsg"></p>
     <button class="btn ride" id="spGo">CONTINUE</button>
+    <button class="btn" id="spLater" hidden>NOT NOW</button>
   </div>
 </div>
 <div id="achDrop" aria-live="polite"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></i><div><span>ACHIEVEMENT UNLOCKED</span><b id="achDropName"></b><em id="achDropHint"></em></div></div>
@@ -527,7 +532,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="title" style="font-size:clamp(30px,9vw,40px);margin-bottom:8px">HOW TO PLAY</div>
     <ul class="how">
       <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey. Tap CLAIM YOUR TIME after a run to put it on the leaderboard.</li>
-      <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁, then every 3 days after that (day 10, 13, 16…). Miss a day and it goes back to 7. Days change at midnight Brisbane time.</li>
+      <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁, then every 3 days after that (day 10, 13, 16…). Sign in with Google to open your chests. Miss a day and it goes back to 7. Days change at midnight Brisbane time.</li>
       <li><b>ACHIEVEMENTS</b> — tap the trophy at the top of the menu to see them all. New ones drop down from the top when you earn them (never mid-race). Sign in and they stay on your rider account.</li>
       <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the gate drops for a snap start.</li>
       <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
@@ -592,7 +597,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.41";</script>
+<script>window.BMXEL_VERSION = "1.42";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -691,11 +696,11 @@ const BX_O = { hill: BX.hill, turns: [-1, 1, -1], lens: BX.lens, finish: BX.fini
 // three even rollers: manual into it and through it, or jump the first and clear all three.
 const AT = (f, x) => [f[0], x, f[2]]; // a BETA SX / JAWS obstacle, moved to a new spot
 const J_DSD = SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]]);
-const R_TRIPLE = lbl => SEQ(lbl, [["lip", 1.3, 0.5], ["down", 2.6, 0.2], ["up", 1.3, 2.6], ["down", 2.6, 0.2], ["up", 1.3, 2.6], ["top", 0.3], ["down", 9, 0]]);
+const R_TRIPLE = (lbl, w = 2.6) => SEQ(lbl, [["lip", 1.3, 0.5], ["down", w, 0.2], ["up", 1.3, w], ["down", w, 0.2], ["up", 1.3, w], ["top", 0.3], ["down", 9, 0]]);
 const DUNES = trackDef("dunes", "DUNES", "Desert", Object.assign({}, BX_O, { theme: "desert", s: [
-  [["seq", 25, SEQ("MANUAL ROLLER", [["lip", 0.75, 0.32], ["gap", 9, 0.4, 0.75], ["down", 6, 0]])], ["seq", 44, SEQ("ROLLER TABLE", [["lip", 0.9, 0.5, { pump: 1 }], ["gap", 2.5, 0.1, 1.3], ["top", 2.7], ["down", 11, 0]])], ["seq", 68, SEQ("TALL TRIPLE STEP-UP", [["lip", 1.6, 0.6], ["gap", 3.6, 0.25, 1.5, { mid: 1 }], ["top", 2], ["down", 13, 0]])]],
-  [["seq", 6, R_TRIPLE("MANUAL TRIPLE")], ["deep", 38, { h: 1.7, gap: 3.2 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
-  [BX.s3.pre[0], BX.s3.pre[1], ["sts", 57, {}], ["rollers", 84, { n: 2, len: 5.5, h: 0.55 }]],
+  [["seq", 25, SEQ("MANUAL ROLLER", [["lip", 0.75, 0.32], ["gap", 9, 0.4, 0.75], ["down", 6, 0]])], ["seq", 44, SEQ("ROLLER TABLE", [["lip", 0.9, 0.5, { pump: 1 }], ["gap", 2.5, 0.1, 1.3], ["top", 2.7], ["down", 11, 0]])], ["seq", 68, SEQ("TALL TRIPLE STEP-UP", [["lip", 1.6, 0.6], ["gap", 3.2, 0.25, 1.5, { mid: 1 }], ["top", 2], ["down", 13, 0]])]],
+  [["seq", 6, R_TRIPLE("MANUAL TRIPLE", 2.35)], ["deep", 38, { h: 1.7, gap: 2.8 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
+  [BX.s3.pre[0], ["seq", 35.15, SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]])], ["sts", 57, {}], ["rollers", 84, { n: 2, len: 5.5, h: 0.55 }]],
   [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]] }));
 // SUMMIT (snow mountain): BETA SX's layout on a downhill slope, like a mountain bike track. Bigger first double with a long lander,
 // and straight 2 opens with a step-up double you have to jump (no step-down after it).
@@ -709,7 +714,7 @@ const SUMMIT = trackDef("summit", "SUMMIT", "Downhill", Object.assign({}, BX_O, 
 // COASTLINE (beach): straight 3 splits in two after a deep double. Stay right for the JUMP LINE, or steer across for the RHYTHM LINE.
 const COAST_O = Object.assign({}, BX_O, { theme: "beach" });
 const COAST_S = s3 => [
-  [["seq", 24, SEQ("TALL TABLE", [["lip", 2.6, 0.55], ["top", 5], ["down", 14, 0]])], ["rollers", 55, { n: 4, len: 6.5, h: 0.65 }], ["double", 84, { h: 1.3, gap: 4, land: 8 }]],
+  [["seq", 24, SEQ("TALL TABLE", [["lip", 2.6, 0.55], ["top", 5], ["down", 17, 0]])], ["rollers", 55, { n: 4, len: 6.5, h: 0.65 }], ["double", 84, { h: 1.3, gap: 3.8, land: 8 }]],
   [BX.s4[0], ["table", 36, { h: 1.5, top: 4, land: 10 }], ["seq", 58, J_DSD], ["roller", 76, { len: 4.5, h: 0.5 }]],
   [["deep", 7, { h: 1.7, gap: 3.2 }]].concat(s3),
   [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]];
@@ -726,10 +731,10 @@ const EMBER = trackDef("ember", "EMBER", "Forest", Object.assign({}, BX_O, { the
 const NEON = trackDef("neon", "NEON", "City", Object.assign({}, BX_O, { theme: "city", width: 9, s: [
   // a tall step-up, tabletop, step-down: jump up onto the high deck, ride across it, jump off the far edge down to the lander
   [["seq", 24, SEQ("TALL STEP-UP TABLE", [["lip", 1.6, 0.62], ["gap", 4.5, 0.3, 3], ["top", 8], ["down", 16.8, 0]])],
-    ["pit", 60, { h: 1.6, gap: 4.8, land: 9 }], ["roller", 80, { len: 6, h: 0.7 }]],
+    ["pit", 58.5, { h: 1.6, gap: 4.2, land: 11.5 }], ["roller", 80, { len: 6, h: 0.7 }]],
   [AT(BX.s2.pro[0], 6.5), ["deep", 38, { h: 1.7, gap: 3.2 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
-  [AT(BX.s2.pre[0], 7), ["rollers", 38, { n: 3, len: 6.5, h: 0.65 }], ["seq", 60, SEQ("STEP-UP STEP-DOWN", [["lip", 1.2, 0.6, { pump: 1 }], ["gap", 3.8, 0.45, 1.6], ["top", 0.4], ["down", 9, 0]])], ["double", 80, { h: 1.3, gap: 4, land: 8 }]],
-  [AT(BX.s4[2], 6.5), ["pit", 28, { h: 1.7, gap: 5.4 }], AT(BX.s4[1], 52)]] }));
+  [AT(BX.s2.pre[0], 7), ["rollers", 38, { n: 3, len: 6.5, h: 0.65 }], ["seq", 60, SEQ("STEP-UP STEP-DOWN", [["lip", 1.2, 0.6, { pump: 1 }], ["gap", 3.3, 0.45, 1.6], ["top", 0.4], ["down", 9, 0]])], ["double", 80, { h: 1.3, gap: 3.7, land: 8 }]],
+  [AT(BX.s4[2], 6.5), ["pit", 33, { h: 1.6, gap: 4 }], AT(BX.s4[1], 55.5)]] }));
 // RIDGELINE (autumn): daily track after SUMMIT. Every lander is one smooth slope.
 const RIDGE = trackDef("ridge", "RIDGELINE", "Supercross", { hill: 8, turns: [1, -1, 1], theme: "autumn", lens: [112, 100, 104, 90], finish: 82, s: [
   [["seq", 25, SEQ("BIG TABLE", [["lip", 1.8, 0.5], ["top", 6], ["down", 13, 0]])],
@@ -827,6 +832,9 @@ const RACES = [
   { track: "ember", name: "EMBER", ends: Date.UTC(2026, 11, 27, 14, 0, 0) }, // midnight Sunday 27 Dec
   { track: "neon", name: "NEON", ends: Date.UTC(2026, 11, 28, 14, 0, 0) }, // midnight Monday 28 Dec
   { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 29, 14, 0, 0) }, // midnight Tuesday 29 Dec
+  { track: "serpent", name: "SERPENT", ends: Date.UTC(2026, 11, 30, 14, 0, 0) }, // midnight Wednesday 30 Dec
+  { track: "volcano", name: "VOLCANO", ends: Date.UTC(2026, 11, 31, 14, 0, 0) }, // midnight Thursday 31 Dec
+  { track: "moon", name: "MOONBASE", ends: Date.UTC(2027, 0, 1, 14, 0, 0) }, // midnight Friday 1 Jan
 ];
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
@@ -2743,10 +2751,37 @@ function showStreakPop(kind, n) {
     : kind === "grew" ? (n === 1 ? "Streak started! Come back tomorrow to keep it going." : `Streak extended! Come back tomorrow to make it ${n + 1}.`)
     : cur && cur.d === today ? `You've raced today. Come back tomorrow to make it ${n + 1}.`
     : `Finish a full run today to make it ${n + 1}, or your streak ends at midnight.`;
-  $("spGo").textContent = streakChests().length ? "OPEN YOUR CHEST" : kind === "open" && !(cur && cur.d === today) ? "LET'S RACE" : "CONTINUE";
-  box.hidden = false;
+  spRace = kind === "open" && !(cur && cur.d === today); $("spGo").disabled = false;
+  box.hidden = false; renderSpGo();
 }
-$("spGo").addEventListener("click", () => { $("streakPop").hidden = true; chestTick(); });
+// Streak chests open on a rider account. A guest keeps their streak, and on a chest day the button signs them in for it.
+let spRace = false, chestAsked = false;
+const isGuest = () => !!online.accReady && !online.uid && !!online.user && typeof online.user.signIn === "function";
+function renderSpGo() {
+  if ($("streakPop").hidden) return;
+  const wait = streakChests().length > 0, ask = wait && isGuest(), was = !$("spLater").hidden;
+  $("spGo").textContent = ask ? "SIGN IN FOR YOUR CHEST" : wait && (online.uid || (!online.accReady && online.state !== "off")) ? "OPEN YOUR CHEST" : spRace ? "LET'S RACE" : "CONTINUE";
+  $("spLater").hidden = !ask;
+  if (ask && !was) { chestAsked = true; $("spMsg").textContent = "Your chest is ready! Sign in with Google to open it. It's yours for as long as your streak lasts."; }
+}
+$("spGo").addEventListener("click", () => { if (!$("spLater").hidden) { chestSignIn(); return; } $("streakPop").hidden = true; chestTick(); });
+$("spLater").addEventListener("click", () => { $("streakPop").hidden = true; });
+async function chestSignIn() {
+  const go = $("spGo"), say = m => { $("spMsg").textContent = m; };
+  if (IN_APP) { say(IN_APP_MSG.replace(/ Times you set.*$/, "")); return; }
+  const claim = mode === "done" && lastRun && !lastRun.posted; // the run they just finished goes on the board too, as it does for any signed-in rider
+  if (claim) try { localStorage.setItem(PENDING_KEY, JSON.stringify({ track: TRACK_DEF.id, at: Date.now(), run: lastRun })); } catch (e) {}
+  const redirect = signInSlow; go.disabled = true; say(redirect ? "Going to Google…" : "Signing in…");
+  signInStarted(go, say);
+  let uid = null;
+  try { uid = await online.user.signIn({ redirect }); signInEnded(); }
+  catch (e) { signInEnded(); go.disabled = false; say(/popup-closed|cancelled/.test((e && e.code) || "") ? "Sign-in cancelled. Your chest is still waiting." : "Couldn't sign in. Try again."); return; }
+  go.disabled = false;
+  if (!uid) return; // the page is going to Google; the chest opens when it comes back
+  await afterSignIn();
+  $("streakPop").hidden = true; chestTick();
+  if (claim) await claimPending(true);
+}
 // ---------- chests: common / rare / legendary ----------
 // bag.it = the items this rider owns, bag.ch = the chests already opened (both id -> time). Kept on the phone, and in
 // their own field of the rider profile for signed-in riders, so an item can't be lost by an older version of the game.
@@ -2831,6 +2866,7 @@ function chestTick() {
   if (!bag.ch.beta && racedBeta(online.uid)) return giveChest("beta", "BETA CHEST", ITEM.beta, "You raced BETA SX. Crash test approved.");
   // Santa's present: one for every rider account that is signed in while the Christmas track is on. Guests get it as soon as they sign in that day.
   if (online.uid && LIVE_RACE.track === "xmas" && Date.now() < LIVE_RACE.ends && !bag.ch.xmas26) return giveChest("xmas26", "SANTA'S PRESENT", ITEM.santa, "Merry Christmas from BMXle! Only given out on Christmas Day.", "present");
+  if (st.length && !online.uid) { if (isGuest() && !chestAsked) showStreakPop("open", readStreak().n); return; }
   if (st.length) { const it = pickItem(); if (it) giveChest(st[0], "STREAK CHEST", it, (it.rarity === "legendary" ? "Legendary! Only 1 in 10 chests has one. " : "") + "Keep your streak going for a chest every 3 days.", "mystery"); }
 }
 setInterval(chestTick, 5000); // also catches a sign-in, or a phone left open past midnight
@@ -3093,8 +3129,7 @@ function onFinish(t) {
   postRun(lastRun);
   logTry(true, t);
   if (online.db && online.uid) {
-    const pr = online.profile || {};
-    saveProfile({ name: riderName || pr.name || "", runs: (pr.runs || 0) + 1, crashes: (pr.crashes || 0) + s.crashes, lastRide: new Date().toISOString() });
+    saveProfile(pr => ({ name: riderName || pr.name || "", runs: (pr.runs || 0) + 1, crashes: (pr.crashes || 0) + s.crashes, lastRide: new Date().toISOString() }));
   }
   beep(880, 0.12, 0.08, "triangle"); setTimeout(() => beep(1175, 0.25, 0.08, "triangle"), 130);
 }
@@ -3398,8 +3433,11 @@ async function claimNameOnce(name) {
   online.nameOk = true; online.nameKey = key;
   return { ok: true };
 }
+let heldSaves = []; // saves made before the account loaded; they go in once it has
 async function saveProfile(patch) {
   if (!online.db || !online.uid) return;
+  if (!online.accReady) { heldSaves.push(patch); return; } // the account hasn't loaded yet: saving now would wipe what's in it
+  if (typeof patch === "function") patch = patch(online.profile || {});
   const base = online.profile || { created: online.joined || new Date().toISOString(), runs: 0, crashes: 0 };
   online.profile = Object.assign({}, base, patch); // kept even if the save waits, so no run goes uncounted
   writeProfile(3);
@@ -3453,8 +3491,9 @@ async function initOnline() {
 async function loadAccount() {
   const db = online.db;
   online.profile = null; online.nameOk = false; online.nameKey = "";
-  if (!db || !online.uid) { online.accReady = true; renderAccount(); renderChip(); return; }
-    online.accReady = false;
+  if (!db || !online.uid) { online.accReady = true; online.joined = ""; heldSaves = []; renderAccount(); renderChip(); renderSpGo(); return; }
+    const uid = online.uid; online.accReady = false;
+    try { online.joined = online.user && online.user.joined ? await online.user.joined() : ""; } catch (e) { online.joined = ""; }
     try { const ps = await db.doc("data/users/" + online.uid + "/profile").get(); if (ps.exists) online.profile = Object.assign({}, ps.data()); online.accReady = true; } catch (e) {}
     const pn = online.profile && cleanName(online.profile.name);
     if (pn && !riderName) setName(pn);
@@ -3464,8 +3503,13 @@ async function loadAccount() {
       try { const k = nameKey(riderName), ns = await db.doc("names/" + k).get(); if (ns.exists && ns.data().uid === online.uid) { online.nameOk = true; online.nameKey = k; } } catch (e) {}
     }
     if (pn && pn !== riderName) online.nameKey = online.nameKey || nameKey(pn);
-    syncStreak(); syncAch(); syncBag();
-    renderAccount();
+    if (online.accReady) {
+      if (online.profile && online.joined) online.profile.created = online.joined; // puts right a sign-up day that an old save reset
+      syncStreak(); syncAch(); syncBag(); // the phone and the account join together, so only the other held saves are still needed
+      const held = heldSaves; heldSaves = [];
+      for (const h of held) { if (typeof h === "function") { saveProfile(h); continue; } const { streak, ach: a, bag: b, ...rest } = h; if (Object.keys(rest).length) saveProfile(rest); }
+    } else setTimeout(() => { if (online.uid === uid && !online.accReady) loadAccount(); }, 15000); // bad signal: try again
+    renderAccount(); renderSpGo();
 }
 // Guests play and keep their best on the phone. CLAIM YOUR TIME signs in with Google and posts the run.
 const PENDING_KEY = "bmxel:pendingClaim";
@@ -3479,8 +3523,7 @@ function signInStarted(btn, show) {
 }
 function signInEnded() { clearTimeout(signInTimer); }
 async function afterSignIn() {
-  online.uid = await online.user.id(); online.canWrite = await online.user.can("data.write");
-  try { online.joined = online.user.joined ? await online.user.joined() : ""; } catch (e) { online.joined = ""; }
+  online.accReady = false; online.uid = await online.user.id(); online.canWrite = await online.user.can("data.write");
   setTimeout(() => checkWins(true), 1500);
   online.isOwner = !!(await online.user.isOwner()); online.email = await online.user.email();
   online.myRank = null; online.myTime = null;
