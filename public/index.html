@@ -198,11 +198,12 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .cpop::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 38%,color-mix(in srgb,var(--rc) 70%,transparent),transparent 72%);opacity:.25;transition:opacity .5s}
 .cpop.open::before{opacity:1}.cpop.open{border-color:var(--rc);box-shadow:0 0 46px color-mix(in srgb,var(--rc) 55%,transparent)}
 .cpop>*{position:relative}
-.cpop.mystery{--rc:#E8603C}
+.cpop.mystery{--rc:#E8603C}.cpop.present{--rc:#D7263D}
 .cpop.common{--rc:#9AA6A9}
 .cpop.rare{--rc:#2F8CFF;--b1:#3F6FA8;--b2:#22436E;--l1:#5A8FCB;--l2:#2C5588;--st:#C9D6E2;--ol:#0D1B2E}
 .cpop.legendary{--rc:#FFB21E;--b1:#F0B92B;--b2:#B87C0C;--l1:#FFD65C;--l2:#D39A1C;--st:#6B2D9B;--ol:#4A2C00}
 .cpop.mystery{--b1:#8B5A2B;--b2:#5E3A18;--l1:#A26A34;--l2:#6E4520;--st:#E8603C;--ol:#2A1A0C}
+.cpop.present{--b1:#D7263D;--b2:#9C1426;--l1:#E8394F;--l2:#B81A2E;--st:transparent;--ol:#4A0710}
 .cpTitle{font:italic 26px/1.05 Anton,Impact,sans-serif;color:#fff;letter-spacing:.5px}
 .cpRar{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--rc);font:700 12px/1 "Space Mono",monospace;letter-spacing:.2em;color:#fff;margin-bottom:8px;opacity:0}
 .cpop.common .cpRar,.cpop.legendary .cpRar{color:#14191c}
@@ -211,7 +212,12 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .cpChest{position:absolute;left:50%;bottom:8px;width:132px;height:104px;margin-left:-66px;cursor:pointer}
 .cpBox{position:absolute;bottom:0;left:0;right:0;height:64px;border-radius:6px;background:linear-gradient(90deg,transparent 18px,var(--st) 18px 30px,transparent 30px 94px,var(--st) 94px 106px,transparent 106px),linear-gradient(var(--b1),var(--b2));border:4px solid var(--ol);box-shadow:inset 0 5px 0 rgba(255,255,255,.18)}
 .cpBox i{position:absolute;left:50%;top:-6px;width:20px;height:26px;margin-left:-10px;border-radius:4px;background:#F2C230;border:3px solid var(--ol)}
-.cpop.legendary:not(.mystery) .cpBox i{background:#D7263D}
+.cpop.legendary:not(.mystery):not(.present) .cpBox i{background:#D7263D}
+/* Santa's present: gold ribbon down the front, and a bow on the lid */
+.cpop.present .cpBox i{top:0;bottom:0;height:auto;width:22px;margin-left:-11px;border:0;border-radius:0;background:linear-gradient(90deg,#D99A1C,#FFD65C 45%,#D99A1C)}
+.cpop.present .cpLid{border-radius:6px;height:30px;background:linear-gradient(90deg,transparent calc(50% - 11px),#FFD65C calc(50% - 11px) calc(50% + 11px),transparent calc(50% + 11px)),linear-gradient(var(--l1),var(--l2))}
+.cpop.present .cpLid::before,.cpop.present .cpLid::after{content:"";position:absolute;bottom:26px;width:40px;height:26px;border:7px solid #FFD65C;box-sizing:border-box;filter:drop-shadow(0 2px 0 #8A5A08)}
+.cpop.present .cpLid::before{right:50%;border-radius:60% 40% 10% 60%;transform:rotate(14deg)}.cpop.present .cpLid::after{left:50%;border-radius:40% 60% 60% 10%;transform:rotate(-14deg)}
 .cpLid{position:absolute;bottom:60px;left:-4px;right:-4px;height:42px;border-radius:26px 26px 4px 4px;background:linear-gradient(90deg,transparent 22px,var(--st) 22px 34px,transparent 34px 98px,var(--st) 98px 110px,transparent 110px),linear-gradient(var(--l1),var(--l2));border:4px solid var(--ol);box-shadow:inset 0 5px 0 rgba(255,255,255,.22);transform-origin:8% 100%}
 #cpItem{position:absolute;left:50%;top:0;width:240px;height:168px;margin-left:-120px;opacity:0;transform:translateY(70px) scale(.25);pointer-events:none}
 .cpSparks i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:2px;background:color-mix(in srgb,var(--rc) 70%,#fff);opacity:0}
@@ -586,7 +592,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.39";</script>
+<script>window.BMXEL_VERSION = "1.40";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -1913,7 +1919,7 @@ const HELMETS = [
   { id: "viking", n: "Viking", c: "#8D979E", s: "#C79A3A", extra: "horns", rarity: "legendary" },
   { id: "mohawk", n: "Mohawk", c: "#15181B", s: "#FF2FA0", extra: "mohawk", rarity: "legendary" },
   { id: "galaxy", n: "Galaxy", c: "#2A1760", s: "#54E0FF", pat: "galaxy", extra: "ring", glow: 0x3a2a66, rarity: "legendary" },
-  { id: "santa", n: "Santa", c: "#D7263D", s: "#FFFFFF", extra: "santa", rarity: "legendary" },
+  { id: "santa", n: "Santa", c: "#D7263D", s: "#FFFFFF", extra: "santa", rarity: "legendary", only: true }, // Santa's present on the Christmas track only, never in a chest
 ];
 const HELMET = Object.fromEntries(HELMETS.map(h => [h.id, h]));
 // bikes are cosmetic only: every bike rides exactly the same
@@ -2778,18 +2784,18 @@ function pickItem(rarity) {
   for (const q of [rarity, "rare", "common", "legendary"]) { const f = free(q); if (f.length) return f[Math.floor(Math.random() * f.length)]; }
   return null;
 }
-function giveChest(chestId, title, item, msg, secret) {
+function giveChest(chestId, title, item, msg, look) {
   bag.it[item.id] = bag.it[item.id] || Date.now(); if (chestId) bag.ch[chestId] = Date.now(); bagSave(true); // it's theirs before the lid moves, so closing the game can't lose it
-  showChest(title, item, msg, secret);
+  showChest(title, item, msg, look);
 }
 const chestBuzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
-function showChest(title, item, msg, secret) { // secret: the chest looks the same whatever is inside, its colour bursts out with the item
-  const card = $("cpCard"), go = $("cpGo"), keep = $("cpKeep"); card.className = "cpop " + (secret ? "mystery" : item.rarity); void card.offsetWidth;
+function showChest(title, item, msg, look) { // look: "mystery" = the same chest whatever is inside, its colour bursts out with the item. "present" = a wrapped present. Otherwise the item's own tier
+  const card = $("cpCard"), go = $("cpGo"), keep = $("cpKeep"); card.className = "cpop " + (look || item.rarity); void card.offsetWidth;
   $("cpTitle").textContent = title; $("cpRar").textContent = item.rarity.toUpperCase(); $("cpName").textContent = item.n.toUpperCase() + (item.kind === "bike" ? " BIKE" : / helmet$/i.test(item.n) ? "" : " HELMET"); $("cpMsg").textContent = msg;
   const cv = $("cpItem"), g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(3, 0, 0, 3, 0, 0);
   if (item.kind === "bike") drawBike(g, 150, 118, 112, item.o); else drawHelmet(g, 150, 142, item.o.extra ? 64 : 78, item.o, kitOf(riderCountry || "AUS"));
   $("cpSparks").innerHTML = Array.from({ length: item.rarity === "legendary" ? 26 : item.rarity === "rare" ? 16 : 8 }, (_, i, a) => { const t = (i / 26 + Math.random() * 0.1) * 6.283 * (26 / (item.rarity === "legendary" ? 26 : item.rarity === "rare" ? 16 : 8)), d = 90 + Math.random() * 80; return `<i style="--x:${(Math.cos(t) * d).toFixed(0)}px;--y:${(Math.sin(t) * d - 30).toFixed(0)}px"></i>`; }).join("");
-  go.textContent = "TAP TO OPEN"; go.disabled = false; keep.hidden = true; $("chestPop").hidden = false; beep(523, 0.12, 0.06, "triangle");
+  go.textContent = look === "present" ? "TAP TO UNWRAP" : "TAP TO OPEN"; go.disabled = false; keep.hidden = true; $("chestPop").hidden = false; beep(523, 0.12, 0.06, "triangle");
   let step = 0; const close = () => { $("chestPop").hidden = true; card.className = "cpop"; setTimeout(chestTick, 500); };
   const open = () => {
     if (step) return; step = 1; go.disabled = true;
@@ -2826,7 +2832,9 @@ function chestTick() {
   const st = streakChests();
   if (!bag.ch.beta && racedBeta(online.uid)) return giveChest("beta", "BETA CHEST", ITEM.beta, "You raced BETA SX. Crash test approved.");
   if (attDay() === CHEST_DAY && !bag.ch.beta && !bag.ch["beta-c"]) return giveChest("beta-c", "THURSDAY CHEST", ITEM.teal, "Thanks for riding BMXle this week.");
-  if (st.length) { const it = pickItem(); if (it) giveChest(st[0], "STREAK CHEST", it, (it.rarity === "legendary" ? "Legendary! Only 1 in 10 chests has one. " : "") + "Keep your streak going for a chest every 3 days.", true); }
+  // Santa's present: one for every rider account that is signed in while the Christmas track is on. Guests get it as soon as they sign in that day.
+  if (online.uid && LIVE_RACE.track === "xmas" && Date.now() < LIVE_RACE.ends && !bag.ch.xmas26) return giveChest("xmas26", "SANTA'S PRESENT", ITEM.santa, "Merry Christmas from BMXle! Only given out on Christmas Day.", "present");
+  if (st.length) { const it = pickItem(); if (it) giveChest(st[0], "STREAK CHEST", it, (it.rarity === "legendary" ? "Legendary! Only 1 in 10 chests has one. " : "") + "Keep your streak going for a chest every 3 days.", "mystery"); }
 }
 setInterval(chestTick, 5000); // also catches a sign-in, or a phone left open past midnight
 function streakOnOpen() {
