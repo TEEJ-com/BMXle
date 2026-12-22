@@ -462,6 +462,8 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .brow .g{font:700 11px/1 "Space Mono",monospace;color:#aab5b8;min-width:50px;text-align:right}
 .wk{margin:14px 0 4px;padding:12px 10px 10px;border-radius:14px;background:rgba(255,209,102,.07);box-shadow:inset 0 0 0 1.5px rgba(255,209,102,.4)}
 .wk[hidden]{display:none}
+#wkBtn::after{content:"";display:inline-block;width:.38em;height:.38em;margin-left:.6em;border:solid currentColor;border-width:0 .13em .13em 0;transform:translateY(-.22em) rotate(45deg)}
+#wkBtn[aria-expanded="true"]::after{transform:translateY(0) rotate(225deg)}
 .wkh{font:24px/1 "Anton",Impact,sans-serif;letter-spacing:.8px;color:#ffd166;text-align:center}
 .wks{margin:6px 0 9px;font-size:12.5px;line-height:1.35;color:#c9d1d3;text-align:center}
 .wkl{display:grid;gap:4px;text-align:left}
@@ -477,6 +479,8 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .wkr .d i{font:700 9px/1 -apple-system,system-ui,sans-serif;font-style:normal;color:#aab5b8;margin-right:3px}
 .wkr .d.w{background:#ffd166;color:#10161a}.wkr .d.w i{color:#5b4a14}
 .wkr .d.o{background:rgba(255,255,255,.04)}.wkr .d.o i{margin:0;color:#6f7b7f}
+.wkr .d.lv{box-shadow:0 0 0 1.5px #7cc7ad}
+.wkv{margin-top:6px;font:700 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.7px;color:#7cc7ad}
 .wkb{pointer-events:auto;display:block;margin:9px auto 0;padding:8px 14px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:var(--cream);font:13px/1 "Anton",Impact,sans-serif;letter-spacing:.8px}
 .wkb[hidden]{display:none}
 .bempty{padding:18px 8px;text-align:center;color:#c9d1d3;font-size:14px}
@@ -576,6 +580,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="bme" id="bMe" hidden></div>
     <div class="blist" id="bList"></div>
     <button class="btn" id="watchBtn" disabled>WATCH THE TOP 3</button>
+    <button class="btn alt" id="wkBtn" aria-expanded="false" aria-controls="wkBox">WEEKLY LEADERBOARD</button>
     <div class="wk" id="wkBox" hidden>
       <div class="wkh" id="wkTitle">THIS WEEK'S TOP 8</div>
       <div class="wks" id="wkSub"></div>
@@ -3832,7 +3837,7 @@ function renderBoard() {
     } else row.append(document.createElement("span"), document.createElement("span"));
     list.appendChild(row);
   });
-  if ($("wkBox").hidden && Date.now() - wkTried > 15000) loadWeek(); // the board was opened before the database connected
+  const wkNow = st + rows.slice(0, 12).map(r => r.id + r.time + r.name).join(); if (wkNow !== wkRows) { wkRows = wkNow; loadWeek(); } // today's top 8 moved, so the week did too
   $("watchBtn").disabled = !rows.length;
   $("watchBtn").textContent = rows.length >= 3 || !rows.length ? "WATCH THE TOP 3" : `WATCH THE TOP ${rows.length}`;
   const everyone = online.total != null ? online.total : rows.length;
@@ -3847,17 +3852,19 @@ function renderBoard() {
 }
 // ---------- weekly top 8 ----------
 // Monday to Sunday (Brisbane race days). Every finished race pays 8 points for 1st down to 1 for 8th; riders tied for a
-// place all get that place's points. Worked out from the locked daily boards, so points can't be faked. No daily plates here.
+// place all get that place's points. Worked out from the daily boards, so points can't be faked. Today's race counts as it
+// stands right now, marked LIVE, and locks in when it closes. No daily plates here.
 const WK_FIRST = Date.UTC(2026, 11, 21, 14), WK_DAY = 86400000, WK_DEMO = null;
 const wkDow = r => (new Date(r.ends).getUTCDay() + 6) % 7, wkStart = r => r.ends - wkDow(r) * WK_DAY; // the Monday race's closing time
 const WK_KEEP = "bmxel:wk:", wkMem = {};
-let wkBack = false, wkBusy = false, wkTried = 0;
+let wkOpen = false, wkBack = false, wkBusy = false, wkAgain = false, wkRows = null;
+const wkTop = rs => rs.map((x, i) => ({ i: x.id, n: cleanName(x.name) || "Rider", c: x.country || "", p: tiePlace(rs, i) })).filter(x => x.p <= 8);
 async function wkRace(r) { // the top 8 of one finished race: [{ i: account, n: name, c: country, p: place }]
   const ed = raceEdition(r); if (wkMem[ed]) return wkMem[ed];
   try { const k = JSON.parse(localStorage.getItem(WK_KEEP + ed) || "null"); if (k && Date.now() - k.at < WK_DAY) return (wkMem[ed] = k.top); } catch (e) {}
   const q = await online.db.collection(`best-${r.track}-${ed}`).orderBy("time", "asc").limit(12).get();
-  const rs = q.docs.map(x => ({ id: x.id, name: x.data().name, country: x.data().country, time: x.data().time }));
-  const top = rs.map((x, i) => ({ i: x.id, n: cleanName(x.name) || "Rider", c: x.country || "", p: tiePlace(rs, i) })).filter(x => x.p <= 8);
+  const top = wkTop(q.docs.map(x => ({ id: x.id, name: x.data().name, country: x.data().country, time: x.data().time })));
+  if (Date.now() - r.ends < 600000) return top; // only just closed: read it fresh until it has settled
   try { localStorage.setItem(WK_KEEP + ed, JSON.stringify({ at: Date.now(), top })); } catch (e) {}
   return (wkMem[ed] = top);
 }
@@ -3868,39 +3875,50 @@ function wkTable(days) { // days: [{ d: 0 (Mon) - 6 (Sun), top }], oldest first
   L.forEach(x => { x.p = 1 + L.filter(y => y.pts > x.pts).length; });
   return L;
 }
-function wkRow(cls, p, n, c, day, s) {
+function wkRow(cls, p, n, c, day, s, live) {
   const row = document.createElement("div"); row.className = "wkr" + cls;
   const add = (k, txt, to = row) => { const e = document.createElement(k === "i" || k === "small" ? k : "span"); if (e.tagName === "SPAN") e.className = k; e.textContent = txt; to.appendChild(e); return e; };
   add("p", p); const nm = add("n", n), K = KIT[c];
   if (K) { const cc = document.createElement("i"); cc.className = "cc"; cc.textContent = K.c; cc.style.background = K.m; cc.style.color = K.t; nm.appendChild(cc); }
   add("small", s === "1" ? "PT" : "PTS", add("s", s));
   const ds = add("ds", "");
-  for (let d = 0; d < 7; d++) { const e = add("d" + (day[d] === 1 ? " w" : day[d] ? "" : " o"), "", ds); add("i", "MTWTFSS"[d], e); if (day[d]) e.append(String(day[d])); }
+  for (let d = 0; d < 7; d++) { const e = add("d" + (day[d] === 1 ? " w" : day[d] ? "" : " o") + (d === live ? " lv" : ""), "", ds); add("i", "MTWTFSS"[d], e); if (day[d]) e.append(String(day[d])); }
   return row;
 }
+function showWeek(on) { // the drop-down under WATCH THE TOP 3: closed each time the leaderboard opens
+  wkOpen = on; wkBack = false; $("wkBtn").setAttribute("aria-expanded", String(on)); $("wkBox").hidden = !on;
+  if (!on) return;
+  $("wkTitle").textContent = "THIS WEEK'S TOP 8"; $("wkSub").textContent = "Loading…"; $("wkList").textContent = ""; $("wkPrev").hidden = true;
+  loadWeek().then(() => { if (wkOpen) $("wkBtn").scrollIntoView({ block: "start", behavior: "smooth" }); });
+}
 async function loadWeek() {
-  const demo = WK_DEMO; if (wkBusy || (!demo && !online.db)) return;
-  wkBusy = true; wkTried = Date.now();
+  const demo = WK_DEMO; if (!wkOpen) return;
+  if (!demo && !online.db) { $("wkSub").textContent = "Can't reach the leaderboard yet…"; return; }
+  if (wkBusy) { wkAgain = true; return; }
+  wkBusy = true;
   try {
-    const now = Date.now(), done = RACES.filter(r => r.ends <= now && wkStart(r) >= WK_FIRST), live = RACES.find(r => r.ends > now);
-    const weeks = [...new Set(done.map(wkStart))], cur = live ? wkStart(live) : weeks[weeks.length - 1];
-    const last = weeks.filter(w => w < cur).pop(), started = weeks.includes(cur), old = !demo && last && (wkBack || !started), wk = old ? last : cur;
+    const now = Date.now(), done = RACES.filter(r => r.ends <= now && wkStart(r) >= WK_FIRST), today = RACES.find(r => r.ends > now);
+    const weeks = [...new Set(done.map(wkStart))], cur = today ? wkStart(today) : weeks[weeks.length - 1];
+    const liveTop = !demo && today && today === CUR_RACE && !ARCHIVE && (online.state === "live" || online.state === "cached") ? wkTop(online.rows.filter(r => !r.bot && !String(r.id).startsWith("demo-"))) : [];
+    const last = weeks.filter(w => w < cur).pop(), started = weeks.includes(cur) || liveTop.length > 0, old = !demo && last && (wkBack || !started), wk = old ? last : cur;
     const days = demo ? demo.days : await Promise.all(done.filter(r => wkStart(r) === wk).map(async r => ({ d: wkDow(r), top: await wkRace(r) })));
-    if (!demo && !days.length) { $("wkBox").hidden = true; return; }
-    const L = wkTable(days), n = days.length, mine = demo ? (L.find(x => x.n.toUpperCase() === String(riderName || "").toUpperCase()) || {}).i : online.uid, me = L.find(x => x.i === mine);
+    const live = demo ? demo.live : !old && liveTop.length ? wkDow(today) : -1;
+    if (!demo && live >= 0) days.push({ d: live, top: liveTop });
+    if (!days.length) { $("wkSub").textContent = "No points yet. Finish in a day's top 8 to get on here."; $("wkList").textContent = ""; return; }
+    const L = wkTable(days), mine = demo ? (L.find(x => x.n.toUpperCase() === String(riderName || "").toUpperCase()) || {}).i : online.uid, me = L.find(x => x.i === mine);
     $("wkTitle").textContent = old ? "LAST WEEK'S TOP 8" : "THIS WEEK'S TOP 8";
-    $("wkSub").textContent = demo ? demo.note : (old ? "Final points, Monday to Sunday." + (started ? "" : " This week's points start after tonight's race.") : `After ${n} race${n === 1 ? "" : "s"}. Win a day for 8 points, down to 1 for 8th. Ends Sunday.`);
+    const sub = $("wkSub"); sub.textContent = (demo ? demo.note + " " : "") + (old ? "Final points, Monday to Sunday." + (started ? "" : " This week starts with today's first time.") : "Win a day for 8 points, down to 1 for 8th. Ends Sunday.");
+    if (live >= 0) { const b = document.createElement("div"); b.className = "wkv"; b.textContent = "TODAY IS LIVE · POINTS LOCK WHEN THE RACE ENDS"; sub.appendChild(b); }
     const list = $("wkList"); list.textContent = "";
-    for (const x of L) if (x.p <= 8) list.appendChild(wkRow(x === me ? " me" : "", String(x.p), x.n, x.c, x.day, String(x.pts)));
-    if (riderName && (demo || online.uid) && !(me && me.p <= 8)) list.appendChild(wkRow(" me", me ? String(me.p) : "–", riderName, riderCountry, me ? me.day : {}, String(me ? me.pts : 0)));
+    for (const x of L) if (x.p <= 8) list.appendChild(wkRow(x === me ? " me" : "", String(x.p), x.n, x.c, x.day, String(x.pts), live));
+    if (riderName && (demo || online.uid) && !(me && me.p <= 8)) list.appendChild(wkRow(" me", me ? String(me.p) : "–", riderName, riderCountry, me ? me.day : {}, String(me ? me.pts : 0), live));
     $("wkPrev").hidden = !!demo || !last || !started; $("wkPrev").textContent = wkBack ? "BACK TO THIS WEEK" : "SEE LAST WEEK";
-    $("wkBox").hidden = false;
-  } catch (e) {} finally { wkBusy = false; }
+  } catch (e) { wkRows = null; if (!$("wkList").firstChild) $("wkSub").textContent = "Can't reach the leaderboard yet…"; } finally { wkBusy = false; if (wkAgain) { wkAgain = false; loadWeek(); } }
 }
 function openBoard() {
   $("menu").hidden = true; $("finish").hidden = true;
   if (mode !== "replay") mode = "menu";
-  $("board").hidden = false; $("bNote").dataset.hold = ""; renderBoard(); wkBack = false; loadWeek();
+  $("board").hidden = false; $("bNote").dataset.hold = ""; showWeek(false); wkRows = null; renderBoard();
   if (online.db && online.state !== "off") { refreshRank(); healMyReplay(); if (online.isOwner) syncTop(); }
 }
 // Owner's visit keeps the public top-10 copies exactly the current top 10.
@@ -4603,6 +4621,7 @@ $("mSnd").addEventListener("click", () => { $("sndBtn").click(); $("mSnd").class
 $("howBack").addEventListener("click", () => { $("howTo").hidden = true; $("menu").hidden = false; });
 $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; });
 $("watchBtn").addEventListener("click", () => startReplay("top3"));
+$("wkBtn").addEventListener("click", () => showWeek(!wkOpen));
 $("wkPrev").addEventListener("click", () => { wkBack = !wkBack; loadWeek(); });
 $("watchAllBtn").addEventListener("click", () => startReplay("all"));
 $("dlBtn").addEventListener("click", downloadRuns);
