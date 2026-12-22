@@ -460,6 +460,25 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
 .brow .t{font:700 14px/1 "Space Mono",monospace}
 .brow .cc{font-style:normal;font-size:12px;margin-left:7px;padding:2px 5px;border-radius:5px;vertical-align:2px}
 .brow .g{font:700 11px/1 "Space Mono",monospace;color:#aab5b8;min-width:50px;text-align:right}
+.wk{margin:14px 0 4px;padding:12px 10px 10px;border-radius:14px;background:rgba(255,209,102,.07);box-shadow:inset 0 0 0 1.5px rgba(255,209,102,.4)}
+.wk[hidden]{display:none}
+.wkh{font:24px/1 "Anton",Impact,sans-serif;letter-spacing:.8px;color:#ffd166;text-align:center}
+.wks{margin:6px 0 9px;font-size:12.5px;line-height:1.35;color:#c9d1d3;text-align:center}
+.wkl{display:grid;gap:4px;text-align:left}
+.wkr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;column-gap:6px;row-gap:5px;padding:8px 11px 8px 6px;border-radius:10px;background:rgba(255,255,255,.05)}
+.wkr.me{background:rgba(124,199,173,.18);box-shadow:inset 0 0 0 1.5px rgba(124,199,173,.6)}
+.wkr .p{grid-area:1/1/3/2;font:20px/1 "Anton",Impact,sans-serif;color:#ffd166;text-align:center}
+.wkr .n{grid-area:1/2;font:17px/1.1 "Anton",Impact,sans-serif;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkr .cc{font-style:normal;font-size:11px;margin-left:6px;padding:2px 4px;border-radius:4px;vertical-align:2px}
+.wkr .s{grid-area:1/3/3/4;font:23px/1 "Anton",Impact,sans-serif;text-align:right}
+.wkr .s small{font:700 9px/1 -apple-system,system-ui,sans-serif;letter-spacing:.6px;color:#aab5b8;margin-left:4px}
+.wkr .ds{grid-area:2/2;display:flex;gap:4px}
+.wkr .d{flex:0 1 30px;padding:3px 0;border-radius:5px;background:rgba(255,255,255,.1);font:700 12px/1 "Space Mono",monospace;text-align:center;color:#fff}
+.wkr .d i{font:700 9px/1 -apple-system,system-ui,sans-serif;font-style:normal;color:#aab5b8;margin-right:3px}
+.wkr .d.w{background:#ffd166;color:#10161a}.wkr .d.w i{color:#5b4a14}
+.wkr .d.o{background:rgba(255,255,255,.04)}.wkr .d.o i{margin:0;color:#6f7b7f}
+.wkb{pointer-events:auto;display:block;margin:9px auto 0;padding:8px 14px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:var(--cream);font:13px/1 "Anton",Impact,sans-serif;letter-spacing:.8px}
+.wkb[hidden]{display:none}
 .bempty{padding:18px 8px;text-align:center;color:#c9d1d3;font-size:14px}
 .bme{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:10px 12px;border-radius:12px;background:rgba(124,199,173,.18);box-shadow:inset 0 0 0 1.5px rgba(124,199,173,.6);text-align:left}
 .bme[hidden]{display:none}
@@ -557,6 +576,12 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="bme" id="bMe" hidden></div>
     <div class="blist" id="bList"></div>
     <button class="btn" id="watchBtn" disabled>WATCH THE TOP 3</button>
+    <div class="wk" id="wkBox" hidden>
+      <div class="wkh" id="wkTitle">THIS WEEK'S TOP 8</div>
+      <div class="wks" id="wkSub"></div>
+      <div class="wkl" id="wkList"></div>
+      <button class="wkb" id="wkPrev" hidden>SEE LAST WEEK</button>
+    </div>
     <button class="btn alt" id="watchAllBtn" hidden>WATCH EVERYONE</button>
     <button class="btn alt" id="dlBtn" hidden>DOWNLOAD ALL RUNS</button>
     <button class="btn alt" id="dlTryBtn" hidden>DOWNLOAD EVERY ATTEMPT</button>
@@ -597,7 +622,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.43";</script>
+<script>window.BMXEL_VERSION = "1.44";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -3807,6 +3832,7 @@ function renderBoard() {
     } else row.append(document.createElement("span"), document.createElement("span"));
     list.appendChild(row);
   });
+  if ($("wkBox").hidden && Date.now() - wkTried > 15000) loadWeek(); // the board was opened before the database connected
   $("watchBtn").disabled = !rows.length;
   $("watchBtn").textContent = rows.length >= 3 || !rows.length ? "WATCH THE TOP 3" : `WATCH THE TOP ${rows.length}`;
   const everyone = online.total != null ? online.total : rows.length;
@@ -3819,10 +3845,62 @@ function renderBoard() {
   if (!$("bNote").dataset.hold) $("bNote").textContent = online.canWrite === false ? "Showing the top 10. Tap ▶ to watch a run, or watch the top 3 race. Claim a time to join the leaderboard."
     : online.isOwner ? "Tap ▶ to watch any rider. Only you can watch everyone and download every run." : "Showing the top 10. Tap ▶ to watch a run on its own, or watch the top 3 race each other.";
 }
+// ---------- weekly top 8 ----------
+// Monday to Sunday (Brisbane race days). Every finished race pays 8 points for 1st down to 1 for 8th; riders tied for a
+// place all get that place's points. Worked out from the locked daily boards, so points can't be faked. No daily plates here.
+const WK_FIRST = Date.UTC(2026, 11, 21, 14), WK_DAY = 86400000, WK_DEMO = null;
+const wkDow = r => (new Date(r.ends).getUTCDay() + 6) % 7, wkStart = r => r.ends - wkDow(r) * WK_DAY; // the Monday race's closing time
+const WK_KEEP = "bmxel:wk:", wkMem = {};
+let wkBack = false, wkBusy = false, wkTried = 0;
+async function wkRace(r) { // the top 8 of one finished race: [{ i: account, n: name, c: country, p: place }]
+  const ed = raceEdition(r); if (wkMem[ed]) return wkMem[ed];
+  try { const k = JSON.parse(localStorage.getItem(WK_KEEP + ed) || "null"); if (k && Date.now() - k.at < WK_DAY) return (wkMem[ed] = k.top); } catch (e) {}
+  const q = await online.db.collection(`best-${r.track}-${ed}`).orderBy("time", "asc").limit(12).get();
+  const rs = q.docs.map(x => ({ id: x.id, name: x.data().name, country: x.data().country, time: x.data().time }));
+  const top = rs.map((x, i) => ({ i: x.id, n: cleanName(x.name) || "Rider", c: x.country || "", p: tiePlace(rs, i) })).filter(x => x.p <= 8);
+  try { localStorage.setItem(WK_KEEP + ed, JSON.stringify({ at: Date.now(), top })); } catch (e) {}
+  return (wkMem[ed] = top);
+}
+function wkTable(days) { // days: [{ d: 0 (Mon) - 6 (Sun), top }], oldest first
+  const T = {};
+  for (const { d, top } of days) for (const x of top) { const t = T[x.i] = T[x.i] || { i: x.i, pts: 0, day: {} }; t.pts += 9 - x.p; t.day[d] = x.p; t.n = x.n; t.c = x.c; }
+  const L = Object.values(T).sort((a, b) => b.pts - a.pts || (a.n < b.n ? -1 : 1));
+  L.forEach(x => { x.p = 1 + L.filter(y => y.pts > x.pts).length; });
+  return L;
+}
+function wkRow(cls, p, n, c, day, s) {
+  const row = document.createElement("div"); row.className = "wkr" + cls;
+  const add = (k, txt, to = row) => { const e = document.createElement(k === "i" || k === "small" ? k : "span"); if (e.tagName === "SPAN") e.className = k; e.textContent = txt; to.appendChild(e); return e; };
+  add("p", p); const nm = add("n", n), K = KIT[c];
+  if (K) { const cc = document.createElement("i"); cc.className = "cc"; cc.textContent = K.c; cc.style.background = K.m; cc.style.color = K.t; nm.appendChild(cc); }
+  add("small", s === "1" ? "PT" : "PTS", add("s", s));
+  const ds = add("ds", "");
+  for (let d = 0; d < 7; d++) { const e = add("d" + (day[d] === 1 ? " w" : day[d] ? "" : " o"), "", ds); add("i", "MTWTFSS"[d], e); if (day[d]) e.append(String(day[d])); }
+  return row;
+}
+async function loadWeek() {
+  const demo = WK_DEMO; if (wkBusy || (!demo && !online.db)) return;
+  wkBusy = true; wkTried = Date.now();
+  try {
+    const now = Date.now(), done = RACES.filter(r => r.ends <= now && wkStart(r) >= WK_FIRST), live = RACES.find(r => r.ends > now);
+    const weeks = [...new Set(done.map(wkStart))], cur = live ? wkStart(live) : weeks[weeks.length - 1];
+    const last = weeks.filter(w => w < cur).pop(), started = weeks.includes(cur), old = !demo && last && (wkBack || !started), wk = old ? last : cur;
+    const days = demo ? demo.days : await Promise.all(done.filter(r => wkStart(r) === wk).map(async r => ({ d: wkDow(r), top: await wkRace(r) })));
+    if (!demo && !days.length) { $("wkBox").hidden = true; return; }
+    const L = wkTable(days), n = days.length, mine = demo ? (L.find(x => x.n.toUpperCase() === String(riderName || "").toUpperCase()) || {}).i : online.uid, me = L.find(x => x.i === mine);
+    $("wkTitle").textContent = old ? "LAST WEEK'S TOP 8" : "THIS WEEK'S TOP 8";
+    $("wkSub").textContent = demo ? demo.note : (old ? "Final points, Monday to Sunday." + (started ? "" : " This week's points start after tonight's race.") : `After ${n} race${n === 1 ? "" : "s"}. Win a day for 8 points, down to 1 for 8th. Ends Sunday.`);
+    const list = $("wkList"); list.textContent = "";
+    for (const x of L) if (x.p <= 8) list.appendChild(wkRow(x === me ? " me" : "", String(x.p), x.n, x.c, x.day, String(x.pts)));
+    if (riderName && (demo || online.uid) && !(me && me.p <= 8)) list.appendChild(wkRow(" me", me ? String(me.p) : "–", riderName, riderCountry, me ? me.day : {}, String(me ? me.pts : 0)));
+    $("wkPrev").hidden = !!demo || !last || !started; $("wkPrev").textContent = wkBack ? "BACK TO THIS WEEK" : "SEE LAST WEEK";
+    $("wkBox").hidden = false;
+  } catch (e) {} finally { wkBusy = false; }
+}
 function openBoard() {
   $("menu").hidden = true; $("finish").hidden = true;
   if (mode !== "replay") mode = "menu";
-  $("board").hidden = false; $("bNote").dataset.hold = ""; renderBoard();
+  $("board").hidden = false; $("bNote").dataset.hold = ""; renderBoard(); wkBack = false; loadWeek();
   if (online.db && online.state !== "off") { refreshRank(); healMyReplay(); if (online.isOwner) syncTop(); }
 }
 // Owner's visit keeps the public top-10 copies exactly the current top 10.
@@ -4525,6 +4603,7 @@ $("mSnd").addEventListener("click", () => { $("sndBtn").click(); $("mSnd").class
 $("howBack").addEventListener("click", () => { $("howTo").hidden = true; $("menu").hidden = false; });
 $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; });
 $("watchBtn").addEventListener("click", () => startReplay("top3"));
+$("wkPrev").addEventListener("click", () => { wkBack = !wkBack; loadWeek(); });
 $("watchAllBtn").addEventListener("click", () => startReplay("all"));
 $("dlBtn").addEventListener("click", downloadRuns);
 $("dlTryBtn").addEventListener("click", downloadTries);
