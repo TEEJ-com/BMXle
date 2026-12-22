@@ -597,7 +597,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.42";</script>
+<script>window.BMXEL_VERSION = "1.43";</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -2495,6 +2495,8 @@ const PREV_RACE = !ARCHIVE && CUR_RACE.ends > Date.now() ? RACES[RACES.indexOf(C
 let PLATES = {};
 const plateOf = id => PLATES[id] ? ` (${PLATES[id]})` : "";
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+// Same time = same place, and the next rider skips: 1, 2, 3, 3, 5. rows must be fastest first.
+const tiePlace = (rows, i) => { while (i > 0 && rows[i - 1].time === rows[i].time) i--; return i + 1; };
 async function checkWins(force) {
   if (!online.db || (!force && Date.now() - winsChecked < 60000)) return;
   winsChecked = Date.now();
@@ -2502,11 +2504,12 @@ async function checkWins(force) {
   let wins = [];
   for (const r of ended) {
     try {
-      const s = await online.db.collection(`best-${r.track}-${raceEdition(r)}`).orderBy("time", "asc").limit(r === PREV_RACE ? 8 : 1).get();
-      const d = s.docs[0]; if (!d) continue;
-      if (r === PREV_RACE) { const P = {}; s.docs.forEach((x, i) => { P[x.id] = i + 1; }); PLATES = P; renderBoard(); billboard.redraw(); }
-      if (r === CUR_RACE) raceWinner = cleanName(d.data().name) || "";
-      if (online.uid && d.id === online.uid) wins.push(r);
+      const s = await online.db.collection(`best-${r.track}-${raceEdition(r)}`).orderBy("time", "asc").limit(r === PREV_RACE ? 12 : 3).get();
+      const rs = s.docs.map(x => ({ id: x.id, name: x.data().name, time: x.data().time })); if (!rs.length) continue;
+      if (r === PREV_RACE) { const P = {}; rs.forEach((x, i) => { const pl = tiePlace(rs, i); if (pl <= 8) P[x.id] = pl; }); PLATES = P; renderBoard(); billboard.redraw(); }
+      const won = rs.filter((x, i) => tiePlace(rs, i) === 1); // a tie for 1st: everyone on that time won
+      if (r === CUR_RACE) raceWinner = won.map(x => cleanName(x.name)).filter(Boolean).join(" & ");
+      if (online.uid && won.some(x => x.id === online.uid)) wins.push(r);
     } catch (e) {}
   }
   if (!online.uid) return;
@@ -3320,17 +3323,17 @@ const billboard = (() => {
     g.fillStyle = "#fdf3e1"; g.font = '44px "Anton", Impact, sans-serif'; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(`TOP 3 · ${TRACK_DEF.name.toUpperCase()}`, W / 2, 34);
     const slots = [[0, 512, 170, "#f2c230"], [1, 222, 130, "#c9d1d6"], [2, 802, 100, "#d08a4e"]]; // [place index, centre x, podium height, colour]: 1st in the middle
-    for (const [k, cx, ph, col] of slots) {
-      const r = top[k], base = H - 8, y0 = base - ph, bwid = 250;
+    for (const [k, cx] of slots) {
+      const r = top[k], pl = r ? tiePlace(top, k) : k + 1, [, , ph, col] = slots[pl - 1], base = H - 8, y0 = base - ph, bwid = 250;
       g.fillStyle = col; g.fillRect(cx - bwid / 2, y0, bwid, ph);
       g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(cx - bwid / 2, y0, bwid, 10);
-      g.fillStyle = "#14262c"; g.font = '64px "Anton", Impact, sans-serif'; g.fillText(String(k + 1), cx, y0 + ph * 0.5);
+      g.fillStyle = "#14262c"; g.font = '64px "Anton", Impact, sans-serif'; g.fillText(String(pl), cx, y0 + ph * 0.5);
       if (!r) { g.fillStyle = "#aab5b8"; g.font = '30px "Anton", Impact, sans-serif'; g.fillText("BE THE FIRST", cx, y0 - 60); continue; }
       const gear = r.gear || {}, K0 = kitOf(r.country), K = gear.jersey === "rainbow" ? rainbowKit(K0) : K0;
       drawKitPreview(kitCv, K, r.name, HELMET[gear.helmet] || HELMET.team);
       const ah = 190, aw = ah * kitCv.width / kitCv.height; g.drawImage(kitCv, cx - aw / 2, y0 - ah - 58, aw, ah);
       g.fillStyle = "#fdf3e1"; g.font = '32px "Anton", Impact, sans-serif';
-      let nm = String(r.name || "Rider").toUpperCase(); const pl = plateOf(r.id); while (g.measureText(nm + pl).width > 260 && nm.length > 3) nm = nm.slice(0, -1); nm += pl;
+      let nm = String(r.name || "Rider").toUpperCase(); const tag = plateOf(r.id); while (g.measureText(nm + tag).width > 260 && nm.length > 3) nm = nm.slice(0, -1); nm += tag;
       g.fillText(nm + (r.country ? " · " + r.country : ""), cx, y0 - 42);
       g.fillStyle = "#ffd166"; g.font = 'bold 28px "Space Mono", monospace'; g.fillText(fmt(r.time), cx, y0 - 12);
     }
@@ -3788,7 +3791,7 @@ function renderBoard() {
   }
   rows.slice(0, 10).forEach((r, i) => {
     const row = document.createElement("div"); row.className = "brow" + (r.id === online.uid ? " me" : "");
-    const cells = [["p", String(i + 1)], ["n", r.name + plateOf(r.id)], ["t", fmt(r.time)], ["g", i ? "+" + (r.time - rows[0].time).toFixed(3) : ""]];
+    const cells = [["p", String(tiePlace(rows, i))], ["n", r.name + plateOf(r.id)], ["t", fmt(r.time)], ["g", i ? "+" + (r.time - rows[0].time).toFixed(3) : ""]];
     for (const [c, txt] of cells) {
       const el = document.createElement("span"); el.className = c; el.textContent = txt;
       if (c === "n" && KIT[r.country]) { const K = KIT[r.country], cc = document.createElement("i"); cc.className = "cc"; cc.textContent = K.c; cc.style.background = K.m; cc.style.color = K.t; el.appendChild(cc); }
@@ -4020,8 +4023,8 @@ async function downloadTries() {
   if (!total) { boardNote(failed ? "Couldn't load the attempts. Try again." : "No attempts saved yet."); return; }
   boardNote(`Saved ${total} attempts in ${part} file${part === 1 ? "" : "s"} (${riders.size} riders, ${finished} finished).` + (failed ? " Something went wrong partway: try again." : ""));
 }
-// Owner only: every race's winner and top 5, and each rider's win streak and top-5 streak.
-// A streak counts races in a row: winning (or placing top 5) keeps it going, anything else (including not racing) ends it.
+// Owner only: every race's winner and top 8, and each rider's win streak and top-8 streak.
+// A streak counts races in a row: winning (or placing top 8) keeps it going, anything else (including not racing) ends it.
 // Results come straight from each race's locked leaderboard, so they can't be faked. The live race is marked provisional.
 async function downloadResults() {
   if (!online.dl || !online.isOwner) return;
@@ -4029,34 +4032,34 @@ async function downloadResults() {
   const races = [];
   for (const r of RACES) {
     if (r.ends - 7 * 86400e3 > Date.now()) continue; // not started yet
-    const ed = raceEdition(r), row = { name: r.name, race: ed, track: r.track, ends: new Date(r.ends).toISOString(), final: r.ends <= Date.now(), top5: [] };
+    const ed = raceEdition(r), row = { name: r.name, race: ed, track: r.track, ends: new Date(r.ends).toISOString(), final: r.ends <= Date.now(), top8: [] };
     try {
-      const snap = await online.db.collection(`best-${r.track}-${ed}`).orderBy("time", "asc").limit(5).get();
-      snap.docs.forEach((d, i) => { const x = d.data() || {}; row.top5.push({ place: i + 1, name: cleanName(x.name) || "RIDER", country: KIT[x.country] ? x.country : "", time: x.time, rider: d.id }); });
+      const snap = await online.db.collection(`best-${r.track}-${ed}`).orderBy("time", "asc").limit(12).get(), ts = snap.docs.map(d => ({ time: (d.data() || {}).time }));
+      snap.docs.forEach((d, i) => { const x = d.data() || {}, place = tiePlace(ts, i); if (place <= 8) row.top8.push({ place, name: cleanName(x.name) || "RIDER", country: KIT[x.country] ? x.country : "", time: x.time, rider: d.id }); });
     } catch (e) { row.error = true; }
     races.push(row);
   }
   btn.disabled = false; btn.textContent = "DOWNLOAD RESULTS & STREAKS";
   if (!races.length) { boardNote("No races yet."); return; }
   const riders = {};
-  const R = id => riders[id] || (riders[id] = { rider: id, name: "", country: "", wins: 0, top5s: 0, winStreak: 0, bestWinStreak: 0, top5Streak: 0, bestTop5Streak: 0, places: [] });
-  races.forEach(race => race.top5.forEach(t => { const x = R(t.rider); x.name = t.name; x.country = t.country; }));
+  const R = id => riders[id] || (riders[id] = { rider: id, name: "", country: "", wins: 0, top8s: 0, winStreak: 0, bestWinStreak: 0, top8Streak: 0, bestTop8Streak: 0, places: [] });
+  races.forEach(race => race.top8.forEach(t => { const x = R(t.rider); x.name = t.name; x.country = t.country; }));
   races.forEach((race, ri) => {
-    const place = {}; race.top5.forEach(t => { place[t.rider] = t.place; });
+    const place = {}; race.top8.forEach(t => { place[t.rider] = t.place; });
     for (const x of Object.values(riders)) {
       const p = place[x.rider] || null; x.places.push(p);
       if (!race.final) continue; // the live race doesn't count toward streaks until it closes
       if (p === 1) { x.wins++; x.winStreak++; } else x.winStreak = 0;
-      if (p) { x.top5s++; x.top5Streak++; } else x.top5Streak = 0;
-      x.bestWinStreak = Math.max(x.bestWinStreak, x.winStreak); x.bestTop5Streak = Math.max(x.bestTop5Streak, x.top5Streak);
+      if (p) { x.top8s++; x.top8Streak++; } else x.top8Streak = 0;
+      x.bestWinStreak = Math.max(x.bestWinStreak, x.winStreak); x.bestTop8Streak = Math.max(x.bestTop8Streak, x.top8Streak);
     }
   });
-  const list = Object.values(riders).sort((a, b) => b.top5Streak - a.top5Streak || b.winStreak - a.winStreak || b.wins - a.wins || b.top5s - a.top5s);
+  const list = Object.values(riders).sort((a, b) => b.top8Streak - a.top8Streak || b.winStreak - a.winStreak || b.wins - a.wins || b.top8s - a.top8s);
   const out = { game: "BMXle", exported: new Date().toISOString(),
-    howStreaksWork: "Races in a row. Win (1st) to keep a win streak; place top 5 to keep a top-5 streak. Placing outside, or not racing, ends it. 'places' lines up with 'races' (null = outside the top 5). A race with final:false is still live: its places can change and it doesn't count toward streaks until it closes.",
+    howStreaksWork: "Races in a row. Win (1st) to keep a win streak; place top 8 to keep a top-8 streak. Placing outside, or not racing, ends it. Riders on the same time share the place and the next rider skips. 'places' lines up with 'races' (null = outside the top 8). A race with final:false is still live: its places can change and it doesn't count toward streaks until it closes.",
     races, riders: list };
   try { await online.dl.save({ filename: `bmxle-results-${races[races.length - 1].race}.json`, data: JSON.stringify(out, null, 1) });
-    const top = list[0]; boardNote(`Saved results for ${races.length} race${races.length === 1 ? "" : "s"}.` + (top ? ` Longest live top-5 streak: ${top.name} (${top.top5Streak}).` : "")); }
+    const top = list[0]; boardNote(`Saved results for ${races.length} race${races.length === 1 ? "" : "s"}.` + (top ? ` Longest live top-8 streak: ${top.name} (${top.top8Streak}).` : "")); }
   catch (e) { boardNote("Couldn't save the file."); }
 }
 async function downloadRuns() {
@@ -4070,7 +4073,7 @@ async function downloadRuns() {
   const runs = all.map((r, i) => {
     const f = r.replay ? decodeReplay(r.replay) : null, frames = [];
     if (f) for (let k = 0; k < f.n; k++) frames.push([r3(f.s[k]), r3(f.u[k]), r3(f.y[k]), r3(f.psi[k]), r3(f.pitch[k]), f.flags[k]]);
-    return { rank: i + 1, name: r.name, country: r.country, time: r.time, date: r.date, splits: r.splits, stats: r.stats, frames };
+    return { rank: tiePlace(all, i), name: r.name, country: r.country, time: r.time, date: r.date, splits: r.splits, stats: r.stats, frames };
   });
   const out = {
     game: "BMXle", track: TRACK_DEF.id, trackName: TRACK_DEF.name, exported: new Date().toISOString(), hz: REC_HZ,
