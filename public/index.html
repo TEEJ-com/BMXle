@@ -627,7 +627,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.47"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.48"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -742,13 +742,11 @@ const SUMMIT = trackDef("summit", "SUMMIT", "Downhill", Object.assign({}, BX_O, 
   [["double", 8, { h: 2, gap: 9, land: 16 }], ["table", 40, { h: 1.8, top: 7, land: 15 }], ["double", 70, { h: 1.8, gap: 7, land: 13 }]],
   [["seq", 6.5, SEQ("ROLLER DOUBLE", [["roller", 0.6, 4.5], ["top", 1], ["lip", 1.4, 0.5, { pump: 1 }], ["gap", 8, 0.3, 1.6], ["down", 14, 0]])], ["table", 42, { h: 1.6, top: 8, land: 14 }]]] }));
 // COASTLINE (beach): one line all the way. (It had a split on straight 3 that slid riders across; the owner had it removed.)
-const COAST_O = Object.assign({}, BX_O, { theme: "beach" });
-const COAST_S = s3 => [
-  [["seq", 24, SEQ("TALL TABLE", [["lip", 2.6, 0.55], ["top", 5], ["down", 17, 0]])], ["rollers", 55, { n: 4, len: 6.5, h: 0.65 }], ["double", 84, { h: 1.3, gap: 3.8, land: 8 }]],
-  [BX.s4[0], ["table", 36, { h: 1.5, top: 4, land: 10 }], ["seq", 58, J_DSD], ["roller", 76, { len: 4.5, h: 0.5 }]],
-  [["deep", 7, { h: 1.7, gap: 3.2 }]].concat(s3),
-  [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]];
-const COAST = trackDef("coast", "COASTLINE", "Beach", Object.assign({}, COAST_O, { s: COAST_S([AT(BX.s3.pro[0], 32), AT(BX.s3.pro[1], 56), ["double", 78, { h: 1.3, gap: 4, land: 8 }]]) }));
+const COAST = trackDef("coast", "COASTLINE", "Beach", Object.assign({}, BX_O, { theme: "beach", lens: [116.2, 95.6, 105.98, 83.03], finish: 76.03, s: [
+  [["seq", 24, {"label": "TALL TABLE", "parts": [["lip", 1.9, 0.36], ["top", 7.1], ["down", 17, 0]]}], ["rollers", 57.5, {"n": 4, "len": 6.5, "h": 0.65}], ["double", 85, {"h": 1.15, "gap": 7.3, "land": 12.9, "lip": 0.36}]],
+  [["seq", 6.5, {"label": "ROLLER STEP-UP", "parts": [["roller", 0.6, 4.5], ["top", 1], ["lip", 1, 0.5, {"pump": 1}], ["gap", 6.7, 0.3, 1.6], ["top", 1.2], ["down", 10.1, 0]]}], ["table", 36, {"h": 1.5, "top": 4.7, "land": 11.4, "lip": 0.38}], ["seq", 59.5, {"label": "DOUBLE STEP-DOWN", "parts": [["lip", 1.5, 0.36, {"pump": 1}], ["gap", 4.1, 0.3, 1.4], ["down", 13, 0]]}], ["roller", 84.4, {"len": 4.5, "h": 0.5}]],
+  [["deep", 7, {"h": 1.7, "gap": 3.2, "land": 12.7, "lip": 0.36}], ["seq", 32.9, {"label": "STEP-UP DOUBLE", "parts": [["lip", 0.95, 0.5, {"pump": 1}], ["gap", 5.6, 0.3, 1.3], ["top", 0.2], ["down", 12.2, 0]]}], ["seq", 56, {"label": "STEP-UP STEP-DOWN", "parts": [["lip", 1.3, 0.52, {"pump": 1}], ["gap", 4.9, 0.45, 1.65], ["top", 0.4], ["down", 12.1, 0]]}], ["double", 78.7, {"h": 1.3, "gap": 4.4, "land": 10.6, "lip": 0.36}]],
+  [["pit", 8, {"h": 1.7, "gap": 4.8, "land": 10.9, "lip": 0.36}], ["seq", 35.6, {"label": "ROLLER TABLE", "parts": [["lip", 0.9, 0.38, {"pump": 1}], ["gap", 2.6, 0.1, 1.3], ["top", 2.7], ["down", 9, 0]]}], ["seq", 55.5, {"label": "ROLLER STEP-DOWN", "parts": [["lip", 1.2, 0.42, {"pump": 1}], ["gap", 2.7, 0.2, 1.75], ["top", 0.6], ["gap", 2.4, 0.3, 1.4], ["down", 9.2, 0]]}]]] }));
 // EMBER (autumn forest): flowy and technical. Big opening double, rhythm sections, JAWS's step-up table step-down, a pit.
 const EMBER = trackDef("ember", "EMBER", "Forest", Object.assign({}, BX_O, { theme: "autumn", s: [
   [["seq", 24, SEQ("TALL STEP-UP", [["lip", 1.4, 0.6], ["gap", 5, 0.3, 2.8], ["top", 0.4], ["down", 15, 0]])], ["rollers", 58, { n: 3, len: 6.5, h: 0.65 }], ["double", 80, { h: 1.3, gap: 4, land: 8 }]],
