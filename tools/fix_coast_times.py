@@ -7,10 +7,22 @@ ED = "coast-20261224"; ROOT = "projects/bmxel-f6895/databases/(default)/document
 if os.environ.get("FS_PROJECT"): ROOT = ROOT.replace("bmxel-f6895", os.environ["FS_PROJECT"])
 B = os.environ.get("FS", "https://firestore.googleapis.com") + "/v1/" + ROOT
 DRY = os.environ.get("DRY") == "1"
-tok = os.environ.get("TOKEN") or subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
+def logins(): # the login "firebase deploy" uses, then Google Cloud Shell's own. Each is tried until one works.
+    if os.environ.get("TOKEN"): yield os.environ["TOKEN"], True; return
+    try: subprocess.run(["npx", "firebase", "projects:list"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90) # refreshes it
+    except Exception: pass
+    try:
+        t = json.load(open(os.path.expanduser("~/.config/configstore/firebase-tools.json"))).get("tokens", {}).get("access_token")
+        if t: yield t, False
+    except Exception: pass
+    for c in (["gcloud", "auth", "print-access-token"], ["gcloud", "auth", "application-default", "print-access-token"]):
+        try: t = subprocess.run(c, capture_output=True, timeout=60).stdout.decode().strip()
+        except Exception: continue
+        if t: yield t, True; yield t, False
+tok, quota = None, False
 def req(path, data=None, method=None):
     r = urllib.request.Request(B + path, data=json.dumps(data).encode() if data is not None else None, method=method or ("POST" if data is not None else "GET"),
-        headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json", "x-goog-user-project": "bmxel-f6895"})
+        headers=dict({"Authorization": "Bearer " + tok, "Content-Type": "application/json"}, **({"x-goog-user-project": "bmxel-f6895"} if quota else {})))
     try: return json.loads(urllib.request.urlopen(r, timeout=60).read() or b"{}")
     except urllib.error.HTTPError as e:
         if e.code == 404: return None
@@ -39,6 +51,10 @@ SPLITS = (109.2, 234.5, 375.2)
 uid = lambda d: d["name"].split("/")[-1]
 clock = lambda t: float(val(t["fields"]["time"]))
 
+for tok, quota in logins(): # the attempts list only opens for the owner, so reading it proves the login
+    try: urllib.request.urlopen(urllib.request.Request(B + f"/tries-{ED}?pageSize=1", headers=dict({"Authorization": "Bearer " + tok}, **({"x-goog-user-project": "bmxel-f6895"} if quota else {}))), timeout=30); break
+    except Exception as e: tok = None
+if not tok: raise SystemExit("NOT DONE: couldn't log in as the owner. Run  npx firebase login  and then run this again.")
 best = sorted(everything("best-" + ED), key=clock); runs = {uid(d): d for d in everything("runs-" + ED)}; tops = {uid(d): d for d in everything("top-" + ED)}
 print(f"{len(best)} riders on COASTLINE. Checking every posted run...")
 bad, unknown = [], []
