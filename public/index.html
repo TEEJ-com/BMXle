@@ -627,7 +627,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.46"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.47"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -741,7 +741,7 @@ const SUMMIT = trackDef("summit", "SUMMIT", "Downhill", Object.assign({}, BX_O, 
     ["double", 40, { h: 1.6, gap: 7, land: 12 }], ["roller", 70, { len: 6, h: 0.6 }]],
   [["double", 8, { h: 2, gap: 9, land: 16 }], ["table", 40, { h: 1.8, top: 7, land: 15 }], ["double", 70, { h: 1.8, gap: 7, land: 13 }]],
   [["seq", 6.5, SEQ("ROLLER DOUBLE", [["roller", 0.6, 4.5], ["top", 1], ["lip", 1.4, 0.5, { pump: 1 }], ["gap", 8, 0.3, 1.6], ["down", 14, 0]])], ["table", 42, { h: 1.6, top: 8, land: 14 }]]] }));
-// COASTLINE (beach): straight 3 splits in two after a deep double. Right of the middle at the split = PRO STRAIGHT (jumps), left = CHICKEN RUN (rollers).
+// COASTLINE (beach): one line all the way. (It had a split on straight 3 that slid riders across; the owner had it removed.)
 const COAST_O = Object.assign({}, BX_O, { theme: "beach" });
 const COAST_S = s3 => [
   [["seq", 24, SEQ("TALL TABLE", [["lip", 2.6, 0.55], ["top", 5], ["down", 17, 0]])], ["rollers", 55, { n: 4, len: 6.5, h: 0.65 }], ["double", 84, { h: 1.3, gap: 3.8, land: 8 }]],
@@ -749,8 +749,6 @@ const COAST_S = s3 => [
   [["deep", 7, { h: 1.7, gap: 3.2 }]].concat(s3),
   [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]];
 const COAST = trackDef("coast", "COASTLINE", "Beach", Object.assign({}, COAST_O, { s: COAST_S([AT(BX.s3.pro[0], 32), AT(BX.s3.pro[1], 56), ["double", 78, { h: 1.3, gap: 4, land: 8 }]]) }));
-COAST.lines = { straight: 2, at: [28, 96], names: ["PRO STRAIGHT", "CHICKEN RUN"], arches: true,
-  def: trackDef("coast", "COASTLINE", "Beach", Object.assign({}, COAST_O, { s: COAST_S([["rollers", 32, { n: 5, len: 6.5, h: 0.65 }], ["mdouble", 68, { n: 2, len: 5.5, h: 0.9 }], ["roller", 84, { len: 6, h: 0.6 }]]) })) };
 // EMBER (autumn forest): flowy and technical. Big opening double, rhythm sections, JAWS's step-up table step-down, a pit.
 const EMBER = trackDef("ember", "EMBER", "Forest", Object.assign({}, BX_O, { theme: "autumn", s: [
   [["seq", 24, SEQ("TALL STEP-UP", [["lip", 1.4, 0.6], ["gap", 5, 0.3, 2.8], ["top", 0.4], ["down", 15, 0]])], ["rollers", 58, { n: 3, len: 6.5, h: 0.65 }], ["double", 80, { h: 1.3, gap: 4, land: 8 }]],
@@ -856,12 +854,12 @@ const RACES = [
   { track: "bigsky", name: "JAWS", ends: Date.UTC(2026, 11, 21, 14, 0, 0) }, // midnight Monday 21 Dec, Brisbane time
   { track: "summit", name: "SUMMIT", ends: Date.UTC(2026, 11, 22, 14, 0, 0) }, // midnight Tuesday 22 Dec, Brisbane time
   { track: "ridge", name: "RIDGELINE", ends: Date.UTC(2026, 11, 23, 14, 0, 0) }, // midnight Wednesday 23 Dec, Brisbane time
-  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 24, 14, 0, 0) }, // midnight Thursday 24 Dec, Brisbane time
+  { track: "coast", name: "COASTLINE", ends: Date.UTC(2026, 11, 24, 14, 0, 0) }, // midnight Thursday 24 Dec, Brisbane time
   { track: "xmas", name: "SLEIGH RIDE", ends: Date.UTC(2026, 11, 25, 14, 0, 0) }, // Christmas Day only: midnight Friday 25 Dec, Brisbane time
   { track: "dunes", name: "DUNES", ends: Date.UTC(2026, 11, 26, 14, 0, 0) }, // midnight Saturday 26 Dec
   { track: "ember", name: "EMBER", ends: Date.UTC(2026, 11, 27, 14, 0, 0) }, // midnight Sunday 27 Dec
   { track: "neon", name: "NEON", ends: Date.UTC(2026, 11, 28, 14, 0, 0) }, // midnight Monday 28 Dec
-  { track: "coast", name: "COASTLINE", ends: Date.UTC(2026, 11, 29, 14, 0, 0) }, // midnight Tuesday 29 Dec
+  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 29, 14, 0, 0) }, // midnight Tuesday 29 Dec
   { track: "serpent", name: "SERPENT", ends: Date.UTC(2026, 11, 30, 14, 0, 0) }, // midnight Wednesday 30 Dec
   { track: "volcano", name: "VOLCANO", ends: Date.UTC(2026, 11, 31, 14, 0, 0) }, // midnight Thursday 31 Dec
   { track: "moon", name: "MOONBASE", ends: Date.UTC(2027, 0, 1, 14, 0, 0) }, // midnight Friday 1 Jan
