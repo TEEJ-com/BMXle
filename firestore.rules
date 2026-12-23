@@ -34,6 +34,13 @@ service cloud.firestore {
         && stamped(d);
     }
 
+    // COASTLINE, 24 Dec: an old copy of the game still had a short cut on straight 3. The quickest that straight can
+    // really be ridden is about 10.3 seconds, so anything under 10.1 came from the short cut and is refused.
+    function fairCoast(col, d) {
+      return !col.matches('(best|runs|top)-coast-20261224') || !('splits' in d) || !(d.splits is list) || d.splits.size() < 4
+        || d.splits[2] - d.splits[1] >= 10.1;
+    }
+
     // Owners: add your rider id here in the Firebase console. Nobody can write it from the game.
     match /banned/{uid} {
       allow read, write: if false;
@@ -106,7 +113,7 @@ service cloud.firestore {
     match /{col}/{uid} {
       allow read: if col.matches('(best|top)-[a-z]+(-[0-9]{8})?')
         || (col.matches('runs-[a-z]+(-[0-9]{8})?') && (own(uid) || isAdmin()));
-      allow create, update: if board(col) && goodRun(request.resource.data)
+      allow create, update: if board(col) && goodRun(request.resource.data) && fairCoast(col, request.resource.data)
         && (col.matches('best-.*') ? !('replay' in request.resource.data) : true)
         && ((own(uid) && rested() && raceOpen(col)) || (col.matches('top-.*') && isAdmin()));
       allow delete: if board(col) && ((own(uid) && rested()) || isAdmin());

@@ -627,7 +627,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.47"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.49"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -1003,13 +1003,8 @@ function featurePoints(type, o) {
 }
 
 function buildTrack(def) { // tester: BETA SX keeps the real game's physics
-  const T = Object.assign(buildTrack0(def), { tkey: def.key });
-  // def.lines: a second, rideable line beside the main one on part of a straight. Steer to its side before the split to take it.
-  if (def.lines) { const ln = def.lines, k = ln.straight; T.alt = Object.assign(buildTrack0(ln.def), { tkey: def.key });
-    T.lane = { S: T.segs[2 * k].s0 + ln.at[0], J: ln.at[1] - ln.at[0], sg: def.turns[k - 1], off: T.w + LANE_GAP }; T.alt.lane = T.lane; }
-  return T;
+  return Object.assign(buildTrack0(def), { tkey: def.key });
 }
-const LANE_GAP = 2, LANE_TAPER = 9, LANE_LEAD = 10, LANE_IN = 14; // the slide across starts LANE_LEAD m before the split and takes LANE_IN m
 function buildTrack0(def) {
   const w = def.width, R = def.turnRadius, tanB = def.bank, RAMP = 6, ds = 0.25;
   const segs = [], lips = [], crests = [], feats = [], splits = [], pits = [], mustLips = [], gaps = [], pumpLips = [], pumpZ = [], softs = [];
@@ -1195,23 +1190,6 @@ function land(st, T, g, inp, ev) {
 }
 
 function stepRun(st, T, inp, dt) {
-  const L = T.lane;
-  if (!L) { stepRun0(st, T, inp, dt); return; }
-  if (st.s < L.S) { st.lane = 0; st.laneAt = null; }
-  else if (st.laneAt !== L.S && st.s < L.S + 3) { st.laneAt = L.S; st.lane = st.u * L.sg > 0 ? 1 : 0; } // pick the line by which side you're on at the split
-  if (st.s > L.S + L.J) st.lane = 0;
-  stepRun0(st, st.lane ? T.alt : T, inp, dt);
-  // Looks only (never touches the riding): the bike drifts to the side it's heading for before the split, instead of being moved across all at once.
-  const t = st.s - L.S, ds = Math.max(0, st.s - (st.lps ?? st.s)); st.lps = st.s;
-  if (t < -LANE_LEAD || t > L.J) { st.lp = 0; st.lo = 0; st.lsl = 0; st.uw = st.u; return; }
-  const to = (t < 0 ? st.u * L.sg > 0 : st.lane) ? 1 : 0, dp = ds / (t < 0 ? LANE_IN : LANE_IN * 0.65 + (LANE_IN * 0.35) * (st.lp0 || 0)), was = st.lo || 0;
-  if (t < 0) st.lp0 = Math.min(1, (st.lp || 0) * LANE_IN / LANE_LEAD); // how on-time the drift was when the lines split
-  st.lp = clamp((st.lp || 0) + (to ? dp : -dp), 0, 1);
-  st.lo = L.sg * L.off * smooth01(st.lp) * smooth01((L.J - t) / LANE_TAPER);
-  if (ds > 1e-4) st.lsl = (st.lo - was) / ds; // how sharply it's crossing, so the bike can point that way
-  st.uw = st.u + st.lo;
-}
-function stepRun0(st, T, inp, dt) {
   const ev = st.events;
   if (st.phase !== "race") return;
   if (st.crash > 0) {
@@ -1384,7 +1362,7 @@ function decodeReplay(str) {
 function replayFrame(st) {
   const pitch = st.air ? Math.atan2(st.vy, Math.max(1, st.vh)) * 0.8 : Math.atan(st.m);
   const flags = (st.air ? 1 : 0) | (st.manual ? 2 : 0) | (st.crash > 0 ? 4 : 0) | (st.pedal ? 8 : 0);
-  return [Math.round(st.s * 100), Math.round((st.uw ?? st.u) * 100), Math.round(st.y * 100), Math.round((st.psi + (st.lsl ? Math.atan(st.lsl) * 0.75 : 0)) * 1000), Math.round(pitch * 1000), flags];
+  return [Math.round(st.s * 100), Math.round(st.u * 100), Math.round(st.y * 100), Math.round(st.psi * 1000), Math.round(pitch * 1000), flags];
 }
 // ===== CORE END =====
 
@@ -1598,9 +1576,8 @@ function setLights(n) { lightMats.forEach((m, k) => m.color.setHex(k < n ? LIGHT
 // Each one splits off at split[0] on the inside of the turn you just left, runs beside the pro section with a
 // taped divider, and tapers back in at the rejoin point. Its jumps come from the amateur profile (TA).
 const SPLIT_GAP = 2, SPLIT_OFF = T.w + SPLIT_GAP, SPLIT_TAPER = 9;
-const LANES = T.lane ? [T.lane] : Object.entries(TRACK_DEF.splits || {}).map(([k, sp]) => ({ S: T.segs[2 * k].s0 + sp[0], J: sp[1] - sp[0], sg: TRACK_DEF.turns[k - 1] })); // a rideable second line (def.lines) is drawn the same way
-const SPLIT_LEAD = T.lane ? LANE_LEAD : 0, SPLIT_IN = T.lane ? LANE_IN : SPLIT_TAPER;
-const laneOff = (L, s) => { const t = s - L.S; return t < -SPLIT_LEAD || t > L.J ? 0 : SPLIT_OFF * smooth01((t + SPLIT_LEAD) / SPLIT_IN) * smooth01((L.J - t) / SPLIT_TAPER); };
+const LANES = Object.entries(TRACK_DEF.splits || {}).map(([k, sp]) => ({ S: T.segs[2 * k].s0 + sp[0], J: sp[1] - sp[0], sg: TRACK_DEF.turns[k - 1] }));
+const laneOff = (L, s) => { const t = s - L.S; return t < 0 || t > L.J ? 0 : SPLIT_OFF * smooth01(t / SPLIT_TAPER) * smooth01((L.J - t) / SPLIT_TAPER); };
 const lanePts = [];
 for (const L of LANES) for (let s = L.S - SPLIT_LEAD; s <= L.S + L.J; s += 1) {
   const off = laneOff(L, s); if (off < 2) continue;
@@ -1658,36 +1635,14 @@ function makeSplitLanes() {
     }
     flush();
     // line signs where the two lanes separate
-    const sS = T.lane ? L.S - 14 : L.S + SPLIT_TAPER + 2, f = T.frame(sS); // a rideable split is signed before it, so you can pick your side
-    const NM = (TRACK_DEF.lines && TRACK_DEF.lines.names) || ["PRO SECTION", "AMATEUR"];
-    for (const [txt, u, colr] of [[NM[0], -L.sg * (hw + 1.3), "#d24f36"], [NM[1], L.sg * ((T.lane ? 0 : SPLIT_OFF) + hw + 1.3), "#2a9d8f"]]) {
+    const sS = L.S + SPLIT_TAPER + 2, f = T.frame(sS);
+    const NM = ["PRO SECTION", "AMATEUR"];
+    for (const [txt, u, colr] of [[NM[0], -L.sg * (hw + 1.3), "#d24f36"], [NM[1], L.sg * (SPLIT_OFF + hw + 1.3), "#2a9d8f"]]) {
       const tex = textTex(256, 64, (g2, W, H) => { g2.fillStyle = colr; g2.fillRect(0, 0, W, H); g2.fillStyle = "#fdf3e1"; g2.font = "bold 40px Impact, sans-serif"; g2.textAlign = "center"; g2.textBaseline = "middle"; g2.fillText(txt, W / 2, H / 2 + 2); });
       const sign = new THREE.Group(); sign.position.set(f.x + f.fz * u, 0, f.z - f.fx * u); sign.rotation.y = Math.atan2(-f.fx, -f.fz);
       const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); board.position.y = 1.35; sign.add(board);
       for (const dx of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), lam(0x30373b)); leg.position.set(dx * 0.95, 0.55, 0); sign.add(leg); }
       grp.add(sign);
-    }
-    if (TRACK_DEF.lines && TRACK_DEF.lines.arches) for (const pro of [true, false]) { // an arch over each line: a trophy on the main one, a chicken on the second
-      const sA = L.S + 4, fA = T.frame(sA), uA = pro ? 0 : L.sg * laneOff(L, sA), edge = pro ? "#ffd166" : "#c8402a", A = new THREE.Group(), W = hw + 0.45, add = (g, c, x, y, z, to = A) => { const m = new THREE.Mesh(g, lam(c)); m.position.set(x, y, z); to.add(m); return m; };
-      A.position.set(fA.x + fA.fz * uA, 0, fA.z - fA.fx * uA); A.rotation.y = Math.atan2(-fA.fx, -fA.fz);
-      for (const x of [-W, W]) for (let k = 0; k < 6; k++) add(new THREE.BoxGeometry(0.32, 0.9, 0.32), k & 1 ? (pro ? 0xffd166 : 0xfdf3e1) : pro ? 0x1b2226 : 0xe8603c, x, 0.45 + k * 0.9, 0);
-      const tex = textTex(1024, 160, (g2, w, h) => { g2.fillStyle = pro ? "#10161a" : "#ffd166"; g2.fillRect(0, 0, w, h); g2.fillStyle = edge; g2.fillRect(0, 0, w, 12); g2.fillRect(0, h - 12, w, 12); g2.fillStyle = pro ? "#ffd166" : "#10161a"; g2.font = "120px Anton, Impact, sans-serif"; g2.textAlign = "center"; g2.textBaseline = "middle"; g2.fillText(NM[pro ? 0 : 1], w / 2, h / 2 + 6, w - 60); });
-      add(new THREE.BoxGeometry(W * 2 + 0.6, 1.5, 0.3), pro ? 0xffd166 : 0xc8402a, 0, 6.1, 0);
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 0.4, 1.38), new THREE.MeshLambertMaterial({ map: tex })); bn.position.set(0, 6.1, 0.17); A.add(bn);
-      const C2 = new THREE.Group(); C2.position.set(0, 6.85, 0); C2.scale.setScalar(1.25); A.add(C2);
-      const ball = (r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = add(new THREE.SphereGeometry(r, 12, 9), c, x, y, z, C2); m.scale.set(sx, sy, sz); return m; };
-      grp.add(A);
-      if (pro) { // trophy
-        const gold = 0xffc53d; add(new THREE.BoxGeometry(0.8, 0.3, 0.8), 0x1b2226, 0, 0.15, 0, C2); add(new THREE.CylinderGeometry(0.1, 0.26, 0.5, 12), gold, 0, 0.55, 0, C2);
-        add(new THREE.CylinderGeometry(0.62, 0.2, 0.95, 16), gold, 0, 1.25, 0, C2); add(new THREE.TorusGeometry(0.62, 0.05, 6, 20), 0xffe08a, 0, 1.72, 0, C2).rotation.x = Math.PI / 2;
-        for (const x of [-1, 1]) add(new THREE.TorusGeometry(0.27, 0.06, 6, 14), gold, x * 0.66, 1.38, 0, C2);
-        continue;
-      }
-      for (const x of [-0.2, 0.2]) { add(new THREE.CylinderGeometry(0.045, 0.045, 0.45, 6), 0xf2932b, x, 0.22, 0, C2); add(new THREE.BoxGeometry(0.2, 0.05, 0.3), 0xf2932b, x, 0.03, 0.08, C2); }
-      ball(0.62, 0xffffff, 0, 0.95, 0, 1, 0.92, 1.1); ball(0.36, 0xffffff, 0, 1.68, 0.3); // body, head
-      for (const x of [-1, 1]) { ball(0.38, 0xe9e4da, x * 0.56, 0.98, -0.05, 0.4, 0.75, 1); ball(0.065, 0x10161a, x * 0.17, 1.77, 0.6); } // wings, eyes
-      for (let k = 0; k < 3; k++) { ball(0.13, 0xd8321f, 0, 2.03 - Math.abs(k - 1) * 0.05, 0.12 + k * 0.17); ball(0.24, 0xffffff, (k - 1) * 0.2, 1.4, -0.68, 0.6, 1.3, 0.6); } // comb, tail
-      const bk = add(new THREE.ConeGeometry(0.12, 0.3, 6), 0xf2932b, 0, 1.64, 0.76, C2); bk.rotation.x = Math.PI / 2; ball(0.09, 0xd8321f, 0, 1.42, 0.62, 1, 1.4, 1); // beak, wattle
     }
   }
   if (posts.length) {
@@ -2518,7 +2473,7 @@ const fmtD = d => (d < 0 ? "−" : "+") + Math.abs(d).toFixed(3);
 const recKey = () => "bmxswerve:" + TRACK_DEF.id + (EDITION() ? ":" + EDITION() : ""); // this device's best, per track period
 function loadRec() {
   let out = { best: null, splits: [] };
-  try { const r = JSON.parse(localStorage.getItem(recKey()) || "null"); if (r && typeof r.best === "number") out = r; } catch (e) {}
+  try { const r = JSON.parse(localStorage.getItem(recKey()) || "null"); if (r && typeof r.best === "number" && !(TRACK_DEF.key === "coast" && r.splits && r.splits[2] - r.splits[1] < 10.1)) out = r; } catch (e) {}
   return out;
 }
 // v1.15 fresh start: once per device, forget saved best times so the beta starts at zero
@@ -3139,8 +3094,27 @@ function logTry(finished, t) {
     finished: !!finished, time: +Math.min(900, finished ? t : n / REC_HZ).toFixed(3), crashes: Math.min(999, s.crashes | 0), n, replay: encodeReplay(recBuf),
   }).catch(() => {});
 }
+// ---------- new version out ----------
+// Looks every 3 minutes, and whenever you come back to the game. If a newer version is live the page reloads itself:
+// on the menu, or as you go back to the gate. Never during a race, and never while a time is still being posted.
+let updReady = false, updAt = 0;
+const updNewer = v => { const a = v.split(".").map(Number), b = String(window.BMXEL_VERSION).split(".").map(Number); return a[0] > b[0] || (a[0] === b[0] && (a[1] || 0) > (b[1] || 0)); };
+function updReload() {
+  try { if (sessionStorage.getItem("bmxel:upd") === updReady) { updReady = false; return; } sessionStorage.setItem("bmxel:upd", updReady); } catch (e) { updReady = false; return; }
+  updReady = false; setTimeout(() => location.reload(), 700); // a moment for the last attempt to finish saving
+}
+async function updCheck() {
+  if (document.hidden || Date.now() - updAt < 20000) return;
+  updAt = Date.now();
+  try { const m = /bmxel-(\d+\.\d+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text()); if (m && updNewer(m[1])) updReady = m[1]; } catch (e) {}
+  if (updReady && mode === "menu" && !$("menu").hidden && $("acct").hidden && $("board").hidden) updReload();
+}
+setInterval(updCheck, 180000); setTimeout(updCheck, 25000);
+document.addEventListener("visibilitychange", updCheck);
+
 function startRun() {
   logTry(false);
+  if (updReady && !(online.uid && lastRun && !lastRun.posted)) updReload();
   runsThisVisit++; track("race_start", { run_number: runsThisVisit, track: TRACK_DEF.name });
   run = newRun(T); run.gateOnCrash = true; // a crash sends you back to the gate
   if (vs) { vs.told = false; $("fVs").textContent = ""; } else $("fVs").textContent = "";
@@ -3243,7 +3217,7 @@ function updateRiderVisual(dt, snap) {
   const st = run, f = T.frame(st.s), lx = f.fz, lz = -f.fx;
   const c = Math.cos(st.psi), s = Math.sin(st.psi);
   const dx = f.fx * c + lx * s, dz = f.fz * c + lz * s;
-  const uw = st.uw ?? st.u; riderPos.x = f.x + lx * uw; riderPos.z = f.z + lz * uw; riderPos.y = st.y; riderPos.yaw = Math.atan2(dx, dz) + (st.lsl ? Math.atan(st.lsl) * 0.75 : 0);
+  riderPos.x = f.x + lx * st.u; riderPos.z = f.z + lz * st.u; riderPos.y = st.y; riderPos.yaw = Math.atan2(dx, dz);
   const ease = r => (snap ? 1 : 1 - Math.exp(-dt * r));
   const tp = st.air ? Math.atan2(st.vy, Math.max(1, st.vh)) * 0.8 : Math.atan(st.m);
   vis.pitch += (tp - vis.pitch) * ease(st.air ? 7 : 14);
@@ -3265,9 +3239,9 @@ function updateRiderVisual(dt, snap) {
   rider.piv.rotation.x = -vis.man;
   vis.spin += (st.air ? st.vh : st.V) * dt / 0.26;
   rider.wheels.forEach(w => { w.rotation.x = vis.spin; });
-  const TL = st.lane && T.alt ? T.alt : T, gy = TL.H(st.s, st.u), hgt = Math.max(0, st.y - gy), k = 1 / (1 + hgt * 0.35);
+  const gy = T.H(st.s, st.u), hgt = Math.max(0, st.y - gy), k = 1 / (1 + hgt * 0.35);
   shadow.position.set(riderPos.x, gy + 0.03, riderPos.z);
-  shadow.rotation.set(-Math.atan((TL.H(st.s + 0.3, st.u) - TL.H(st.s - 0.3, st.u)) / 0.6), riderPos.yaw, Math.atan(T.bankAt(st.s)));
+  shadow.rotation.set(-Math.atan((T.H(st.s + 0.3, st.u) - T.H(st.s - 0.3, st.u)) / 0.6), riderPos.yaw, Math.atan(T.bankAt(st.s)));
   shadow.scale.set(k, 1, k);
   shadow.material.opacity = 0.3 * k;
 }
@@ -4312,12 +4286,11 @@ function ghostPose(g, tm) {
     }
   }
   s = clamp(s, -5, T.total - 2);
-  const L2 = T.lane, side = L2 ? L2.sg * laneOff(L2, s) : 0, on2 = Math.abs(side) > 0.5 && u * L2.sg > hw - 0.3; // out past the edge of the main line = on the second line
-  u = clamp(u + g.off * Math.max(0, 1 - Math.max(0, tm) / 3.5), Math.min(0, side) - hw + 0.3, Math.max(0, side) + hw - 0.3); // spread out across the gate, then ride their own line
+  u = clamp(u + g.off * Math.max(0, 1 - Math.max(0, tm) / 3.5), -hw + 0.3, hw - 0.3); // spread out across the gate, then ride their own line
   if (tm < 3.5) y = T.H(s, u) + Math.max(0, y - T.H(s, f.u[Math.min(n - 1, Math.max(0, Math.floor(tm * REC_HZ)))]));
   const fr = T.frame(s), lx = fr.fz, lz = -fr.fx, c = Math.cos(psi), sn = Math.sin(psi);
   const P = g.pose;
-  P.s = s; P.x = fr.x + lx * u; P.z = fr.z + lz * u; P.y = y; P.gy = on2 ? T.alt.H(s, u - side) : T.H(s, u);
+  P.s = s; P.x = fr.x + lx * u; P.z = fr.z + lz * u; P.y = y; P.gy = T.H(s, u);
   P.yaw = Math.atan2(fr.fx * c + lx * sn, fr.fz * c + lz * sn); P.pitch = pitch; P.roll = Math.atan(T.bankAt(s)) * 0.9;
   P.man = fl & 2 ? 0.42 : 0; P.crash = fl & 4 ? 1 : 0;
   P.ped = (fl & 8) && !(fl & 1) && !(fl & 4); P.tm = tm;
