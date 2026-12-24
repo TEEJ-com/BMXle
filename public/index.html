@@ -161,6 +161,9 @@ button{font:inherit;color:inherit;touch-action:none;cursor:pointer;-webkit-tap-h
 .btn{pointer-events:auto;width:100%;height:62px;border-radius:20px;background:#1d3d39;border:2px solid #7cc7ad;font:28px/1 "Anton",Impact,sans-serif;letter-spacing:2px;margin-top:12px;padding:0}
 .btn.alt{height:50px;font-size:20px;background:rgba(43,55,61,.92);border-color:rgba(200,208,212,.55)}
 .btn[hidden]{display:none}
+.tick{pointer-events:auto;display:flex;gap:12px;align-items:flex-start;text-align:left;margin-top:14px;padding:12px;border:1.5px solid rgba(200,208,212,.35);border-radius:14px;cursor:pointer;font:13px/1.4 system-ui,sans-serif;color:#c9d1d3}
+.tick input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--orange);cursor:pointer}
+.tick b{display:block;font:700 13px/1.3 "Space Mono",monospace;color:var(--cream);margin-bottom:3px}
 #menu{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;flex-direction:column;justify-content:flex-end;gap:10px}
 body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibility:hidden}
 .mtop{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px)}
@@ -535,6 +538,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
     <div class="gear ggrid hg bg" id="bGridBikes"></div>
     <div class="post" id="aMsg"></div>
     <button class="btn" id="aSave">OK</button>
+    <label class="tick rider"><input type="checkbox" class="gcTick" id="gcSet"><span><b>CRASH = BACK TO THE GATE</b>Off: you get back on at the end of the jump. On: a crash takes you straight back to the start hill.</span></label>
     <button class="btn alt rider" id="aAuthBtn" hidden>SIGN IN WITH GOOGLE</button>
     <div class="stats rider" id="aStats"></div>
     <button class="btn alt" id="aBack">BACK</button>
@@ -558,7 +562,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
       <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁, then every 3 days after that (day 10, 13, 16…). Sign in with Google to open your chests. Miss a day and it goes back to 7. Days change at midnight Brisbane time.</li>
       <li><b>ACHIEVEMENTS</b> — tap the trophy at the top of the menu to see them all. New ones drop down from the top when you earn them (never mid-race). Sign in and they stay on your rider account.</li>
       <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it on the first or second light for a perfect snap. You go when the gate drops.</li>
-      <li><b>CRASHED?</b> — you get back on at the end of the jump and the clock keeps running. Tap RESET to go back to the gate.</li>
+      <li><b>CRASHED?</b> — you get back on at the end of the jump and the clock keeps running. Tap RESET to go back to the gate. Want a crash to always take you back to the gate? Tick it in your rider account.</li>
       <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
       <li><b>◀ ▶</b> — steer. Hold the inside line through the berms.</li>
       <li><b>JUMP</b> — tap right at the lip to pop doubles and deep doubles. Coming in too hot? Tap BRAKE before the lip so you don't overshoot.</li>
@@ -628,7 +632,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.51"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.52"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -3156,6 +3160,7 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (
 // ---------- input ----------
 const held = { left: false, right: false, manual: false, brake: false };
 let jumpQ = 0;
+let gateCrash = false; try { gateCrash = localStorage.getItem("bmxswerve:gatecrash") === "1"; } catch (e) {} // rider account tick box, off unless the rider ticks it
 function bindHold(el, key, onDown) {
   const ids = new Set();
   el.addEventListener("pointerdown", e => {
@@ -3263,7 +3268,7 @@ function startRun() {
   logTry(false);
   if (updReady && !(online.uid && lastRun && !lastRun.posted)) updReload();
   runsThisVisit++; track("race_start", { run_number: runsThisVisit, track: TRACK_DEF.name });
-  run = newRun(T); run.gateOnCrash = false; // a crash puts you back on at the end of the jump; RESET goes back to the gate
+  run = newRun(T); run.gateOnCrash = gateCrash; // off: a crash puts you back on at the end of the jump. On (rider account tick box): back to the gate
   if (vs) { vs.told = false; $("fVs").textContent = ""; } else $("fVs").textContent = "";
   mode = "gate"; acc = 0; jumpQ = 0; finT = 0; finShown = false; recBuf = []; recStep = 0; lastRun = null;
   gate = { t: 0, drop: 3.0 + Math.random() * 1.8, dropped: false, dropT: 0, early: false, snapped: false, watch: false, beeps: 0 };
@@ -4792,6 +4797,10 @@ $("tracksBack").addEventListener("click", () => { $("tracks").hidden = true; $("
 $("mFs").addEventListener("click", () => $("fsBtn").click());
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("mFs").style.visibility = "hidden";
 $("mSnd").addEventListener("click", () => { $("sndBtn").click(); $("mSnd").classList.toggle("off", !soundOn); });
+for (const c of document.querySelectorAll(".gcTick")) {
+  c.checked = gateCrash; c.addEventListener("keydown", e => { if (e.code === "Space") e.stopPropagation(); });
+  c.addEventListener("change", () => { gateCrash = c.checked; if (run) run.gateOnCrash = gateCrash; document.querySelectorAll(".gcTick").forEach(o => { o.checked = gateCrash; }); try { localStorage.setItem("bmxswerve:gatecrash", gateCrash ? "1" : "0"); } catch (e) {} });
+}
 $("howBack").addEventListener("click", () => { $("howTo").hidden = true; $("menu").hidden = false; });
 $("bBackBtn").addEventListener("click", () => { $("board").hidden = true; mode = "menu"; $("resumeBtn").hidden = true; fillMenu(); $("menu").hidden = false; });
 $("watchBtn").addEventListener("click", () => startReplay("top3"));
