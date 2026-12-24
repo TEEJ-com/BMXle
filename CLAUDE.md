@@ -48,5 +48,8 @@ TJ rode these three and wants every new or remade track built the same way. Copy
 - Rolling or manualling a double, step-up or pro set must crash or be clearly slower. Holding manual down a whole straight must not work.
 - Run 5 million tries. The fastest line should jump every big jump. Film it with the buttons on screen.
 
+## Test first, then TJ rides
+TJ, 24 Dec: "Do the tests before you make me play". Never ask TJ to ride or approve a track until its full 5 million tries are finished, the fastest laps have been checked jump by jump (every must-jump is jumped, nothing pumped or skipped) and any problem is fixed and tested again. Then send the link, the fastest-line video and the result together.
+
 ## Difficulty label
 Every track shows Easy, Medium or Hard on the menu (`LEVELS` in `public/index.html`). TJ set SHEPPARTON to Hard and SLEIGH RIDE to Medium; rate others against those. Add a level for every new track.
