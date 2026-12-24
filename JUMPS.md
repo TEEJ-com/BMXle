@@ -35,3 +35,8 @@ From NEON, straight 1.
 - A last hump that stays flat on top, so it looks like a tabletop. Draw the jump side-on before showing it.
 - A lander that steps down partway (JAWS's step-up table).
 - A deep double or triple that can be manualled, or a first straight you can pump all the way down.
+- A table or hump in the middle of a gap: gap, short top, gap, lander (two `gap` parts with only a `top` between them). Awkward to ride and not smooth, and on COASTLINE's last straight it is quicker to pump it than jump it. Never use it. Same shape: ROLLER STEP-DOWN (BETA SX, COASTLINE), CAMELBACK (RIDGELINE), STEP-UP TABLE (JAWS). Those tracks are finished, so leave them, but don't copy it.
+
+# Names
+- Name a jump by how it looks from the side. A long lip into a big flat-topped lander is a ROLLER TABLETOP. A double with a roller on the end of its landing is a DOUBLE INTO ROLLER.
+- Words like ROLLER or RHYTHM in a name change how the jump rides. In the unpublished tracks, `ride: "DOUBLE"` keeps it riding as a double whatever it is called.
