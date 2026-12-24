@@ -11,3 +11,10 @@
 - Deploying: the owner runs it in Google Cloud Shell. Give one command that downloads the exact commit from GitHub, runs `npm install`, then `npm run deploy`.
 - Tracks change at midnight Brisbane (14:00 UTC). The order is `RACES` in `public/index.html`. A live or finished track must never change.
 - New tracks: every lander one smooth slope, little pedalling on straights 3 and 4, doable for new riders, with risky lines for fast ones.
+
+## Jump types (TJ's rule, every new or changed track)
+- Double: deep, two humps. Has to be jumped.
+- Triple: deep, three humps. Has to be jumped.
+- Rollers: low. The only thing that can be manualled.
+- Rolling or manualling a double or triple must crash or cost clear time. Check the real ground shape and depth, never the name on the obstacle.
+- Tables may be pumped. Every track needs risky lines that are faster, like SLEIGH RIDE's jump out of the straight 1 rollers over the last jump.
