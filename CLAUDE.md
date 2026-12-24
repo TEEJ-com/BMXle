@@ -30,3 +30,6 @@ TJ's rule: build jumps to BETA SX's sizes, and never shrink a jump to make it wo
 - Test a jump on full laps, corner included, not on its own.
 - Triples and rhythm sections that can be manualled need humps about 6.5 to 8 m apart, so a manual keeps its speed at 45 to 58 km/h.
 - Tracks should be technical like BETA SX and SUMMIT, not simple.
+- Build jumps with the game's own curved jump makers (`double`, `seq`, `pit`, `rollers`), not from measured points joined up. Straight-edged ramps feel sharp. The slope at the bottom of a take-off should not change by more than about 0.3 over 1 m.
+- Gaps: 5 to 7 m, like BETA SX. A tuner must not cut the gap or the height to make a jump easier.
+- If a straight feels crammed, make it longer. Then check the straights are still at least 11 m apart.
