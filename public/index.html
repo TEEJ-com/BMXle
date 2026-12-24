@@ -557,8 +557,8 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
       <li><b>ACCOUNT</b> — pick your rider name and the country you race for. You wear its national jersey. Tap CLAIM YOUR TIME after a run to put it on the leaderboard.</li>
       <li><b>DAILY STREAK 🔥</b> — finish at least one full run (cross the finish line) every day to grow your streak (top corner of the menu). Day 7 earns a chest 🎁, then every 3 days after that (day 10, 13, 16…). Sign in with Google to open your chests. Miss a day and it goes back to 7. Days change at midnight Brisbane time.</li>
       <li><b>ACHIEVEMENTS</b> — tap the trophy at the top of the menu to see them all. New ones drop down from the top when you earn them (never mid-race). Sign in and they stay on your rider account.</li>
-      <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it the moment the first light comes on for a snap start. You go when the gate drops.</li>
-      <li><b>CRASHED?</b> — until your first finish of the day you get back on just past the jump and the clock keeps running. After that a crash sends you back to the gate.</li>
+      <li><b>GATE</b> — the JUMP button says SNAP on the gate: tap it on the first or second light for a perfect snap. You go when the gate drops.</li>
+      <li><b>CRASHED?</b> — you get back on at the end of the jump and the clock keeps running. Tap RESET to go back to the gate.</li>
       <li><b>ON A COMPUTER</b> — ← → steer, SPACE jumps (and snaps the gate), ↓ or SHIFT manuals, B brakes, R restarts, C changes camera, ESC pauses.</li>
       <li><b>◀ ▶</b> — steer. Hold the inside line through the berms.</li>
       <li><b>JUMP</b> — tap right at the lip to pop doubles and deep doubles. Coming in too hot? Tap BRAKE before the lip so you don't overshoot.</li>
@@ -628,7 +628,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.50"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.51"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -2801,7 +2801,7 @@ const ACH = [
   ["crash50", "BONE COLLECTOR", "Crash 50 times", "crash", 50],
   ["clean", "CLEAN SHEET", "Finish a race without crashing"],
   ["pb", "NEW PB", "Beat your best time on a track"],
-  ["snap", "PERFECT SNAP", "Snap right as the first light comes on"],
+  ["snap", "PERFECT SNAP", "Snap on the first or second light"],
   ["combo", "MANUAL X3", "Manual three rollers in a row"],
   ["speed", "SPEED DEMON", "Hit 55 km/h"],
   ["triple", "TRIPLE THREAT", "Clear a pit triple without going down"],
@@ -3263,18 +3263,18 @@ function startRun() {
   logTry(false);
   if (updReady && !(online.uid && lastRun && !lastRun.posted)) updReload();
   runsThisVisit++; track("race_start", { run_number: runsThisVisit, track: TRACK_DEF.name });
-  run = newRun(T); run.gateOnCrash = rec.best != null; // until your first finish of the day a crash puts you back on past the jump; after that it sends you back to the gate
+  run = newRun(T); run.gateOnCrash = false; // a crash puts you back on at the end of the jump; RESET goes back to the gate
   if (vs) { vs.told = false; $("fVs").textContent = ""; } else $("fVs").textContent = "";
   mode = "gate"; acc = 0; jumpQ = 0; finT = 0; finShown = false; recBuf = []; recStep = 0; lastRun = null;
   gate = { t: 0, drop: 3.0 + Math.random() * 1.8, dropped: false, dropT: 0, early: false, snapped: false, watch: false, beeps: 0 };
   gateGrp.rotation.x = 0; setLights(0); setHudLights(0);
   $("menu").hidden = true; $("finish").hidden = true; $("split").classList.remove("show");
-  showCenter("RIDERS READY", document.body.classList.contains("kb") ? "Press SPACE the moment the first light comes on" : "Tap SNAP the moment the first light comes on");
+  showCenter("RIDERS READY", document.body.classList.contains("kb") ? "Press SPACE on the first or second light" : "Tap SNAP on the first or second light");
   vis.crash = 0;
   updateRiderVisual(0, true); updateCamera(0, true);
 }
 
-const SNAP_PERFECT = 0.3, SNAP_GOOD = 0.5; // seconds after the first light
+const SNAP_PERFECT = 0.45, SNAP_GOOD = 0.7; // seconds after the first light
 function updateGate(dt) {
   const g = gate;
   g.t += dt;
