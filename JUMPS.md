@@ -40,3 +40,10 @@ From NEON, straight 1.
 # Names
 - Name a jump by how it looks from the side. A long lip into a big flat-topped lander is a ROLLER TABLETOP. A double with a roller on the end of its landing is a DOUBLE INTO ROLLER.
 - Words like ROLLER or RHYTHM in a name change how the jump rides. In the unpublished tracks, `ride: "DOUBLE"` keeps it riding as a double whatever it is called.
+
+## How doubles should feel (TJ, 24 Dec, after riding the rebuilt SHIPWRECK)
+- SHIPWRECK is approved as ridden. Don't change it without asking.
+- Good: some doubles can be manualled, but you land hard and lose time, so jumping is faster.
+- Rollers and low rhythm jumps: manual or pump is quicker, like real life.
+- Pro set and berm jump: crash if you come up short. Pro jumps, step-ups, step-downs and the triple: slower or a crash if you stay on the ground.
+- No tabletop on the first straight that is quicker to pump than to jump.
