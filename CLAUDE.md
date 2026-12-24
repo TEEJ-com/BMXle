@@ -53,3 +53,8 @@ TJ, 24 Dec: "Do the tests before you make me play". Never ask TJ to ride or appr
 
 ## Difficulty label
 Every track shows Easy, Medium or Hard on the menu (`LEVELS` in `public/index.html`). TJ set SHEPPARTON to Hard and SLEIGH RIDE to Medium; rate others against those. Add a level for every new track.
+
+## Race order (TJ's rule, 24 Dec 2026)
+- Cycle: 2 cool-shaped tracks, then 1 normal one (up-and-back, or a real-life track like SHEPPARTON).
+- Only tracks that have finished their 5 million tries on their current layout go in the schedule.
+- Show TJ the order and the tester first. Nothing goes in the game until TJ says yes.
