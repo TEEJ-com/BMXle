@@ -1,5 +1,6 @@
-# COASTLINE, 24 Dec 2026: takes off any posted time that used the old short cut on straight 3 (from a copy of the game
-# that was still open on someone's phone) and puts that rider's best fair attempt back in its place.
+# COASTLINE, 24 Dec 2026: takes a posted time out of the top 10 if it used the old short cut on straight 3 (from a copy of
+# the game that was still open on someone's phone) and puts that rider's best fair attempt back in its place.
+# Short cut times slower than the top 10 are left alone, and any that were taken off before are put back as they were.
 # Run in Google Cloud Shell, signed in as the Firebase owner:  python3 tools/fix_coast_times.py
 # Safe to run again: if it gets cut off it carries on where it stopped. DRY=1 only shows what it would do. Whatever it takes off is kept in ~/coast_removed.json.
 import base64, json, os, socket, struct, subprocess, time, urllib.error, urllib.request
@@ -28,7 +29,7 @@ def req(path, data=None, method=None): # small requests, each tried up to 5 time
     for go in range(5):
         r = urllib.request.Request(B + path, data=json.dumps(data).encode() if data is not None else None, method=method or ("POST" if data is not None else "GET"),
             headers=dict({"Authorization": "Bearer " + tok, "Content-Type": "application/json"}, **({"x-goog-user-project": "bmxel-f6895"} if quota else {})))
-        try: return json.loads(urllib.request.urlopen(r, timeout=20).read() or b"{}")
+        try: return json.loads(urllib.request.urlopen(r, timeout=60 if path == ":runQuery" else 20).read() or b"{}")
         except urllib.error.HTTPError as e:
             if e.code == 404: return None
             if e.code < 500 and e.code != 429: raise SystemExit(f"NOT DONE. Firestore said {e.code}: {e.read().decode()[:300]}")
@@ -69,30 +70,42 @@ def save():
     if not DRY: json.dump(kept, open(KEEP, "w"))
 name = lambda d: val(d["fields"]["name"])
 best = sorted(everything("best-" + ED), key=clock)
-say(f"{len(best)} riders on COASTLINE. Checking every posted run...")
+say(f"{len(best)} riders on COASTLINE. Checking the fastest runs...")
 def posted(d): # the replay behind a posted time
     for c in ("top", "runs"):
         x = req(f"/{c}-{ED}/{uid(d)}")
         if x and val(x["fields"].get("replay")) and abs(clock(x) - clock(d)) < 0.0015: return x
-with ThreadPoolExecutor(6) as ex: src = list(ex.map(posted, best))
-bad = [(d, x) for d, x in zip(best, src) if x and cut(frames(val(x["fields"]["replay"])))]; unknown = [d for d, x in zip(best, src) if not x]
+with ThreadPoolExecutor(6) as ex: src = list(ex.map(posted, best[:30]))
+used = [(d, x) for d, x in zip(best, src) if x and cut(frames(val(x["fields"]["replay"])))]; unknown = [d for d, x in zip(best[:10], src) if not x]
+gone = {uid(d) for d, _ in used}; fairs = [clock(d) for d in best[:30] if uid(d) not in gone]
+LINE = fairs[9] if len(fairs) > 9 else 1e9 # 10th place without any short cuts
+bad = [(d, x) for d, x in used if clock(d) < LINE]
 for d, x in bad: # off the board straight away
     say(f"  {name(d)}: {clock(d):.3f} used the short cut." + ("" if DRY else " Taking it off..."))
     kept.append({"best": d, "run": x, "back": False}); save()
     if not DRY:
         for c in ("best", "top", "runs"): req(f"/{c}-{ED}/{uid(d)}", method="DELETE")
 on = {uid(d) for d in best} - {uid(d) for d, _ in bad}
+for k in kept: # taken off earlier but not a top 10 time: put it back exactly as it was
+    d, x = k["best"], k["run"]; u = uid(d)
+    if k.get("restored") or clock(d) < LINE: continue
+    now = req(f"/best-{ED}/{u}")
+    if now and clock(now) <= clock(d): say(f"  {name(d)} has already ridden {clock(now):.3f}, faster than {clock(d):.3f}, so that stays.")
+    else:
+        say(f"  Putting {name(d)} back on: {clock(d):.3f}")
+        if not DRY: req(f"/runs-{ED}/{u}", {"fields": x["fields"]}, "PATCH"); req(f"/best-{ED}/{u}", {"fields": d["fields"]}, "PATCH")
+    if not DRY: k["back"] = k["restored"] = True; save()
 for k in kept: # then their best fair attempt goes in its place
     d = k["best"]; u = uid(d); f = d["fields"]
     if k["back"] or u in on: continue
     say(f"  Looking for {name(d)}'s best fair time...")
-    q = {"from": [{"collectionId": "tries-" + ED}], "select": {"fields": [{"fieldPath": x} for x in ("time", "finished", "crashes", "n", "at")]}, "where": {"fieldFilter": {"field": {"fieldPath": "uid"}, "op": "EQUAL", "value": {"stringValue": u}}}}
+    q = {"from": [{"collectionId": "tries-" + ED}], "select": {"fields": [{"fieldPath": x} for x in ("time", "finished", "crashes", "n", "at")]}, "where": {"compositeFilter": {"op": "AND", "filters": [{"fieldFilter": {"field": {"fieldPath": a}, "op": "EQUAL", "value": b}} for a, b in (("uid", {"stringValue": u}), ("finished", {"booleanValue": True}))]}}}
     tries = [r["document"] for r in req(":runQuery", {"structuredQuery": q}) or [] if "document" in r]
     done = sorted((t for t in tries if val(t["fields"]["finished"])), key=clock); fair = None
     for t in done:
         x = req("/" + "/".join(t["name"].split("/")[-2:]))
         if x and not cut(frames(val(x["fields"]["replay"]))): fair = x["fields"]; break
-    say(f"    {len(tries)} attempts, {len(done)} finished.")
+    say(f"    {len(done)} finished runs.")
     if not fair: say("    None of them fair, so they need to set a new time."); k["back"] = True; save(); continue
     F = frames(val(fair["replay"])); tm = float(val(fair["time"])); at = fair["at"]["timestampValue"]
     say(f"    Best fair time: {tm:.3f}" + ("" if DRY else ", put on the board."))
@@ -113,5 +126,5 @@ if not DRY: # everyone in the top 10 needs a public replay to watch
         r = req(f"/runs-{ED}/{u}")
         if r and abs(clock(r) - clock(d)) < 0.0015: req(f"/top-{ED}/{u}", {"fields": {k2: v for k2, v in r["fields"].items() if k2 in ("track", "name", "country", "time", "gear", "hz", "frames", "replay", "postedAt")}}, "PATCH")
 if unknown: say("Couldn't check (no replay saved): " + ", ".join(f"{name(d)} {clock(d):.3f}" for d in unknown[:12]))
-say(f"DONE. Short cut times {'found' if DRY else 'taken off'}: {len(bad)}")
+say(f"DONE. Short cut times {'found in' if DRY else 'taken out of'} the top 10: {len(bad)}")
 say("Top 5 now:"); [say(f"  {i + 1}. {name(d)} {clock(d):.3f}") for i, d in enumerate(best[:5])]
