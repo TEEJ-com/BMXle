@@ -22,14 +22,28 @@ The jumps TJ likes, with their exact numbers, are in `JUMPS.md`. Read it before 
 - Rolling or manualling a double or triple must crash or cost clear time. Check the real ground shape and depth, never the name on the obstacle.
 - Tables may be pumped. Every track needs risky lines that are faster, like SLEIGH RIDE's jump out of the straight 1 rollers over the last jump.
 
-## Jump sizes: BETA SX is the template
-TJ's rule: build jumps to BETA SX's sizes, and never shrink a jump to make it work. If riders can't clear it, find out why and fix that.
-- First straight: jumps about 1.4 to 2.1 m tall and 20 m or longer. Rollers 0.7 m. Tabletops and doubles 1.3 m or more.
-- Slopes: take-offs no steeper than about 0.55, landings no steeper than 0.40, landings about 7 to 15 m long.
-- Usual reasons a jump fails: the landing is too short, the bottom of the take-off is too sharp and kills the speed, or the next jump is too close to land before it. If the straight is too short, make it longer.
-- Test a jump on full laps, corner included, not on its own.
-- Triples and rhythm sections that can be manualled need humps about 6.5 to 8 m apart, so a manual keeps its speed at 45 to 58 km/h.
-- Tracks should be technical like BETA SX and SUMMIT, not simple.
-- Build jumps with the game's own curved jump makers (`double`, `seq`, `pit`, `rollers`), not from measured points joined up. Straight-edged ramps feel sharp. The slope at the bottom of a take-off should not change by more than about 0.3 over 1 m.
-- Gaps: 5 to 7 m, like BETA SX. A tuner must not cut the gap or the height to make a jump easier.
-- If a straight feels crammed, make it longer. Then check the straights are still at least 11 m apart.
+## How every track is made: like BETA SX, SUMMIT and SHEPPARTON
+TJ rode these three and wants every new or remade track built the same way. Copy their style, not their exact layout.
+
+**Layout**
+- Straight 1: two or three proper jumps, with the odd roller. Finish with something big into turn 1.
+- Later straights: mix must-jump doubles, step-ups and pro sets with rollers and rhythm sections that give a choice (jump in pairs, manual or pump).
+- Tracks should be technical, not simple. The fastest line should include a risky option, like jumping rollers other riders manual.
+- Leave room. If a straight feels crammed, make it longer, then check the straights are still at least 11 m apart.
+
+**Jump sizes (never shrink a jump, or its gap, to make it work; find out why it fails and fix that)**
+- Straight 1 jumps: about 1.4 to 2.1 m tall and 20 m or longer. Tabletops and doubles: 1.3 m or taller. Rollers: about 0.65 to 0.75 m.
+- Gaps on doubles, step-ups and pro sets: 5 to 7 m.
+- Take-offs no steeper than about 0.55. Landings no steeper than 0.40 and about 8 to 15 m long.
+- Triples and rollers that can be manualled: humps about 6.5 to 8 m apart, so a manual holds its speed at 45 to 58 km/h.
+
+**Smooth ramps**
+- Build jumps with the game's own curved jump makers (`double`, `seq`, `pit`, `rollers`), not from measured points joined up, which leaves sharp edges.
+- The slope at the bottom of a take-off should not change by more than about 0.3 over 1 m.
+
+**When a jump fails, it is usually because** the landing is too short, the bottom of the take-off is too sharp and kills the speed, or the next jump is too close. A rhythm section right before a big jump also slows riders too much; put it first on the straight.
+
+**Checks before TJ rides it**
+- Test full laps, corners included. Compare clean laps with BETA SX and SUMMIT, so it is not too easy.
+- Rolling or manualling a double, step-up or pro set must crash or be clearly slower. Holding manual down a whole straight must not work.
+- Run 5 million tries. The fastest line should jump every big jump. Film it with the buttons on screen.

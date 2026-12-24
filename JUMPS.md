@@ -43,6 +43,7 @@ From NEON, straight 1.
 
 ## How doubles should feel (TJ, 24 Dec, after riding the rebuilt SHIPWRECK)
 - SHIPWRECK is approved as ridden. Don't change it without asking.
+- SHEPPARTON is approved as ridden (smooth ramps, long third straight). Don't change it without asking.
 - Good: some doubles can be manualled, but you land hard and lose time, so jumping is faster.
 - Rollers and low rhythm jumps: manual or pump is quicker, like real life.
 - Pro set and berm jump: crash if you come up short. Pro jumps, step-ups, step-downs and the triple: slower or a crash if you stay on the ground.
