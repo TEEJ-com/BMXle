@@ -3218,7 +3218,7 @@ function updateGate(dt) {
   if (!g.watch && g.t > 1.4) { g.watch = true; showCenter("WATCH THE LIGHTS", "", true); }
   const want = g.t < g.drop - 0.36 ? 0 : Math.min(4, 1 + Math.floor((g.t - (g.drop - 0.36)) / 0.12));
   while (g.beeps < want) { g.beeps++; setLights(g.beeps); setHudLights(g.beeps); beep(632, g.beeps < 4 ? 0.06 : 0.5, 0.1); }
-  if (!g.dropped && g.t >= g.drop) { g.dropped = true; g.dropT = g.t; run.phase = "race"; run.V = 0.5 + (g.boost || 0); countAttempt(); }
+  if (!g.dropped && g.t >= g.drop) { g.dropped = true; g.dropT = g.t; run.phase = "race"; run.V = 0.5; countAttempt(); }
   while (jumpQ > 0) {
     jumpQ--;
     // the snap is timed from the first light; the push comes when the gate drops
@@ -4814,6 +4814,7 @@ function frame(now) {
         if (mode !== "gate" && jumpQ > 0) { jumpQ--; jump = true; }
         if (!run.finished && recBuf.length < REC_MAX * 6) { if (recStep % REC_EVERY === 0) recBuf.push(...replayFrame(run)); recStep++; }
         stepRun(run, T, { steer: (held.left ? 1 : 0) - (held.right ? 1 : 0), manual: held.manual, brake: held.brake, jump }, DT);
+        if (gate.boost) { run.V += gate.boost; gate.boost = 0; } // the snap's push lands one tick after the drop: any sooner and it wipes out the first pedal stroke
         if (run.backToGate) break;
       }
       handleEvents();
