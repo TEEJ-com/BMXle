@@ -14,11 +14,13 @@ for l in ['<link rel="manifest" href="manifest.webmanifest">\n','<link rel="icon
 rep('const BOARD_EDITIONS = true;', 'const BOARD_EDITIONS = false; // the Claude copy keeps fixed board names')
 rep('const SHOW_TEST_TRACKS = false;','const SHOW_TEST_TRACKS = true; // track-tester link')
 rep('const GEAR_OPEN = false;','const GEAR_OPEN = true; // track-tester link: all gear unlocked')
-rep('const TRACKS = SHOW_TEST_TRACKS ? ALL_TRACKS : ALL_TRACKS.slice(0, 1);','const TRACKS = [COAST, XMAS, DUNES, EMBER, NEON, HARBOUR, SERPENT, VOLCANO, MOON, RIDGE].map(d => ALL_TRACKS.find(t => t.def === d)); // tester: race order from tomorrow, then today; tracks already raced are left out')
+rep('const TRACKS = SHOW_TEST_TRACKS ? ALL_TRACKS : ALL_TRACKS.slice(0, 1);','const TRACKS = [COAST, XMAS, SHEP, DUNES, EMBER, NEON, HARBOUR, SERPENT, VOLCANO, MOON, RIDGE, ...MORE_TRACKS.filter(d => d !== SHEP)].map(d => ALL_TRACKS.find(t => t.def === d)); // tester: race order from tomorrow, then today; tracks already raced are left out')
 rep('''  { track: "pro", name: "BETA SX", ends: Date.UTC(2026, 11, 20, 14, 0, 0) },
   { track: "bigsky", name: "JAWS", ends: Date.UTC(2026, 11, 21, 14, 0, 0) }, // midnight Monday 21 Dec, Brisbane time''',
 '''  { track: "tester", get name() { return CUR_TRACK.name; }, ends: Date.UTC(2099, 0, 1) }, // track-tester link: no race, no end''')
 rep('try { const k = localStorage.getItem(TRACK_PICK_KEY);','try { const k = new URLSearchParams(location.search).get("track") || localStorage.getItem(TRACK_PICK_KEY);')
+# the 20 newest tracks have no shared leaderboard here: times stay on the player's own device
+rep('if (!window.claude || typeof window.claude.use !== "function") {','if (!window.claude || typeof window.claude.use !== "function" || MORE_TRACKS.includes(TRACK_DEF)) {')
 rep('</head>','<style>div:has(> #trkClock){display:none!important}</style>\n</head>')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 
