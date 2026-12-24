@@ -2637,7 +2637,7 @@ const fmtD = d => (d < 0 ? "−" : "+") + Math.abs(d).toFixed(3);
 const recKey = () => "bmxswerve:" + TRACK_DEF.id + (EDITION() ? ":" + EDITION() : ""); // this device's best, per track period
 function loadRec() {
   let out = { best: null, splits: [] };
-  try { const r = JSON.parse(localStorage.getItem(recKey()) || "null"); if (r && typeof r.best === "number" && !(TRACK_DEF.key === "coast" && r.splits && r.splits[2] - r.splits[1] < 10.1)) out = r; } catch (e) {}
+  try { const r = JSON.parse(localStorage.getItem(recKey()) || "null"); if (r && typeof r.best === "number" && !(TRACK_DEF.key === "coast" && r.splits && r.splits[2] - r.splits[1] < 10.35)) out = r; } catch (e) {}
   return out;
 }
 // v1.15 fresh start: once per device, forget saved best times so the beta starts at zero

@@ -35,10 +35,10 @@ service cloud.firestore {
     }
 
     // COASTLINE, 24 Dec: an old copy of the game still had a short cut on straight 3. The quickest that straight can
-    // really be ridden is about 10.3 seconds, so anything under 10.1 came from the short cut and is refused.
+    // really be ridden is about 10.3 seconds and the best fair run posted took 10.58, so anything under 10.35 is refused.
     function fairCoast(col, d) {
       return !col.matches('(best|runs|top)-coast-20261224') || !('splits' in d) || !(d.splits is list) || d.splits.size() < 4
-        || d.splits[2] - d.splits[1] >= 10.1;
+        || d.splits[2] - d.splits[1] >= 10.35;
     }
 
     // Owners: add your rider id here in the Firebase console. Nobody can write it from the game.
