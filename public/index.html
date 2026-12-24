@@ -627,7 +627,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.49"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.50"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -727,11 +727,11 @@ const BX_O = { hill: BX.hill, turns: [-1, 1, -1], lens: BX.lens, finish: BX.fini
 const AT = (f, x) => [f[0], x, f[2]]; // a BETA SX / JAWS obstacle, moved to a new spot
 const J_DSD = SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]]);
 const R_TRIPLE = (lbl, w = 2.6) => SEQ(lbl, [["lip", 1.3, 0.5], ["down", w, 0.2], ["up", 1.3, w], ["down", w, 0.2], ["up", 1.3, w], ["top", 0.3], ["down", 9, 0]]);
-const DUNES = trackDef("dunes", "DUNES", "Desert", Object.assign({}, BX_O, { theme: "desert", s: [
-  [["seq", 25, SEQ("MANUAL ROLLER", [["lip", 0.75, 0.32], ["gap", 9, 0.4, 0.75], ["down", 6, 0]])], ["seq", 44, SEQ("ROLLER TABLE", [["lip", 0.9, 0.5, { pump: 1 }], ["gap", 2.5, 0.1, 1.3], ["top", 2.7], ["down", 11, 0]])], ["seq", 68, SEQ("TALL TRIPLE STEP-UP", [["lip", 1.6, 0.6], ["gap", 3.2, 0.25, 1.5, { mid: 1 }], ["top", 2], ["down", 13, 0]])]],
-  [["seq", 6, R_TRIPLE("MANUAL TRIPLE", 2.35)], ["deep", 38, { h: 1.7, gap: 2.8 }], ["double", 61, { h: 1.4, lip: 0.36, gap: 5.25, land: 9 }]],
-  [BX.s3.pre[0], ["seq", 35.15, SEQ("DOUBLE STEP-DOWN", [["lip", 1.6, 0.45, { pump: 1 }], ["gap", 3.8, 0.3, 1.35], ["down", 8, 0]])], ["sts", 57, {}], ["rollers", 84, { n: 2, len: 5.5, h: 0.55 }]],
-  [["pit", 8, { h: 1.7, gap: 6.2 }], BX.s4[1], BX.s4[2]]] }));
+const DUNES = trackDef("dunes", "DUNES", "Desert", Object.assign({}, BX_O, { theme: "desert", lens: [109.2, 90.6, 109.98, 91.03], finish: 84.03, s: [
+  [["seq", 25, {"label": "BIG DUNE", "parts": [["lip", 1.6, 0.46], ["gap", 7.5, 0.3, 2.1], ["top", 0.6], ["down", 21, 0]]}], ["seq", 65, {"label": "TALL TRIPLE STEP-UP", "parts": [["lip", 1.6, 0.46], ["gap", 5.2, 0.25, 1.6, {"mid": 1}], ["top", 0.6], ["down", 18, 0]]}]],
+  [["seq", 6, {"label": "TRIPLE", "parts": [["lip", 1.2, 0.52], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 10, 0, {"at": 0.54, "sl": 0.18}]]}], ["deep", 38, {"h": 2.15, "gap": 2.8, "land": 11.9, "lip": 0.44}], ["double", 62.9, {"h": 1.1, "lip": 0.42, "gap": 5.25, "land": 11.6}]],
+  [["seq", 7, {"label": "RHYTHM", "parts": [["lip", 0.8, 0.3, {"pump": 1}], ["gap", 5.4, 0.35, 0.85, {"soft": 1}], ["down", 7.3, 0], ["lip", 0.75, 0.3, {"pump": 1}], ["gap", 4.5, 0.2, 0.75, {"soft": 1}], ["down", 7, 0]]}], ["seq", 40.5, {"label": "DOUBLE STEP-DOWN", "parts": [["lip", 1.55, 0.42, {"pump": 1}], ["gap", 2.9, 0.3, 1.65], ["down", 18.7, 0]]}], ["table", 69.1, {"h": 1.55, "top": 6.4, "land": 6.4, "lip": 0.36}], ["rollers", 92.6, {"n": 2, "len": 5.5, "h": 0.55}]],
+  [["pit", 8, {"h": 1.9, "gap": 5.9, "land": 10.3, "lip": 0.42}], ["double", 35, {"h": 1.5, "lip": 0.45, "gap": 5, "land": 12}], ["seq", 61, {"label": "DEEP DOUBLE", "parts": [["lip", 1.4, 0.34], ["gap", 3.6, 0.15, 1.4], ["top", 0.3], ["down", 9.9, 0]]}]]] }));
 // SUMMIT (snow mountain): BETA SX's layout on a downhill slope, like a mountain bike track. Bigger first double with a long lander,
 // and straight 2 opens with a step-up double you have to jump (no step-down after it).
 const SUMMIT = trackDef("summit", "SUMMIT", "Downhill", Object.assign({}, BX_O, { theme: "snow", grade: 0.1, R: 13, s: [
@@ -799,7 +799,7 @@ const XMAS = trackDef("xmas", "SLEIGH RIDE", "Christmas", { hill: 8.5, turns: [-
    ["roller", 37, { len: 5.5, h: 0.6 }],
    ["seq", 46, SEQ("CHIMNEY DROP", [["lip", 1.7, 0.5], ["gap", 5.5, 0.3, 1.1], ["down", 13, 0]])],
    ["rollers", 74, { n: 3, len: 6.5, h: 0.6 }]],
-  [["seq", 6.5, SEQ("CANDY CANE ROLLERS", [["lip", 1.2, 0.5, { pump: 1 }], ["down", 2.7, 0.25], ["up", 1.2, 2.7], ["down", 2.7, 0.25], ["up", 1.2, 2.7], ["top", 0.3], ["down", 10, 0]])],
+  [["seq", 6.5, SEQ("CANDY CANE TRIPLE", [["lip", 1.2, 0.52], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 10, 0, { at: 0.54, sl: 0.18 }]])],
    ["double", 36, { h: 1.5, lip: 0.45, gap: 5, land: 12 }],
    ["rollers", 62, { n: 5, len: 6.2, h: 0.6 }]],
   [["double", 7, { h: 1.6, lip: 0.45, gap: 6, land: 11 }],
@@ -991,8 +991,10 @@ function featurePoints(type, o) {
       } else if (k === "top") { x += q[1]; P.push([x, y, 0]); }
       else if (k === "up") { const h = q[1], L = q[2]; P.push([x + L * 0.5, (y + h) / 2, (h - y) / L * 1.4], [x + L, h, 0]); pumpZ.push([x, x + L + 4.5]); x += L; y = h; }
       else if (k === "down") {
-        const L = q[1], to = q[2] || 0, d = y - to;
-        P.push([x + L * 0.45, to + d * 0.5, landSlope(d * 0.5, L * 0.55)], [x + L, to, 0]); x += L; y = to;
+        const L = q[1], to = q[2] || 0, d = y - to, rl = q[3]; // rl {at, sl}: drops straight off the top like a roller, then one long slope, sl steep at "at" of its length
+        if (rl) P.push([x + 0.9, y - d * 0.06, -0.15]);
+        P.push(rl ? [x + L * rl.at, to + d * 0.5, -rl.sl] : [x + L * 0.45, to + d * 0.5, landSlope(d * 0.5, L * 0.55)], [x + L, to, 0]);
+        x += L; y = to;
       } else if (k === "roller") { const h = q[1], L = q[2]; P.push([x + L / 2, y + h, 0], [x + L, y, 0]); crests.push(x + L / 2); pumpZ.push([x, x + L]); x += L; }
       else throw new Error("Unknown part " + k);
     }
