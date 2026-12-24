@@ -21,3 +21,12 @@ The jumps TJ likes, with their exact numbers, are in `JUMPS.md`. Read it before 
 - Rollers: low. The only thing that can be manualled.
 - Rolling or manualling a double or triple must crash or cost clear time. Check the real ground shape and depth, never the name on the obstacle.
 - Tables may be pumped. Every track needs risky lines that are faster, like SLEIGH RIDE's jump out of the straight 1 rollers over the last jump.
+
+## Jump sizes: BETA SX is the template
+TJ's rule: build jumps to BETA SX's sizes, and never shrink a jump to make it work. If riders can't clear it, find out why and fix that.
+- First straight: jumps about 1.4 to 2.1 m tall and 20 m or longer. Rollers 0.7 m. Tabletops and doubles 1.3 m or more.
+- Slopes: take-offs no steeper than about 0.55, landings no steeper than 0.40, landings about 7 to 15 m long.
+- Usual reasons a jump fails: the landing is too short, the bottom of the take-off is too sharp and kills the speed, or the next jump is too close to land before it. If the straight is too short, make it longer.
+- Test a jump on full laps, corner included, not on its own.
+- Triples and rhythm sections that can be manualled need humps about 6.5 to 8 m apart, so a manual keeps its speed at 45 to 58 km/h.
+- Tracks should be technical like BETA SX and SUMMIT, not simple.
