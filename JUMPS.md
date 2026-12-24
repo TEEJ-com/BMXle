@@ -1,0 +1,37 @@
+# Jumps TJ likes
+
+Use these shapes when you build or change a track. Copy the numbers as they are. Only add a jump here when TJ says they like it.
+`START` is how many metres into the straight the jump begins. The rules for doubles, triples and rollers are in `CLAUDE.md`.
+
+## Triple (the default)
+Three full, even humps, then a rounded lander like the back of a roller. No flat pad on top and no long fat slope. Manual or roll it at race speed and you crash.
+Best straight out of a turn (START 6.5). From SLEIGH RIDE, straight 3.
+```js
+["seq", START, SEQ("TRIPLE", [["lip", 1.2, 0.52], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 8.5, 0, { at: 0.68, sl: 0.28 }]])]
+```
+The `{ at, sl }` part makes the rounded lander. It works in the game from v1.50 on.
+
+## Risky fast line: jump out of the rollers over the next jump
+Two rollers, then a table. A good rider jumps out of the rollers and clears the whole table, about 17m, and it is around half a second faster than manualling. From SLEIGH RIDE, straight 1.
+```js
+["rollers", 59, { n: 2, len: 7, h: 0.7 }],
+["seq", 78, SEQ("PRESENT STACK", [["lip", 1.5, 0.52], ["top", 5], ["down", 14, 0]])]
+```
+
+## Tall step-up, first jump of the track
+From EMBER, straight 1.
+```js
+["seq", 24, { label: "TALL STEP-UP", parts: [["lip", 1.4, 0.6], ["gap", 5, 0.3, 2.8], ["top", 0.4], ["down", 15, 0]] }]
+```
+
+## Tall step-up table, first jump of the track
+From NEON, straight 1.
+```js
+["seq", 24, { label: "TALL STEP-UP TABLE", parts: [["lip", 1.6, 0.62], ["gap", 4.5, 0.3, 3], ["top", 8], ["down", 16.8, 0]] }]
+```
+
+# Jumps TJ does not like
+- A triple with a squashed middle hump (a `gap` part with `mid`).
+- A lander with a flat pad on top, or a long fat slope you can't land smoothly.
+- A lander that steps down partway (JAWS's step-up table).
+- A deep double or triple that can be manualled, or a first straight you can pump all the way down.
