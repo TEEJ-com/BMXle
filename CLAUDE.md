@@ -47,3 +47,6 @@ TJ rode these three and wants every new or remade track built the same way. Copy
 - Test full laps, corners included. Compare clean laps with BETA SX and SUMMIT, so it is not too easy.
 - Rolling or manualling a double, step-up or pro set must crash or be clearly slower. Holding manual down a whole straight must not work.
 - Run 5 million tries. The fastest line should jump every big jump. Film it with the buttons on screen.
+
+## Difficulty label
+Every track shows Easy, Medium or Hard on the menu (`LEVELS` in `public/index.html`). TJ set SHEPPARTON to Hard and SLEIGH RIDE to Medium; rate others against those. Add a level for every new track.

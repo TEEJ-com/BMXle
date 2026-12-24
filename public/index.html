@@ -627,7 +627,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.50"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.51"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -832,7 +832,13 @@ const MOON = trackDef("moon", "MOONBASE", "Space", { hill: 8, turns: [-1, 1, -1,
   [["seq", 7, SEQ("SATELLITE", [["lip", 1.6, 0.5], ["gap", 7, 0.3, 1.2], ["down", 14, 0]])]],
   [["double", 7, { h: 1.5, lip: 0.45, gap: 7, land: 13 }]],
   [["rollers", 7, { n: 2, len: 6, h: 0.6 }], ["double", 20, { h: 1.0, gap: 3.6, land: 8 }]]] });
-const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE, HARBOUR, XMAS, SERPENT, VOLCANO, MOON];
+// SHEPPARTON: the real Shepparton BMX track in Victoria, pro line: the same jumps in the same order, built with BETA SX's curved ramps and at BETA SX's sizes. Straights are longer than the real ones so the jumps fit.
+const SHEP = {id:"shep-v1",key:"shep",name:"SHEPPARTON",style:"Real track",width:8,turnRadius:11.9,bank:.4375,startHill:{height:8,platform:6,ramp:12},turns:[1,-1,1],angles:[176.2,183,181.3],radii:[11.9,10.2,7.9],splits:{},theme:"shep",grade:0,straights:[
+  {"len":123.53,"features":[["seq",31.84,{"label":"PRO STEP-UP","parts":[["lip",1.53,0.5],["gap",6.643,0.92,2.017],["top",0.8],["down",16.146,0]]}],["double",64.28,{"h":1.6,"lip":0.496,"gap":6.457,"hl":1.583,"land":8}],["real",86.58,{"label":"TRIPLE","ride":"RHYTHM","pts":[[0,0,0],[6.1,2.161,0],[10.19,1.56,0],[14.28,2.105,0],[18.37,1.22,0],[22.45,1.818,0],[26.05,0.91,-0.31],[30.45,0,0]],"lips":[6.1,14.28],"crests":[6.1,14.28,22.45]}]]},
+  {"len":117.82,"features":[["pit",7.5,{"label":"PRO SET","h":1.969,"lip":0.42,"gap":6.332,"land":8,"hl":1.747,"noSpawn":[6.43,43.58]}],["pit",30.88,{"label":"PRO SET","h":1.6,"lip":0.488,"gap":6.077,"land":8,"hl":1.55}],["seq",53.9,{"label":"PRO STEP-UP","parts":[["lip",1.18,0.491],["gap",5.5,0.53,1.6],["top",1],["down",10.837,0]]}],["seq",76.97,{"label":"SPEED JUMP","parts":[["lip",1.2,0.36],["top",0.8],["down",11.252,0]]}],["rollers",96.37,{"n":2,"len":7.476,"h":0.724}]]},
+  {"len":149.64,"features":[["seq",7.5,{"label":"RHYTHM","parts":[["lip",0.766,0.3],["gap",5.15,0.35,0.92,{"soft":1}],["down",6.977647058823529,0],["lip",0.82,0.3],["gap",5.223,0.35,0.766,{"soft":1}],["down",6.977647058823529,0]],"ride":"RHYTHM"}],["seq",41.26,{"label":"STEP-UP","parts":[["lip",1,0.479],["gap",5.054,0.45,1.6],["top",1],["down",10.444,0]]}],["seq",65.35,{"label":"DOUBLE","parts":[["lip",1.433,0.5],["gap",5,0.3,1.455],["down",8,0]]}],["rollers",87.83,{"n":3,"len":8.207,"h":0.65}],["seq",120.38,{"label":"STEP-UP TO DOUBLE","parts":[["lip",1.1,0.497],["gap",5,0.5,1.605],["down",3.2,1],["up",1.605,3.2],["down",8.043,0]]}]]},
+  {"len":87.26,"finish":65.26,"features":[["roller",7.5,{"len":6.606,"h":0.776}],["seq",15.61,{"label":"DOUBLE","parts":[["lip",1.4,0.396],["gap",5.519,0.3,1.55],["down",9.943,0]]}],["rollers",37.88,{"n":3,"len":8.125,"h":0.65}]]}]};
+const NEW_TRACKS = [DUNES, SUMMIT, COAST, EMBER, NEON, RIDGE, HARBOUR, XMAS, SERPENT, VOLCANO, MOON, SHEP];
 
 // ===== TRACKS =====
 // ALL_TRACKS holds every track that's built (each has its own leaderboard: best-<key>, runs-<key>, top-<key>).
@@ -856,14 +862,18 @@ const RACES = [
   { track: "ridge", name: "RIDGELINE", ends: Date.UTC(2026, 11, 23, 14, 0, 0) }, // midnight Wednesday 23 Dec, Brisbane time
   { track: "coast", name: "COASTLINE", ends: Date.UTC(2026, 11, 24, 14, 0, 0) }, // midnight Thursday 24 Dec, Brisbane time
   { track: "xmas", name: "SLEIGH RIDE", ends: Date.UTC(2026, 11, 25, 14, 0, 0) }, // Christmas Day only: midnight Friday 25 Dec, Brisbane time
-  { track: "dunes", name: "DUNES", ends: Date.UTC(2026, 11, 26, 14, 0, 0) }, // midnight Saturday 26 Dec
-  { track: "ember", name: "EMBER", ends: Date.UTC(2026, 11, 27, 14, 0, 0) }, // midnight Sunday 27 Dec
-  { track: "neon", name: "NEON", ends: Date.UTC(2026, 11, 28, 14, 0, 0) }, // midnight Monday 28 Dec
-  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 29, 14, 0, 0) }, // midnight Tuesday 29 Dec
-  { track: "serpent", name: "SERPENT", ends: Date.UTC(2026, 11, 30, 14, 0, 0) }, // midnight Wednesday 30 Dec
-  { track: "volcano", name: "VOLCANO", ends: Date.UTC(2026, 11, 31, 14, 0, 0) }, // midnight Thursday 31 Dec
-  { track: "moon", name: "MOONBASE", ends: Date.UTC(2027, 0, 1, 14, 0, 0) }, // midnight Friday 1 Jan
+  { track: "shep", name: "SHEPPARTON", ends: Date.UTC(2026, 11, 26, 14, 0, 0) }, // midnight Saturday 26 Dec
+  { track: "dunes", name: "DUNES", ends: Date.UTC(2026, 11, 27, 14, 0, 0) }, // midnight Sunday 27 Dec
+  { track: "ember", name: "EMBER", ends: Date.UTC(2026, 11, 28, 14, 0, 0) }, // midnight Monday 28 Dec
+  { track: "neon", name: "NEON", ends: Date.UTC(2026, 11, 29, 14, 0, 0) }, // midnight Tuesday 29 Dec
+  { track: "harbour", name: "HARBOUR", ends: Date.UTC(2026, 11, 30, 14, 0, 0) }, // midnight Wednesday 30 Dec
+  { track: "serpent", name: "SERPENT", ends: Date.UTC(2026, 11, 31, 14, 0, 0) }, // midnight Thursday 31 Dec
+  { track: "volcano", name: "VOLCANO", ends: Date.UTC(2027, 0, 1, 14, 0, 0) }, // midnight Friday 1 Jan
+  { track: "moon", name: "MOONBASE", ends: Date.UTC(2027, 0, 2, 14, 0, 0) }, // midnight Saturday 2 Jan
 ];
+// how hard each track is, shown where the track's style used to be
+const LEVELS = { pro: "Hard", bigsky: "Hard", summit: "Hard", ridge: "Medium", coast: "Medium", xmas: "Medium", shep: "Hard", dunes: "Medium", ember: "Medium", neon: "Medium", harbour: "Easy", serpent: "Medium", volcano: "Medium", moon: "Easy" };
+const levelOf = tr => LEVELS[tr.key] || tr.style;
 const raceEdition = r => new Date(r.ends).toISOString().slice(0, 10).replace(/-/g, "");
 const LIVE_RACE = RACES.find(r => r.ends > Date.now()) || RACES[RACES.length - 1];
 // ?race=<yyyymmdd> opens a past race to look at (read-only: no times are posted to it).
@@ -999,7 +1009,10 @@ function featurePoints(type, o) {
       else throw new Error("Unknown part " + k);
     }
     if (Math.abs(y) > 1e-6) throw new Error("seq must end at ground level");
-    return { len: x, P, lips, crests, label: o.label || "COMBO", gaps, pumpLips, pumpZ, man: o.man };
+    return { len: x, P, lips, crests, label: o.label || "COMBO", ride: o.ride, gaps, pumpLips, pumpZ, man: o.man };
+  }
+  if (type === "real") { // a jump drawn point by point: pts [x, height, slope]
+    return { len: o.pts[o.pts.length - 1][0], P: o.pts.map(p => p.slice()), lips: o.lips.slice(), crests: (o.crests || []).slice(), label: o.label, ride: o.ride, gaps: o.gaps || [], pumpZ: o.pumpZ || [], pump: o.ride === "RHYTHM" };
   }
   throw new Error("Unknown feature " + type);
 }
@@ -1009,7 +1022,7 @@ function buildTrack(def) { // tester: BETA SX keeps the real game's physics
 }
 function buildTrack0(def) {
   const w = def.width, R = def.turnRadius, tanB = def.bank, RAMP = 6, ds = 0.25;
-  const segs = [], lips = [], crests = [], feats = [], splits = [], pits = [], mustLips = [], gaps = [], pumpLips = [], pumpZ = [], softs = [];
+  const segs = [], lips = [], crests = [], feats = [], splits = [], pits = [], mustLips = [], gaps = [], pumpLips = [], pumpZ = [], softs = [], noSpawn = []; // noSpawn: never put a crashed rider back inside these
   let kp = [];
   const H0 = def.startHill.height, plat = def.startHill.platform, gateS = plat - 0.4, ramp = def.startHill.ramp || 6, hillEnd = plat + ramp + 7;
   let s0 = 0, finishS = 0;
@@ -1032,8 +1045,9 @@ function buildTrack0(def) {
       (r.soft || []).forEach(g => softs.push([at + g[0], at + g[1]]));
       if (r.pump) r.lips.forEach(x => pumpLips.push(at + x));
       (r.pumpLips || []).forEach(x => pumpLips.push(at + x));
+      if ((f[2] || {}).noSpawn) noSpawn.push([at + f[2].noSpawn[0], at + f[2].noSpawn[1]]);
       if (r.pit) { pits.push([at + r.pit[0], at + r.pit[1]]); r.lips.forEach(x => mustLips.push(at + x)); }
-      feats.push({ label: r.label, s0: at, s1: at + r.len, straight: k, man: r.man ? [at + r.man[0], at + r.man[1]] : null, ptriple: !!r.ptriple });
+      feats.push({ label: r.label, ride: r.ride, s0: at, s1: at + r.len, straight: k, man: r.man ? [at + r.man[0], at + r.man[1]] : null, ptriple: !!r.ptriple });
       lastEnd = at + r.len;
     }
     const limit = last ? S + st.finish : S + st.len - RAMP;
@@ -1092,7 +1106,7 @@ function buildTrack0(def) {
   for (let i = 0; i < N; i++) {
     let ok = i * ds > hillEnd + 3 && B[i] === 0;
     for (let j = i; ok && j < Math.min(N, i + 8); j++) if (Math.abs(Y[j]) > 0.02) ok = false;
-    SAFE[i] = ok ? 1 : 0;
+    SAFE[i] = ok && !noSpawn.some(q => i * ds >= q[0] && i * ds <= q[1]) ? 1 : 0;
     // pedal zones: the start platform, the berms, and flat ground away from any feature
     let flatHere = true;
     for (let j = Math.max(0, i - 4); flatHere && j < Math.min(N, i + 5); j++) if (Math.abs(Y[j]) > 0.02) flatHere = false;
@@ -1154,8 +1168,8 @@ function respawn(st, T) {
   st.vyPrev = 0; st.groundT = 0; st.y = T.H(st.s, st.u); st.manual = false; st.pedal = false; st.manT = 0; st.pickup = false;
 }
 
-function deepZone(T, s) { if (T.tkey === "pro") return false; const f = T.feats.find(f => s >= f.s0 - 0.5 && s <= f.s1); if (!f || /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.label)) return false; return T.lips.some(L => L >= f.s0 - 0.5 && L <= f.s1 && s <= L + 0.6 && lipDepth(T, L) > 0.5); } // the run-up face and lip of a real jump
-function deepLip(T, s) { const L = T.lips.find(x => Math.abs(x - s) < 1.5); if (L === undefined) return false; const f = T.feats.find(f => L >= f.s0 - 1 && L <= f.s1 + 1); return !(f && /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.label)) && lipDepth(T, L) > 0.5; }
+function deepZone(T, s) { if (T.tkey === "pro") return false; const f = T.feats.find(f => s >= f.s0 - 0.5 && s <= f.s1); if (!f || /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.ride || f.label)) return false; return T.lips.some(L => L >= f.s0 - 0.5 && L <= f.s1 && s <= L + 0.6 && lipDepth(T, L) > 0.5); } // the run-up face and lip of a real jump
+function deepLip(T, s) { const L = T.lips.find(x => Math.abs(x - s) < 1.5); if (L === undefined) return false; const f = T.feats.find(f => L >= f.s0 - 1 && L <= f.s1 + 1); return !(f && /ROLLER|RHYTHM|MANUAL|STEP-UP TABLE/.test(f.ride || f.label)) && lipDepth(T, L) > 0.5; }
 function pitMidPassed(T, s) { const p = T.pits.find(p => s >= p[0] && s <= p[1]); return !p || s >= (p[0] + p[1]) / 2; }
 function lipDepth(T, L) { const c = T._dep || (T._dep = {}); if (c[L] === undefined) { let lo = 1e9; for (let x = L; x < L + 8; x += 0.1) lo = Math.min(lo, T.Yr(x)); c[L] = T.Yr(L) - lo; } return c[L]; }
 function land(st, T, g, inp, ev) {
@@ -1256,7 +1270,7 @@ function stepRun(st, T, inp, dt) {
     let glue = false;
     const pumping = T.inPump(st.s);
     if (pumping && st.groundT > 0.03 && acc < -(G + absorbA) && st.popArm <= 0) glue = true; // ride over a lone roller instead of floating off it
-    const rollSec = T.tkey !== "pro" && T.feats.some(f => st.s >= f.s0 - 1 && st.s <= f.s1 + 1 && /ROLLER|RHYTHM/.test(f.label)); // tester: manual rolls roller sections
+    const rollSec = T.tkey !== "pro" && T.feats.some(f => st.s >= f.s0 - 1 && st.s <= f.s1 + 1 && /ROLLER|RHYTHM/.test(f.ride || f.label)); // tester: manual rolls roller sections
     if (!glue && rollSec && st.manual && st.popArm <= 0 && st.groundT > 0.03) glue = true; // tester: manual keeps the back wheel down on rollers
     if (!glue && st.groundT > 0.03 && acc < -(G + absorbA) && st.popArm <= 0 && (!st.manual || rollSec || T.tkey !== "pro" && T.pumpLips.some(x => Math.abs(x - st.s) < 1.5 && lipDepth(T, x) <= 0.5))) {
       // no Jump or Manual on a pumpable jump: soak up the lip and pump through the gap (slower than jumping)
@@ -1399,6 +1413,8 @@ const THEMES = {
   jungle: { hor: 0xb9d8b4, top: 0x2f7f86, hemi: [0xf0ffe8, 0x2f5a2a, 0.85], sunC: [0xfff3c8, 0.75], ground: [0.2, 0.45, 0.17], skirt: [0.24, 0.45, 0.18], posts: [0x2f9a3a, 0xf2c230], pal: [0x1f6b34, 0xf2c230, 0x8d5a2b, 0xff4f7b] },
   volcano: { hor: 0xa0553a, top: 0x2a1518, hemi: [0xffdcc4, 0x4a2a22, 0.82], sunC: [0xffb27a, 0.7], ground: [0.27, 0.22, 0.21], skirt: [0.26, 0.21, 0.2], dirt: [0.72, 0.76, 0.95], posts: [0xff6a1a, 0x2b2625], pal: [0xff6a1a, 0x2b2625, 0xf2c230, 0xc1121f] },
   moon: { hor: 0x15171f, top: 0x020308, hemi: [0xeef2ff, 0x5a5c68, 0.72], sunC: [0xffffff, 0.95], ground: [0.33, 0.33, 0.37], skirt: [0.3, 0.3, 0.34], dirt: [0.74, 1.06, 1.95], posts: [0x54e0ff, 0xf4f6fa], pal: [0xf4f6fa, 0x1d3557, 0xe8603c, 0x54e0ff] },
+  // Shepparton BMX Club, Victoria: red clay, grey concrete turns, teal sides
+  shep: { hor: 0xdfeaf0, top: 0x3f8fd6, hemi: [0xffffff, 0x9a8a6a, 0.9], sunC: [0xfff4dc, 0.8], ground: [0.5, 0.41, 0.28], skirt: [0.47, 0.385, 0.26], dirt: [1.1, 0.86, 0.72], posts: [0x159a9c, 0xffffff], pal: [0x159a9c, 0xffffff, 0x1d3a6b, 0xe8603c] },
 };
 const THEME_KEY = TRACK_DEF.theme || "park", TH = THEMES[THEME_KEY];
 const HORIZON = TH.hor;
@@ -1476,6 +1492,10 @@ function makeTrackSurface() {
         if (c === 1 || c === C - 2) { const D3 = TH.dirt || [1, 1, 1]; r = 0.56 * D3[0]; gg = 0.37 * D3[1]; bl = 0.22 * D3[2]; }
         else { const f = lipRow ? 1 : band * ((c === 3 || c === 5) ? 0.92 : 1) * (1 - Math.abs(b) * 0.18); r = dr * f; gg = dg * f; bl = db * f; }
       }
+      if (THEME_KEY === "shep") { const side = c === 0 || c === C - 1 || c === 1 || c === C - 2, con = Math.min(1, Math.abs(b) / (Math.abs(TRACK_DEF.bank) * 0.12)), hill = s < T.hillEnd - 4;
+        if (side) { if (hill) { r = 0.42; gg = 0.44; bl = 0.46; } else if (y > 0.06 || Math.abs(b) > 0.02) { r = 0.05; gg = 0.36; bl = 0.38; } }
+        else if (hill) { const up = y > 3.6; r = up ? 0.06 : 0.6; gg = up ? 0.12 : 0.62; bl = up ? 0.27 : 0.64; }
+        else { const k = lipRow && T.segs[T.SEG[i]].k > 1 ? 1 : 0, l = 0.94 + 0.12 * up - 0.16 * dn; r = (k ? 0.95 : 0.62 * l) * (1 - con) + 0.4 * con; gg = (k ? 0.95 : 0.25 * l) * (1 - con) + 0.4 * con; bl = (k ? 0.93 : 0.14 * l) * (1 - con) + 0.39 * con; } }
       const o = (i * C + c) * 3;
       pos[o] = x + lx * u; pos[o + 1] = h; pos[o + 2] = z + lz * u;
       col[o] = r; col[o + 1] = gg; col[o + 2] = bl;
@@ -2459,6 +2479,62 @@ if (["xmas", "jungle", "volcano", "moon"].includes(THEME_KEY)) {
   }
 }
 
+// ===== SHEPPARTON scenery =====
+if (THEME_KEY === "shep") {
+  const rnd = mulberry32(77), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const TP = []; for (let i = 0; i < T.N; i += 8) TP.push([T.X[i], T.Z[i]]);
+  const away = (x, z) => { let d = 1e9; for (const p of TP) d = Math.min(d, Math.hypot(p[0] - x, p[1] - z)); return d; };
+  const gy = groundY, used = [], free = (x, z, r) => !used.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + r);
+  const inst = (geo, mat, list) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([x, y, z, sx, sy, sz, c, ry, rx, rz], i) => { q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0, "YXZ")); im.setMatrixAt(i, m4.compose(v.set(x, y, z), q, sc.set(sx, sy, sz))); if (c != null) im.setColorAt(i, col.set(c)); }); im.frustumCulled = false; scene.add(im); return im; };
+  const W = flat(0xffffff), glowW = new THREE.MeshBasicMaterial({ color: 0xffffff }), BOX = new THREE.BoxGeometry(1, 1, 1), CYL = new THREE.CylinderGeometry(1, 1, 1, 9), CONE = new THREE.ConeGeometry(1, 1, 8), BALL = new THREE.IcosahedronGeometry(1, 1), ROCK = new THREE.DodecahedronGeometry(1, 0);
+  const scatter = (want, near, pad, r = 1) => { const o = []; for (let n = 0; n < want * 14 && o.length < want; n++) { let x = minX - pad + rnd() * (maxX - minX + 2 * pad), z = minZ - pad + rnd() * (maxZ - minZ + 2 * pad); if (rnd() < 0.6) { const f = T.frame(rnd() * T.total), u = (rnd() < 0.5 ? 1 : -1) * (near + rnd() * 20); x = f.x + f.fz * u; z = f.z - f.fx * u; } if (away(x, z) > near && free(x, z, r)) o.push([x, z, 0.8 + rnd() * 0.7, gy(x, z)]); } return o; };
+  const ring = (n, a0, b0, f) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rnd() * 0.3, d = a0 + rnd() * (b0 - a0), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d; f(x, z, i, gy(x, z), a); } };
+  const pick = (a, i) => a[Math.abs(Math.floor(i)) % a.length];
+  // a clear spot for a big model of radius r, as close to the track as it fits; turned to face the track
+  const spot = (r, pad = 45) => { let b = null; for (let n = 0; n < 2200; n++) { const x = minX - pad + rnd() * (maxX - minX + 2 * pad), z = minZ - pad + rnd() * (maxZ - minZ + 2 * pad), d = away(x, z); if (d > r + hw + 5 && free(x, z, r) && (!b || d < b[2])) b = [x, z, d]; }
+    if (!b) b = [CX + 1.2 * (maxX - minX), CZ, 60]; used.push([b[0], b[1], r]); let t = TP[0], bd = 1e9; for (const p of TP) { const d = Math.hypot(p[0] - b[0], p[1] - b[1]); if (d < bd) { bd = d; t = p; } } return [b[0], b[1], Math.atan2(t[0] - b[0], t[1] - b[1])]; };
+  // model kit: shapes are collected per colour and joined into one mesh each
+  const model = (x, z, ry = 0, k = 1, y = null) => { const g = new THREE.Group(), by = new Map(); g.position.set(x, y == null ? gy(x, z) : y, z); g.rotation.y = ry; g.scale.setScalar(k); scene.add(g);
+    const add = (geo, c, px, py, pz, sx, sy, sz, rx = 0, ryy = 0, rz = 0, gl = 0) => { const G = geo.index ? geo.toNonIndexed() : geo.clone(); G.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ryy, rz, "YXZ")), new THREE.Vector3(sx, sy, sz))); const K = c + (gl ? "g" : ""); if (!by.has(K)) by.set(K, [c, gl, []]); by.get(K)[2].push(G); return M; };
+    const M = { g, box: (c, x, y, z, w, h, d, rx, ry, rz, gl) => add(BOX, c, x, y, z, w, h, d, rx, ry, rz, gl), cyl: (c, x, y, z, r, h, rx, ry, rz, gl) => add(CYL, c, x, y, z, r, h, r, rx, ry, rz, gl), cone: (c, x, y, z, r, h, rx, ry, rz, gl) => add(CONE, c, x, y, z, r, h, r, rx, ry, rz, gl), ball: (c, x, y, z, a, b, d, gl) => add(BALL, c, x, y, z, a, b == null ? a : b, d == null ? a : d, 0, 0, 0, gl), geo: add,
+      done: () => { for (const [c, gl, L] of by.values()) { const n = L.reduce((a, o) => a + o.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o = 0; for (const G of L) { P.set(G.attributes.position.array, o); N.set(G.attributes.normal.array, o); o += G.attributes.position.array.length; } const B = new THREE.BufferGeometry(); B.setAttribute("position", new THREE.BufferAttribute(P, 3)); B.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.add(new THREE.Mesh(B, gl ? new THREE.MeshBasicMaterial({ color: c }) : flat(c))); } return g; } }; return M; };
+  const side = (gap, u0, f) => { for (let s = 8; s < T.total - 4; s += gap) for (const sd of [1, -1]) { const f0 = T.frame(s), u = sd * (hw + u0 + Math.max(0, T.H(s, sd * hw) - T.BASE[Math.min(T.N - 1, Math.round(s / T.ds))]) * 1.25), x = f0.x + f0.fz * u, z = f0.z - f0.fx * u; if (away(x, z) > hw + u0 - 1.2) f(x, z, gy(x, z), Math.atan2(f0.fx, f0.fz), sd, s); } };
+  const dot = textTex(32, 32, (c, S) => { const r = c.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.45, "rgba(255,255,255,.85)"); r.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = r; c.fillRect(0, 0, S, S); });
+  const bits = (n, color, size, fall, sway) => { const R = 28, HT = 22, pos = new Float32Array(n * 3), sp = new Float32Array(n), ph = new Float32Array(n); for (let i = 0; i < n; i++) { pos[i * 3] = (rnd() - 0.5) * 2 * R; pos[i * 3 + 1] = rnd() * HT; pos[i * 3 + 2] = (rnd() - 0.5) * 2 * R; sp[i] = 0.6 + rnd() * 0.8; ph[i] = rnd() * 6.3; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color, size, map: dot, transparent: true, depthWrite: false, fog: false })); p.frustumCulled = false; scene.add(p);
+    const wrap = (a, c, h) => { while (a < c - h) a += 2 * h; while (a > c + h) a -= 2 * h; return a; }; let t = 0;
+    return dt => { t += dt; const c = camera.position, y0 = c.y - 9; for (let i = 0; i < n; i++) { const o = i * 3; pos[o] = wrap(pos[o] + Math.sin(t * 0.9 + ph[i]) * sway * dt, c.x, R); pos[o + 2] = wrap(pos[o + 2] + Math.cos(t * 0.7 + ph[i]) * sway * dt, c.z, R); let y = pos[o + 1] - fall * sp[i] * dt; while (y < y0) y += HT; while (y > y0 + HT) y -= HT; pos[o + 1] = y; } g.attributes.position.needsUpdate = true; }; };
+  const stars = () => { const n = 800, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = rnd() * 6.283, y = 0.05 + rnd() * 0.95, r = Math.sqrt(1 - y * y); p[i * 3] = Math.cos(a) * r * 700; p[i * 3 + 1] = y * 700; p[i * 3 + 2] = Math.sin(a) * r * 700; } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); const s = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, depthWrite: false })); s.frustumCulled = false; sky.add(s); };
+  // something big in the sky, straight ahead of the start hill
+  const inSky = (mesh, dist, up, off = 0) => { const f = T.frame(0); mesh.position.set(CX + f.fx * dist + f.fz * off, up, CZ + f.fz * dist - f.fx * off); scene.add(mesh); mesh.lookAt(CX, up * 0.4, CZ); return mesh; };
+  const disc = (r, c) => new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ color: c, fog: false }));
+  const hills = (cs, n = 12, k = 0.3) => ring(n, 280, 430, (x, z, i, y) => { const r = 70 + rnd() * 70, h = new THREE.Mesh(BALL, flat(pick(cs, i))); while (away(x, z) < r + 25) { x += (x - CX) * 0.08; z += (z - CZ) * 0.08; } h.position.set(x, y - r * 0.08, z); h.scale.set(r, r * (k + rnd() * 0.18), r); scene.add(h); });
+  const peaks = (cs, n = 12) => ring(n, 300, 460, (x, z, i, y) => { const r = 70 + rnd() * 70, h = 80 + rnd() * 90, m = new THREE.Mesh(CONE, flat(pick(cs, i))); m.position.set(x, y + h / 2 - 6, z); m.scale.set(r, h, r); scene.add(m); });
+  const sea = c => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1600, 700), new THREE.MeshLambertMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.set(CX, -0.03, minZ - 390); scene.add(m); used.push([CX, minZ - 1050, 1000]); };
+  const trees = (L, trunk, leaf, h = 3.4, r = 2) => { inst(CYL, W, L.map(([x, z, k, y]) => [x, y + h * 0.3 * k, z, 0.26 * k, h * 0.62 * k, 0.26 * k, trunk])); inst(BALL, W, L.map(([x, z, k, y], i) => [x, y + h * k, z, r * k, r * 1.05 * k, r * k, pick(leaf, i)])); };
+  const palms = L => { inst(CYL, W, L.map(([x, z, k, y]) => [x, y + 2.9 * k, z, 0.22 * k, 5.8 * k, 0.22 * k, 0x8a6a45])); inst(new THREE.ConeGeometry(0.42, 3.2, 4), W, L.flatMap(([x, z, k, y], i) => Array.from({ length: 7 }, (_, j) => { const a = j / 7 * 6.283 + i; return [x + Math.sin(a) * 1.3 * k, y + 5.6 * k, z + Math.cos(a) * 1.3 * k, k, k, 0.28 * k, j % 2 ? 0x3f9a3c : 0x54ad45, a, 1.95]; }))); };
+  const rocks = (L, cs, h = 0.8) => inst(ROCK, W, L.map(([x, z, k, y], i) => [x, y + 0.25, z, 1.2 * k, h * k, 1.1 * k, pick(cs, i), i]));
+  const spin = []; let tick = dt => { for (const [o, ax, w] of spin) o.rotation[ax] += dt * w; };
+  // a painted strip lying on the track: s0..s1 along it, u0..u1 across it (numbers or functions of s)
+  const strip = (s0, s1, u0, u1, mat, uv) => { const P = [], U = [], I = [], n = Math.max(1, Math.ceil((s1 - s0) / 0.25)), g = x => typeof x === "function" ? x : () => x, a = g(u0), b = g(u1); for (let i = 0; i <= n; i++) { const s = s0 + (s1 - s0) * i / n, f = T.frame(s); [a(s), b(s)].forEach((u, j) => { P.push(f.x + f.fz * u, T.H(s, u) + 0.03, f.z - f.fx * u); U.push(j, i / n); }); if (i < n) { const k = i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+    const G = new THREE.BufferGeometry(); G.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); G.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); G.setIndex(I); scene.add(new THREE.Mesh(G, mat)); };
+  const S = {
+    shep() { // the real Shepparton: white edge lines, gum trees north and west, gravel paths, the roof over the gate
+      const wm = new THREE.MeshBasicMaterial({ color: 0xf6f6f2, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+      for (const g of T.segs) { if (g.type === "arc") { const o = -g.dir; strip(g.s0 - 4, g.s1 + 4, o * hw, o * (hw - 0.42), wm); } else if (g.k > 1) for (const o of [1, -1]) strip(g.s0 + 4.5, Math.min(g.s1 - 4.5, T.finishS + 20), o * hw, o * (hw - 0.14), wm); }
+      const nm = textTex(1024, 256, (c, W2, H2) => { c.fillStyle = "#1c3566"; c.fillRect(0, 0, 1024, 256); c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "900 150px Arial, sans-serif"; c.fillText("SHEPPARTON", 512, 134, 960); });
+      strip(8.2, 11.4, hw - 0.3, -hw + 0.3, new THREE.MeshBasicMaterial({ map: nm, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
+      const f = T.frame(1), roof = model(f.x, f.z, Math.atan2(f.fx, f.fz), 1, T.H0); for (const x of [-hw - 0.5, hw + 0.5]) for (const z of [-2.6, 3.2]) roof.box(0x1d3a6b, x, 2.1, z, 0.22, 4.2, 0.22); roof.box(0x159a9c, 0, 4.35, 0.3, T.w + 2.6, 0.22, 7.6, 0.06); roof.box(0xffffff, 0, 4.18, 4.05, T.w + 2.6, 0.5, 0.14); roof.done();
+      const side0 = T.frame(T.segs[0].s1 - 40), nx = side0.x, nz = side0.z, f0 = T.frame(0), out = [f0.fz * -1, f0.fx]; // out = away from the infield (north)
+      const tr = scatter(150, 13, 70).filter(([x, z]) => ((x - nx) * out[0] + (z - nz) * out[1] > 8) || ((x - f0.x) * f0.fx + (z - f0.z) * f0.fz > 112)); trees(tr, 0xd8cdb8, [0x5f7f45, 0x6f8c50, 0x55733f, 0x7c9258], 6, 2.5);
+      const px = scatter(300, 6.5, 12); inst(ROCK, W, px.map(([x, z, k, y], i) => [x, y + 0.02, z, 0.6 * k, 0.04, 0.6 * k, pick([0x77756f, 0x6b6a65, 0x828079], i), i]));
+      trees(scatter(26, 20, 60), 0xd8cdb8, [0x6f8c50, 0x7c9258], 4.4, 1.9); const c = spot(9), cl = model(c[0], c[1], c[2]); cl.box(0xe9e4d8, 0, 1.7, 0, 13, 3.4, 6); cl.box(0x159a9c, 0, 3.6, 0.6, 14.2, 0.3, 8.4, 0.05); for (const x of [-4, -1.3, 1.4, 4.1]) cl.box(0x25313a, x, 1.8, 3.05, 1.7, 1.3, 0.1); cl.box(0x8a5a3a, 6, 1.1, 3.05, 1, 2.2, 0.1); cl.done();
+      const t2 = spot(3), tw = model(t2[0], t2[1], t2[2]); for (const x of [-1.2, 1.2]) for (const z of [-1.2, 1.2]) tw.box(0x8d949a, x, 2.2, z, 0.16, 4.4, 0.16); tw.box(0xffffff, 0, 5, 0, 3, 1.6, 3); tw.box(0x25313a, 0, 5.2, 1.52, 2.4, 0.8, 0.06); tw.box(0x1d3a6b, 0, 6, 0, 3.6, 0.22, 3.6); tw.done();
+      hills([0x8a9a78, 0x7e9070, 0x97a583], 12, 0.1); },
+  };
+  S[THEME_KEY](); sceneTick = tick;
+}
+
 // ---------- HUD ----------
 const toastEl = $("toast"), timerEl = $("timer"), spdEl = $("spd"), segEls = (() => { const box = $("segs"), n = T.def.straights.length; while (box.children.length < n) box.appendChild(document.createElement("i")); return [...box.children]; })();
 function toast(text, color = "#fdf3e1") {
@@ -2605,7 +2681,7 @@ function renderTrackPick() {
   const box = $("trkPick"); if (!box || box.childElementCount) { if (box) for (const b of box.children) b.classList.toggle("on", b.dataset.k === CUR_TRACK.key); return; }
   for (const tr of TRACKS) {
     const b = document.createElement("button"); b.dataset.k = tr.key; b.className = tr.key === CUR_TRACK.key ? "on" : "";
-    b.innerHTML = `${tr.name.toUpperCase()}<small>${tr.style}</small>`;
+    b.innerHTML = `${tr.name.toUpperCase()}<small>${levelOf(tr)}</small>`;
     b.onclick = () => { if (tr.key === CUR_TRACK.key) return; try { localStorage.setItem(TRACK_PICK_KEY, tr.key); } catch (e) {} location.reload(); };
     box.appendChild(b);
   }
@@ -2940,7 +3016,7 @@ function fillMenu() {
   if (typeof endVs === "function") endVs();
   const jumps = T.lips.length;
   $("trkName").textContent = (CUR_RACE.name || TRACK_DEF.name).toUpperCase() + (ARCHIVE ? " · PAST RACE" : "");
-  $("trkMeta").textContent = `${CUR_TRACK.style} · ${T.H0} m hill · ${jumps} jumps · ${Math.round(T.finishS - T.gateS)} m`;
+  $("trkMeta").textContent = `${levelOf(CUR_TRACK)} · ${T.H0} m hill · ${jumps} jumps · ${Math.round(T.finishS - T.gateS)} m`;
   renderTrackPick();
   $("trkBest").textContent = rec.best != null ? `BEST ${fmt(rec.best)}` : "NO TIME YET";
 }
