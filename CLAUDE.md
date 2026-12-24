@@ -16,7 +16,7 @@
 The jumps TJ likes, with their exact numbers, are in `JUMPS.md`. Read it before building or changing a track.
 - Double: deep, two humps. Has to be jumped.
 - Triple: deep, three humps. Has to be jumped.
-  The default triple, use this exact shape: `SEQ("... TRIPLE", [["lip", 1.2, 0.52], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 8.5, 0, { at: 0.68, sl: 0.28 }]])`. Three full, even humps, then a rounded lander like the back of a roller: no flat pad on top, no long fat slope. Manual or roll it at race speed and you crash.
+  The default triple is in `JUMPS.md`. Manual or roll it at race speed and you crash.
   Never use a `gap` part with `mid` for a triple: it squashes the middle hump and TJ hates how it looks. Never put `pump: 1` or the word ROLLERS on it: that is what makes a jump manualable.
 - Rollers: low. The only thing that can be manualled.
 - Rolling or manualling a double or triple must crash or cost clear time. Check the real ground shape and depth, never the name on the obstacle.

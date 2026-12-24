@@ -4,12 +4,12 @@ Use these shapes when you build or change a track. Copy the numbers as they are.
 `START` is how many metres into the straight the jump begins. The rules for doubles, triples and rollers are in `CLAUDE.md`.
 
 ## Triple (the default)
-Three full, even humps, then a rounded lander like the back of a roller. No flat pad on top and no long fat slope. Manual or roll it at race speed and you crash.
+Three full, even humps. The last hump drops straight off the top like the other two, then runs down one long slope. Manual or roll it at race speed and you crash.
 Best straight out of a turn (START 6.5). From SLEIGH RIDE, straight 3.
 ```js
-["seq", START, SEQ("TRIPLE", [["lip", 1.2, 0.52], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 8.5, 0, { at: 0.68, sl: 0.28 }]])]
+["seq", START, SEQ("TRIPLE", [["lip", 1.2, 0.52], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 2.4, 0.2], ["up", 1.2, 2.4], ["down", 10, 0, { at: 0.54, sl: 0.18 }]])]
 ```
-The `{ at, sl }` part makes the rounded lander. It works in the game from v1.50 on.
+The `{ at, sl }` part makes the long slope. The live game does not have it until SLEIGH RIDE's new triple is published.
 
 ## Risky fast line: jump out of the rollers over the next jump
 Two rollers, then a table. A good rider jumps out of the rollers and clears the whole table, about 17m, and it is around half a second faster than manualling. From SLEIGH RIDE, straight 1.
@@ -32,6 +32,6 @@ From NEON, straight 1.
 
 # Jumps TJ does not like
 - A triple with a squashed middle hump (a `gap` part with `mid`).
-- A lander with a flat pad on top, or a long fat slope you can't land smoothly.
+- A last hump that stays flat on top, so it looks like a tabletop. Draw the jump side-on before showing it.
 - A lander that steps down partway (JAWS's step-up table).
 - A deep double or triple that can be manualled, or a first straight you can pump all the way down.
