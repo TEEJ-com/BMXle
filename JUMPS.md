@@ -19,7 +19,7 @@ Two rollers, then a table. A good rider jumps out of the rollers and clears the 
 ```
 
 ## Tall step-up, first jump of the track
-From EMBER, straight 1.
+From EMBER, straight 1. TJ likes it as a speed check: "that's cool, something different" (24 Dec). Keep it, and a speed check like this is fine as a first jump now and then on other tracks.
 ```js
 ["seq", 24, { label: "TALL STEP-UP", parts: [["lip", 1.4, 0.6], ["gap", 5, 0.3, 2.8], ["top", 0.4], ["down", 15, 0]] }]
 ```
