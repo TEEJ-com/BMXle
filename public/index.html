@@ -655,7 +655,7 @@ body:has(#menu:not([hidden])) #hud, body:has(#menu:not([hidden])) #ctl{visibilit
   <div class="card"><div class="title" style="font-size:30px">CAN'T LOAD</div><p style="color:#d6dcdd">The 3D engine didn't load. Check your connection and reopen the page.</p></div>
 </div>
 
-<script>window.BMXEL_VERSION = "1.55"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
+<script>window.BMXEL_VERSION = "1.56"; { const v = document.getElementById("verTag"); if (v) v.textContent = "BMXle v" + window.BMXEL_VERSION; }</script>
 <script src="vendor/three.min.js"></script>
 <script src="firebase-config.js?v=1.34"></script>
 <script src="vendor/firebase-bridge.js?v=1.34"></script>
@@ -2817,9 +2817,20 @@ async function checkWins(force) {
     if (online.profile) saveProfile({ seenPops: [...new Set([...acctSeen, k])].slice(-100) });
   };
   const fresh = wins.find(r => !seen.includes(online.uid + ":" + raceEdition(r)));
+  if (fresh && fresh !== wins[0]) { // already has the rainbow jersey: just the result
+    try {
+      const col = `best-${fresh.track}-${raceEdition(fresh)}`;
+      const [mine, total] = await Promise.all([online.db.doc(col + "/" + online.uid).get(), online.db.collection(col).count()]);
+      if (!mine.exists || uid !== online.uid) return;
+      markSeen(online.uid + ":" + raceEdition(fresh));
+      placeShow("🏆", 1, total, `You won ${fresh.name} with a ${fmt(mine.data().time)}! That's ${wins.indexOf(fresh) + 1} wins.` + (fresh === PREV_RACE ? " You'll carry the (1) plate next to your name on this track." : ""));
+      track("race_won", { race: raceEdition(fresh) });
+    } catch (e) {}
+    return;
+  }
   if (fresh) {
     markSeen(online.uid + ":" + raceEdition(fresh));
-    winShow("rainbow", "RAINBOW JERSEY UNLOCKED", `You won ${fresh.name}! Fastest time when it closed, out of everyone. The rainbow jersey is yours: wear it in The Shed.` + (fresh === PREV_RACE ? " You'll carry the (1) plate next to your name on this track." : "") + (winsCount > 1 ? ` That's ${winsCount} wins.` : ""));
+    winShow("rainbow", "RAINBOW JERSEY UNLOCKED", `You won ${fresh.name}! Fastest time when it closed, out of everyone. The rainbow jersey is yours: wear it in The Shed.` + (fresh === PREV_RACE ? " You'll carry the (1) plate next to your name on this track." : ""));
     track("race_won", { race: raceEdition(fresh) });
     return;
   }
@@ -2833,12 +2844,16 @@ async function checkWins(force) {
     const [ahead, total] = await Promise.all([online.db.collection(col).where("time", "<", t).count(), online.db.collection(col).count()]);
     const place = ahead + 1;
     markSeen("p:" + online.uid + ":" + raceEdition(last));
-    $("ppN").textContent = ordinal(place);
-    $("ppL").textContent = `OF ${total} RIDER${total === 1 ? "" : "S"}`;
-    $("ppMsg").textContent = `Your final result on ${last.name}: ${fmt(t)}.` + (place <= 8 && last === PREV_RACE ? ` Top 8! You'll carry the (${place}) plate next to your name on this track.` : "");
-    $("placePop").hidden = false; beep(880, 0.15, 0.08, "triangle");
+    placeShow("🏁", place, total, `Your final result on ${last.name}: ${fmt(t)}.` + (place <= 8 && last === PREV_RACE ? ` Top 8! You'll carry the (${place}) plate next to your name on this track.` : ""));
     track("race_result", { race: raceEdition(last), place, riders: total });
   } catch (e) {}
+}
+function placeShow(icon, place, total, msg) {
+  $("placePop").querySelector(".flame").textContent = icon;
+  $("ppN").textContent = ordinal(place);
+  $("ppL").textContent = `OF ${total} RIDER${total === 1 ? "" : "S"}`;
+  $("ppMsg").textContent = msg;
+  $("placePop").hidden = false; beep(880, 0.15, 0.08, "triangle");
 }
 // Works out the week's medals for everyone, then this rider's jersey, achievements and pop-up.
 const WKF_KEY = "bmxel:wkf:1", DAYP_KEY = "bmxel:dayp:1:";
