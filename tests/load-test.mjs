@@ -11,7 +11,7 @@ import {
 import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithCredential } from "firebase/auth";
 
 const USERS = +process.argv[2] || 100, ATTEMPTS = +process.argv[3] || 10;
-const TRACK = "brisbane-sx-2026-v4", BEST = "best-pro", RUNS = "runs-pro", TOP = "top-pro";
+const TRACK = "brisbane-sx-2026-v4", DAY = new Date(Date.now() + 10 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ""), BEST = "best-pro-" + DAY, RUNS = "runs-pro-" + DAY, TOP = "top-pro-" + DAY; // boards are open for their own day only
 const NAMES = 70; // fewer names than riders, so riders fight over the same names
 const cfg = { apiKey: "test-key", authDomain: "localhost", projectId: "demo-bmxel", appId: "1:1:web:1" };
 const nameKey = n => n.toLowerCase().replace(/[^a-z0-9]/g, "");

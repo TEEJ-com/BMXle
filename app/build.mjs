@@ -44,7 +44,7 @@ h.rep('const IN_APP = /Instagram', 'const IN_APP = false && /Instagram');
 h.rep("function signInStarted(btn, show) {", "function signInStarted(btn, show) { return;");
 h.all("SIGN IN WITH GOOGLE", "SIGN IN").all("Sign in with Google", "Sign in");
 h.rep('<button class="btn alt rider" id="aAuthBtn" hidden>SIGN IN</button>', '<button class="btn alt rider" id="aAuthBtn" hidden>SIGN IN</button>\n    <button class="rider" id="aDelBtn" hidden>Delete my account</button>');
-h.rep('ab.textContent = on ? "SIGN OUT" : "SIGN IN";', 'ab.textContent = on ? "SIGN OUT" : "SIGN IN"; $("aDelBtn").hidden = !on; if (!on && !delBusy) { delAsked = false; $("aDelBtn").textContent = "Delete my account"; }');
+h.rep('ab.textContent = on ? "SIGN OUT" : "SIGN IN";', 'ab.textContent = on ? "SIGN OUT" : "SIGN IN"; $("aDelBtn").hidden = !on && !delBusy; if (!on && !delBusy) { delAsked = false; $("aDelBtn").textContent = "Delete my account"; }');
 h.rep('$("aAuthBtn").addEventListener("click", toggleSignIn);', rd("src/delete.js", "utf8") + '$("aAuthBtn").addEventListener("click", toggleSignIn);');
 
 // tells the phone the game started properly: the very last thing the game runs, after the first picture is drawn, so a broken update never counts as good

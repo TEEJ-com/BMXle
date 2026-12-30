@@ -1,6 +1,6 @@
 rules_version = '2';
 // Who can read and write what in the BMXel leaderboard.
-// Guests can read the leaderboard and watch the top 10. Only riders signed in with Google can post.
+// Guests can read the leaderboard and watch the top 10. Only riders signed in with Google or Apple can post.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -11,12 +11,39 @@ service cloud.firestore {
     function own(uid) { return member() && request.auth.uid == uid
       && !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-    function board(col) { return col.matches('(best|runs|top)-[a-z]+(-[0-9]{8})?'); }
-    // A race's boards lock when it ends: midnight Brisbane time = 14:00 UTC on the date in the board's name.
-    function utcDay() { return request.time.year() * 10000 + request.time.month() * 100 + request.time.day(); }
+    function board(col) { return col.matches('(best|runs|top)-[a-z]{1,16}(-[0-9]{8})?'); }
+    // A race is open for its own day only: from midnight Brisbane time (14:00 UTC the day before) to the next midnight.
+    function raceEnd(col) {
+      let d = col.split('-')[2];
+      return timestamp.date(int(d[0:4]), int('1' + d[4:6]) - 100, int('1' + d[6:8]) - 100) + duration.value(14, 'h');
+    }
     function raceOpen(col) {
-      return col.split('-').size() < 3 || utcDay() < int(col.split('-')[2])
-        || (utcDay() == int(col.split('-')[2]) && request.time.hours() < 14);
+      return col.split('-').size() == 3 && request.time < raceEnd(col) && request.time >= raceEnd(col) - duration.value(24, 'h');
+    }
+    // The rider name on a time has to be one this account holds (names/<key>). The key is made the same way as nameKey() in the
+    // game. Names with letters outside a-z can't be worked out here, so those go by the game's own check.
+    function plain(n) { return n.matches("[A-Za-z0-9 ._@#!'&-]+"); }
+    function keyOf(n) {
+      return n.lower().replace(' ', '').replace('[.]', '~1a').replace('_', '~2n').replace('-', '~19').replace('@', '~1s')
+        .replace('#', '~z').replace('!', '~x').replace("'", '~13').replace('&', '~12');
+    }
+    function holdsName(n) {
+      return !plain(n) || get(/databases/$(database)/documents/names/$(keyOf(n))).data.uid == request.auth.uid;
+    }
+    // Only the fields the game sends, each a sensible size, so nobody can stuff junk into a list everyone downloads.
+    function numOr(l, i) { return l.size() <= i || l[i] is number; }
+    function goodSplits(l) {
+      return l is list && l.size() <= 12 && numOr(l, 0) && numOr(l, 1) && numOr(l, 2) && numOr(l, 3) && numOr(l, 4) && numOr(l, 5)
+        && numOr(l, 6) && numOr(l, 7) && numOr(l, 8) && numOr(l, 9) && numOr(l, 10) && numOr(l, 11);
+    }
+    function goodStats(m) {
+      return m is map && m.keys().hasOnly(['clean', 'jumps', 'perfect', 'pickups', 'cased', 'crashes', 'topKmh', 'manualT'])
+        && m.get('clean', 0) is number && m.get('jumps', 0) is number && m.get('perfect', 0) is number && m.get('pickups', 0) is number
+        && m.get('cased', 0) is number && m.get('crashes', 0) is number && m.get('topKmh', 0) is number && m.get('manualT', 0) is number;
+    }
+    function word(v) { return v is string && v.size() <= 40; }
+    function goodGear(m) {
+      return m is map && m.keys().hasOnly(['jersey', 'helmet', 'bike']) && word(m.get('jersey', '')) && word(m.get('helmet', '')) && word(m.get('bike', ''));
     }
     // Anti-spam: every post is stamped with the server's clock, and each leaderboard entry
     // can change at most once every 30 seconds (a real race takes longer than that).
@@ -25,14 +52,17 @@ service cloud.firestore {
       || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(30, 's'); }
     // A posted run must look like a real BMXel run.
     function goodRun(d) {
-      return d.track is string && d.track.size() < 64
-        && d.name is string && d.name.size() > 0 && d.name.size() <= 16
-        && d.country is string && d.country.size() <= 3
+      return d.keys().hasOnly(['v', 'track', 'name', 'country', 'time', 'splits', 'date', 'stats', 'gear', 'hz', 'frames', 'replay', 'postedAt'])
+        && d.track is string && d.track.size() < 64
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 16 && d.name.matches('[^<>]+')
+        && d.country is string && d.country.matches('[A-Z]{0,3}')
         && d.time is number && d.time >= 25 && d.time <= 900
         && (!('replay' in d) || (d.replay is string && d.replay.size() < 400000))
-        && (!('splits' in d) || ((d.splits is list || d.splits is map) && d.splits.size() <= 50))
-        && (!('stats' in d) || (d.stats is map && d.stats.size() <= 40))
-        && (!('gear' in d) || d.gear == null || (d.gear is map && d.gear.size() <= 4))
+        && (!('splits' in d) || goodSplits(d.splits))
+        && (!('stats' in d) || goodStats(d.stats))
+        && (!('gear' in d) || d.gear == null || goodGear(d.gear))
+        && (!('date' in d) || word(d.date))
+        && d.get('v', 1) is int && d.get('hz', 0) is number && d.get('frames', 0) is number
         && stamped(d);
     }
 
@@ -49,10 +79,14 @@ service cloud.firestore {
     }
 
     // Daily attempts counter, shown on the menu. Anyone (guests too) can add exactly 1; nobody can set it.
+    function today(day) {
+      let t = request.time + duration.value(10, 'h'); // Brisbane's date
+      return day.matches('[0-9]{8}') && int(day) == t.year() * 10000 + t.month() * 100 + t.day();
+    }
     match /attempts/{day} {
       allow read: if true;
-      allow create: if day.matches('[0-9]{8}') && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
-      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow create: if today(day) && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if today(day) && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
       allow delete: if false;
     }
 
@@ -60,7 +94,8 @@ service cloud.firestore {
     // Anyone can add one; only the owner can read them; nobody can change or delete them.
     match /{col}/{tid} {
       allow read: if col.matches('tries-[a-z]+-[0-9]{8}') && isAdmin();
-      allow create: if col.matches('tries-[a-z]+-[0-9]{8}') && goodTry(request.resource.data);
+      allow create: if col.matches('tries-[a-z]{1,16}-[0-9]{8}') && goodTry(request.resource.data)
+        && request.time >= raceEnd(col) - duration.value(24, 'h') && request.time < raceEnd(col) + duration.value(1, 'h'); // that day's race only
     }
     function goodTry(d) {
       return d.keys().hasOnly(['uid', 'device', 'name', 'country', 'finished', 'time', 'crashes', 'n', 'replay', 'at'])
@@ -94,12 +129,15 @@ service cloud.firestore {
     }
 
     // Rider names: first come, first served. Only the holder can change or give up a name.
+    function goodName(key, d) {
+      return d.keys().hasOnly(['uid', 'name']) && d.name is string && d.name.size() > 0 && d.name.size() <= 16 && d.name.matches('[^<>]+')
+        && key.size() <= 120 && (!plain(d.name) || key == keyOf(d.name));
+    }
     match /names/{key} {
       allow read: if true;
-      allow create: if own(request.resource.data.uid) && request.resource.data.name is string
-        && request.resource.data.name.size() <= 16 && key.size() <= 120 && nameTicket();
+      allow create: if own(request.resource.data.uid) && goodName(key, request.resource.data) && nameTicket();
       allow update: if own(resource.data.uid) && own(request.resource.data.uid)
-        && request.resource.data.name is string && request.resource.data.name.size() <= 16 && nameTicket();
+        && goodName(key, request.resource.data) && nameTicket();
       allow delete: if mine(resource.data.uid) || isAdmin();
     }
 
@@ -114,7 +152,7 @@ service cloud.firestore {
     // "Delete my account" in the app leaves the rider id here, so the owner can clear that rider's saved attempts too.
     match /deletedAccounts/{uid} {
       allow read, delete: if isAdmin();
-      allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow create, update: if mine(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
     }
 
     // best-<track>: everyone's best time (public). top-<track>: replays of the top 10 (public).
@@ -124,7 +162,7 @@ service cloud.firestore {
         || (col.matches('runs-[a-z]+(-[0-9]{8})?') && (own(uid) || isAdmin()));
       allow create, update: if board(col) && goodRun(request.resource.data) && fairCoast(col, request.resource.data)
         && (col.matches('best-.*') ? !('replay' in request.resource.data) : true)
-        && ((own(uid) && rested() && raceOpen(col)) || (col.matches('top-.*') && isAdmin()));
+        && ((own(uid) && rested() && raceOpen(col) && holdsName(request.resource.data.name)) || (col.matches('top-.*') && isAdmin()));
       allow delete: if board(col) && ((mine(uid) && rested()) || isAdmin());
     }
   }

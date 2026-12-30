@@ -36,6 +36,7 @@ The owner can watch everyone's replays and download all runs.
 - `npx firebase use --add`: pick your Firebase project (once)
 - `npm run deploy`: publish the website, database rules and indexes
 - `npm run emulators`: run a local test copy of Firebase (needs Java 25+)
+- `npm run rules-test`: with the emulators running, checks that real riders can save and that the leaderboard's locks hold. Run it after any change to `firestore.rules`
 - `npm run load-test`: with the emulators running, 100 signed-in riders post 10 runs each at the same moment
 
 ## Spam protection and banning

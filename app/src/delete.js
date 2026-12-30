@@ -16,7 +16,7 @@ $("aDelBtn").addEventListener("click", async () => {
     say("Your account is deleted." + (r && r.appleLeft ? " BMXle may still be listed under Sign in with Apple in your iPhone's settings. You can remove it there." : "")); setTimeout(() => location.reload(), r && r.appleLeft ? 6000 : 1500);
   } catch (e) {
     console.warn("delete account:", e && (e.code || e.message)); clearTimeout(profileRetry); profileRetry = null; online.uid = id; online.canWrite = true; syncBoardListen();
-    delBusy = false; delAsked = false; b.textContent = "Delete my account";
+    delBusy = false; delAsked = false; renderAccount(); b.textContent = "Delete my account";
     say(/popup-closed|cancelled/.test((e && e.code) || "") ? "Nothing was deleted." : /user-mismatch/.test((e && e.code) || "") ? "That's a different account. Sign in with the one you're deleting." : "Couldn't delete it all. Check your internet and try again.", true);
   }
 });
