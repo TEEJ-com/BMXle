@@ -21,6 +21,21 @@ async function phone(who, feed) {
 }
 const who = "rider" + Date.now();
 const PART = process.env.PART;
+if (!PART || PART === "3") { // 3: deleting when things go wrong
+  const { p, e, er } = await phone("del" + who), name = "DEL " + String(Date.now()).slice(-6);
+  await e("openAccount()"); await p.evaluate(() => document.getElementById("aAuthBtn").click()); await p.click('#signSheet [data-p="apple"]'); await p.waitForFunction(() => window.__e("!!online.uid && online.accReady"), null, { timeout: 15000 });
+  await e("renderer.render=()=>{},pickCountry='AUS'"); await p.fill("#aName", name); await p.click("#aSave"); await p.waitForTimeout(2500); await e("openAccount()"); await p.waitForTimeout(300);
+  await p.click("#aDelBtn"); await e("renderAccount()"); ok("a leaderboard change doesn't cancel the first tap", /Tap again/.test(await p.textContent("#aDelBtn")));
+  await p.route(/127\.0\.0\.1:8080|localhost:8080/, r => r.abort()); const t0 = Date.now(); await p.click("#aDelBtn"); await p.waitForFunction(() => /is deleted|Couldn't/.test(document.getElementById("aMsg").textContent), null, { timeout: 40000 });
+  ok("no internet: says so instead of hanging", /Couldn't/.test(await p.textContent("#aMsg")), ((Date.now() - t0) / 1000).toFixed(0) + " s"); await p.unroute(/127\.0\.0\.1:8080|localhost:8080/); await p.waitForTimeout(6000);
+  await e("online.nameKey='somethingelse'"); await p.click("#aDelBtn"); await p.waitForTimeout(200); await p.click("#aDelBtn"); await p.waitForFunction(() => /is deleted/.test(document.getElementById("aMsg").textContent), null, { timeout: 70000 });
+  ok("the name is freed even if the phone had it wrong", !(await (await fetch("http://127.0.0.1:8080/v1/projects/demo-bmxel/databases/(default)/documents/names?pageSize=300", { headers: { Authorization: "Bearer owner" } })).text()).includes(name)); ok("no errors (delete)", !er.length, er.join(" | "));
+}
+if (!PART || PART === "4") { // 4: an update that breaks halfway must not count as good
+  const c = await b.newContext(), q = await c.newPage(); await q.addInitScript(() => { window.__r = 0; const f = () => Promise.resolve(); window.__testPlugins = { App: { addListener: f }, Haptics: { impact: f }, SplashScreen: { hide: f }, StatusBar: { hide: f }, FirebaseAuthentication: {}, CapacitorUpdater: { notifyAppReady: async () => { window.__r++; }, list: async () => ({ bundles: [] }) } }; });
+  await q.route(/^https:/, r => r.abort()); await q.route(/\/$/, async r => { const t = await (await r.fetch()).text(); r.fulfill({ contentType: "text/html", body: t.replace("// ---------- info pages (menu links) ----------", "throw new Error('broken update');\n") }); });
+  await q.goto(url); await q.waitForTimeout(3000); ok("a broken update never counts as good", await q.evaluate(() => window.__r) === 0);
+}
 if (!PART || PART === "1") { // 1: a normal phone
   const { p, er, out, e, log } = await phone(who); await p.waitForTimeout(500);
   ok("tells the phone it started", (await log()).includes("ready") && (await log()).includes("splash"));

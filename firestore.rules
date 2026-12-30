@@ -6,6 +6,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     // A rider the owner has banned (a doc at banned/<rider id>, added in the Firebase console) can't post.
+    // Their own things, even if banned: anyone can always delete their account.
+    function mine(uid) { return member() && request.auth.uid == uid; }
     function own(uid) { return member() && request.auth.uid == uid
       && !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
@@ -98,7 +100,7 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 16 && key.size() <= 120 && nameTicket();
       allow update: if own(resource.data.uid) && own(request.resource.data.uid)
         && request.resource.data.name is string && request.resource.data.name.size() <= 16 && nameTicket();
-      allow delete: if own(resource.data.uid) || isAdmin();
+      allow delete: if mine(resource.data.uid) || isAdmin();
     }
 
     // Each rider's private profile.
@@ -106,7 +108,7 @@ service cloud.firestore {
       allow read: if own(uid);
       allow create, update: if own(uid) && stamped(request.resource.data)
         && (resource == null || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(20, 's'));
-      allow delete: if own(uid) && (resource == null || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(20, 's'));
+      allow delete: if mine(uid) && (resource == null || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(20, 's'));
     }
 
     // "Delete my account" in the app leaves the rider id here, so the owner can clear that rider's saved attempts too.
@@ -123,7 +125,7 @@ service cloud.firestore {
       allow create, update: if board(col) && goodRun(request.resource.data) && fairCoast(col, request.resource.data)
         && (col.matches('best-.*') ? !('replay' in request.resource.data) : true)
         && ((own(uid) && rested() && raceOpen(col)) || (col.matches('top-.*') && isAdmin()));
-      allow delete: if board(col) && ((own(uid) && rested()) || isAdmin());
+      allow delete: if board(col) && ((mine(uid) && rested()) || isAdmin());
     }
   }
 }

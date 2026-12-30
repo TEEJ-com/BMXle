@@ -44,17 +44,17 @@ h.rep('const IN_APP = /Instagram', 'const IN_APP = false && /Instagram');
 h.rep("function signInStarted(btn, show) {", "function signInStarted(btn, show) { return;");
 h.all("SIGN IN WITH GOOGLE", "SIGN IN").all("Sign in with Google", "Sign in");
 h.rep('<button class="btn alt rider" id="aAuthBtn" hidden>SIGN IN</button>', '<button class="btn alt rider" id="aAuthBtn" hidden>SIGN IN</button>\n    <button class="rider" id="aDelBtn" hidden>Delete my account</button>');
-h.rep('ab.textContent = on ? "SIGN OUT" : "SIGN IN";', 'ab.textContent = on ? "SIGN OUT" : "SIGN IN"; $("aDelBtn").hidden = !on; if (!delBusy) { delAsked = false; $("aDelBtn").textContent = "Delete my account"; }');
+h.rep('ab.textContent = on ? "SIGN OUT" : "SIGN IN";', 'ab.textContent = on ? "SIGN OUT" : "SIGN IN"; $("aDelBtn").hidden = !on; if (!on && !delBusy) { delAsked = false; $("aDelBtn").textContent = "Delete my account"; }');
 h.rep('$("aAuthBtn").addEventListener("click", toggleSignIn);', rd("src/delete.js", "utf8") + '$("aAuthBtn").addEventListener("click", toggleSignIn);');
 
-// tells the phone the game started properly (after the first picture is drawn)
-h.re(/\nfunction startRun\(\) \{/, "\nrequestAnimationFrame(() => requestAnimationFrame(() => { if (window.THREE) BMXLE_APP.started(); }));\nfunction startRun() {");
+// tells the phone the game started properly: the very last thing the game runs, after the first picture is drawn, so a broken update never counts as good
+h.re(/\n\}\)\(\);\n<\/script>\s*<\/body>/, "\nrequestAnimationFrame(() => requestAnimationFrame(() => { if (window.THREE) BMXLE_APP.started(); }));\n})();\n</script>\n</body>");
 
 // rude names never show in the app
 h.re(/const cleanName = v => (String\(v \|\| ""\)[^\n]*);\n/, (m, x) => rd("src/names.js", "utf8") + `const cleanName = v => { const n = ${x}; return rudeName(n) ? "RIDER" : n; };\n`);
 
 // privacy page: what the app really does
-h.rep("<p>Nothing about you is sent to us. Your rider name, country, kit, best times, daily streak, achievements and settings are saved only in your browser on that device. Clearing your browser data deletes them.</p>",
+h.re(/<p>(?:Nothing about you is sent to us\. Your rider name, country, kit|Your kit), best times, daily streak, achievements and settings are saved only in your browser[^\n]*(?:\n<p>Each time you ride,[^\n]*)?/,
   "<p>Your kit, best times, daily streak, achievements and settings are saved only on your phone. Deleting the app deletes them.</p>\n<p>Each time you ride, we save that attempt: the ride itself, your time and crashes, the rider name and country you picked, and a random number for your phone. We use these to check times, fix tracks and make videos about the day's racing. They don't include your real name, email or location.</p>");
 h.rep("<h3>IF YOU CLAIM A TIME (SIGN IN)</h3>", "<h3>IF YOU SIGN IN WITH APPLE OR GOOGLE</h3>");
 h.re(/<li><b>From Google:<\/b> an account ID, and the name and email address on your Google account\./, "<li><b>From Apple or Google:</b> an account ID, and the name and email address they share with us (Apple lets you hide your email).");
@@ -66,11 +66,13 @@ h.re(/To sign in and post times you need a Google account; if/, "To sign in and 
 
 // about page
 h.rep("BMXle is a free BMX racing game you play in your browser, on your phone or your computer.", "BMXle is a free BMX racing game. Race it here in the app or at bmxle.com: it's the same track and the same leaderboard.");
-h.rep("<p>The plan is one track for everyone, every day, changing at midnight Brisbane time. For now everyone races BETA SX while the daily tracks are being built.</p>", "<p>One track for everyone, every day, changing at midnight Brisbane time.</p>");
+h.re(/<p>(?:The plan is one|One) track for everyone, every day, changing at midnight Brisbane time\.[^\n]*/, "<p>One track for everyone, every day, changing at midnight Brisbane time.</p>");
 h.rep("tap CLAIM YOUR TIME after a run and sign in with Google", "tap CLAIM YOUR TIME after a run and sign in with Apple or Google");
-h.rep('\n<p class="upd">BMXle v${window.BMXEL_VERSION}</p>', "");
-h.rep('PAGES_UPDATED = "18 December 2026"', 'PAGES_UPDATED = "30 December 2026"');
+h.re(/\n<p class="upd">BMXle(?: v\$\{window\.BMXEL_VERSION\})?<\/p>/, "");
+h.re(/PAGES_UPDATED = "[^"]*"/, 'PAGES_UPDATED = "30 December 2026"');
 h.rep("By playing BMXle at bmxle.com you agree", "By playing BMXle you agree");
+
+h.re(/(?:It's still being built, so t|T)racks, features, times and leaderboards may change[^.]*\./, "Tracks, features, times and leaderboards may change over time.");
 
 // the moving rider (looks only)
 {
@@ -97,7 +99,7 @@ wr(OUT + "/firebase-config.js", editor(rd(SRC + "/firebase-config.js", "utf8"), 
 
 // the leaderboard code, with the phone's own sign-in in place of Google's web pop-up
 const br = editor(rd("../src/bridge.js", "utf8"), "bridge.js");
-br.rep("  getAuth, connectAuthEmulator,", "  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, OAuthProvider, reauthenticateWithCredential, revokeAccessToken, deleteUser, connectAuthEmulator,");
+br.rep("  getAuth, connectAuthEmulator,", "  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, OAuthProvider, reauthenticateWithCredential, deleteUser, connectAuthEmulator,");
 br.rep("const auth = getAuth(app);", "const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });");
 br.rep("    try { await getRedirectResult(auth); } catch (e) {} // finishes a Google sign-in that used a full-page redirect\n", "");
 br.rep("  const userApi = {", `  const credential = c => c.provider === "apple" ? new OAuthProvider("apple.com").credential({ idToken: c.idToken, rawNonce: c.rawNonce }) : GoogleAuthProvider.credential(c.idToken, c.accessToken);\n  const userApi = {`);

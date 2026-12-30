@@ -15,7 +15,7 @@ const ios = (window.__testPlatform || Capacitor.getPlatform()) !== "android";
 const quiet = p => Promise.resolve(p).catch(() => {});
 
 // iPhones have no web vibration, so the game's buzzes go through the phone's own
-try { Object.defineProperty(navigator, "vibrate", { configurable: true, value: ms => { const n = Array.isArray(ms) ? ms[0] : ms; if (n > 0) quiet(P.Haptics.impact({ style: n >= 60 ? "HEAVY" : n >= 20 ? "MEDIUM" : "LIGHT" })); return true; } }); } catch (e) {}
+if (window.__testPlugins || Capacitor.isNativePlatform()) try { Object.defineProperty(navigator, "vibrate", { configurable: true, value: ms => { const n = Array.isArray(ms) ? ms[0] : ms; if (n > 0) quiet(P.Haptics.impact({ style: n >= 60 ? "HEAVY" : n >= 20 ? "MEDIUM" : "LIGHT" })); return true; } }); } catch (e) {}
 
 const cancelled = () => Object.assign(new Error("cancelled"), { code: "auth/popup-closed-by-user" }); // the game already knows this one
 

@@ -14,7 +14,7 @@ android {
         applicationId "com.bmxle.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode Integer.parseInt(new java.text.SimpleDateFormat("yyyyMMddHH").format(new Date())) // goes up by itself
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
