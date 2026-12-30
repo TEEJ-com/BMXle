@@ -1,0 +1,14 @@
+{
+  "appId": "com.bmxle.app",
+  "appName": "BMXle",
+  "webDir": "www",
+  "backgroundColor": "#102026",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#102026" },
+  "android": { "backgroundColor": "#102026" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 900, "launchFadeOutDuration": 250, "backgroundColor": "#102026", "showSpinner": false },
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["apple.com", "google.com"] },
+    "CapacitorUpdater": { "autoUpdate": false, "statsUrl": "", "channelUrl": "", "updateUrl": "", "appReadyTimeout": 15000, "resetWhenUpdate": true, "autoDeleteFailed": true, "autoDeletePrevious": true }
+  },
+  "experimental": { "ios": { "spm": { "swiftToolsVersion": "6.1", "packageTraits": { "@capacitor-firebase/authentication": ["Google"] } } } }
+}

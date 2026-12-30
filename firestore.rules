@@ -104,8 +104,15 @@ service cloud.firestore {
     // Each rider's private profile.
     match /data/users/{uid}/profile {
       allow read: if own(uid);
-      allow write: if own(uid) && stamped(request.resource.data)
+      allow create, update: if own(uid) && stamped(request.resource.data)
         && (resource == null || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(20, 's'));
+      allow delete: if own(uid) && (resource == null || request.time > resource.data.get('postedAt', timestamp.value(0)) + duration.value(20, 's'));
+    }
+
+    // "Delete my account" in the app leaves the rider id here, so the owner can clear that rider's saved attempts too.
+    match /deletedAccounts/{uid} {
+      allow read, delete: if isAdmin();
+      allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
     }
 
     // best-<track>: everyone's best time (public). top-<track>: replays of the top 10 (public).

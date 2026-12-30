@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BMXle</string>
+    <string name="title_activity_main">BMXle</string>
+    <string name="package_name">com.bmxle.app</string>
+    <string name="custom_url_scheme">com.bmxle.app</string>
+</resources>

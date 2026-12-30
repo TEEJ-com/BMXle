@@ -4,3 +4,4 @@ download/
 *-debug.log
 bmxel-project.zip
 *.zip
+!public/app/*.zip

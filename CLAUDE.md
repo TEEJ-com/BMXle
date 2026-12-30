@@ -58,3 +58,9 @@ Every track shows Easy, Medium or Hard on the menu (`LEVELS` in `public/index.ht
 - Cycle: 2 cool-shaped tracks, then 1 normal one (up-and-back, or a real-life track like SHEPPARTON).
 - Only tracks that have finished their 5 million tries on their current layout go in the schedule.
 - Show TJ the order and the tester first. Nothing goes in the game until TJ says yes.
+
+## The app (iPhone and Android)
+- It lives in `app/` and is built from the website's game. Read `app/README.md` before changing it.
+- The app has the moving rider and Apple sign-in; the website stays as it is unless TJ says otherwise.
+- Every time the website is updated, also run `cd app && node build.mjs --update` and commit `public/app/`, or the app won't get the new tracks.
+- Once a month TJ runs `python3 tools/clear_deleted.py` in Cloud Shell to clear deleted riders' attempts.
